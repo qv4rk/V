@@ -119,6 +119,9 @@ function sortVoicesByPriority(list) {
 }
 
 async function loadEdgeVoices() {
+    // Microsoft refuses its neural voices outside the Edge browser, so other
+    // browsers go straight to the device's own (speechSynthesis) voices.
+    if(!isEdgeBrowser()) { loadBrowserVoices(); return; }
     try {
         const manager = await window.VoicesManager.create();
         let edgeVoices;
@@ -140,19 +143,56 @@ async function loadEdgeVoices() {
     renderVoiceMapping();
 }
 
+let browserVoicesHooked = false;
+function sortBrowserVoiceList(list) {
+    return list.sort((a,b) =>
+        (voiceLangRank(a.Locale) - voiceLangRank(b.Locale)) ||
+        (voiceLocaleRank(a.Locale) - voiceLocaleRank(b.Locale)) ||
+        String(a.Locale).localeCompare(String(b.Locale)) ||
+        String(a.ShortName).localeCompare(String(b.ShortName)));
+}
+// Browser Voices mode: the dropdowns list exactly what speechSynthesis.getVoices() returns.
 function loadBrowserVoices() {
     settings.useBrowserTTS = true;
-    if(!window.speechSynthesis) return;
+    if(!window.speechSynthesis) { voices = []; renderVoiceMapping(); return; }
+    if(!browserVoicesHooked) {
+        browserVoicesHooked = true;
+        speechSynthesis.addEventListener('voiceschanged', () => { if(settings.useBrowserTTS) loadBrowserVoices(); });
+    }
     const bv = speechSynthesis.getVoices();
-    if(!bv.length) return;
-    voices = sortVoicesByPriority(bv.map(v => annotateVoice({
-        ShortName:v.name, FriendlyName:v.name,
-        Gender:/female|woman|zira|karen|moira|tessa|fiona|allison|ava|susan|samantha|victoria/i.test(v.name) ? 'Female' : 'Male',
-        Locale:v.lang, _native:v
+    voices = sortBrowserVoiceList(bv.map(v => ({
+        ShortName: v.name, FriendlyName: v.name, VoiceURI: v.voiceURI,
+        Gender: /female|woman|zira|karen|moira|tessa|fiona|allison|ava|susan|samantha|victoria/i.test(v.name) ? 'Female' : '',
+        Locale: String(v.lang || '').replace('_', '-'), accent: String(v.lang || '').replace('_', '-'), _native: v
     })));
-    settings.voicesLoaded = true;
+    settings.voicesLoaded = voices.length > 0;
+    // Carry earlier choices over: keep a browser voice, swap an Edge name for one in the same language.
+    Object.keys(voiceMapping).forEach(k => {
+        const cur = voiceMapping[k];
+        if(!cur || voices.some(v => v.ShortName === cur)) return;
+        const m = browserVoiceFor(cur);
+        if(m) voiceMapping[k] = m.name; else if(voices.length) delete voiceMapping[k];
+    });
     if(!voiceMapping.narrator && voices.length) voiceMapping.narrator = voices[0].ShortName;
     renderVoiceMapping();
+    if(readerVpSpeaker) renderReaderVoicePicker();
+}
+
+// Android Chrome often returns no voices until speech is started from a tap:
+// speak a silent utterance, then re-read the list.
+function wakeBrowserVoices() {
+    settings.useBrowserTTS = true;
+    if(!window.speechSynthesis) { loadBrowserVoices(); return; }
+    try {
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0; u.rate = 10;
+        u.onstart = () => { speechSynthesis.cancel(); setTimeout(loadBrowserVoices, 100); };
+        u.onend = () => setTimeout(loadBrowserVoices, 100);
+        speechSynthesis.speak(u);
+    } catch(e) {}
+    loadBrowserVoices();
+    setTimeout(loadBrowserVoices, 600);
+    setTimeout(loadBrowserVoices, 1500);
 }
 
 function initializeDefaultVoiceMapping() {
@@ -163,7 +203,7 @@ function initializeDefaultVoiceMapping() {
 
 function triggerVoiceLoad() {
     voiceLoadAttempted = true;
-    loadBrowserVoices();
+    wakeBrowserVoices();
 }
 
 function edgeTTSOpts() {
@@ -413,7 +453,7 @@ function localeOfVoice(name) {
 function browserVoiceFor(voiceName) {
     if(!window.speechSynthesis) return null;
     const all = speechSynthesis.getVoices();
-    const exact = all.find(v => v.name === voiceName);
+    const exact = all.find(v => v.name === voiceName) || all.find(v => v.voiceURI === voiceName);
     if(exact) return exact;
     const loc = localeOfVoice(voiceName);
     if(!loc) return null;
@@ -700,7 +740,7 @@ function storyTitleFromContent(fallback='Untitled') {
 
 // ==================== VOICE MAPPING ====================
 function getAvailableVoices() {
-    if (Array.isArray(voices) && voices.length) {
+    if (settings.useBrowserTTS || (Array.isArray(voices) && voices.length)) {
         return voices.map(v => ({
             ShortName: v.ShortName || v.shortName || v.name,
             FriendlyName: v.FriendlyName || v.name || v.ShortName || v.shortName,
@@ -744,9 +784,23 @@ function renderVoiceMapping() {
     const badge = document.createElement('div');
     badge.className = 'engine-badge ' + (settings.useBrowserTTS ? 'browser' : 'edge');
     badge.innerText = settings.useBrowserTTS
-        ? '🌐 BROWSER TTS — ' + voices.length + ' voices'
-        : '⚡ EDGE-TTS — ' + voices.length + ' voices';
+        ? '🌐 Browser Voices (' + voices.length + ')'
+        : '⚡ Edge Neural Voices (' + voices.length + ')';
     engineDiv.appendChild(badge);
+
+    if(settings.useBrowserTTS) {
+        const refresh = document.createElement('button');
+        refresh.className = 'btn';
+        refresh.style.cssText = 'width:100%; font-size:0.75rem; margin:0.35rem 0;';
+        refresh.innerText = '🔄 Load / Refresh Browser Voices';
+        refresh.onclick = () => wakeBrowserVoices();
+        engineDiv.appendChild(refresh);
+        const note = document.createElement('div');
+        note.style.cssText = 'font-size:0.7rem;color:#999;margin:0.2rem 0 0.4rem;';
+        note.textContent = (voices.length ? '' : 'No voices yet — tap Load / Refresh. ') +
+            (isEdgeBrowser() ? 'MP3 export uses Edge Neural Voices.' : 'MP3 export needs the Microsoft Edge browser.');
+        engineDiv.appendChild(note);
+    }
 
     const toggleBtn = document.createElement('button');
     toggleBtn.className = 'btn';
@@ -760,7 +814,7 @@ function renderVoiceMapping() {
         saveState();
         renderVoiceMapping();
     };
-    engineDiv.appendChild(toggleBtn);
+    if(isEdgeBrowser()) engineDiv.appendChild(toggleBtn);
 
     [...detectedSpkrs].forEach(spkr => {
         const row = document.createElement('div');
@@ -849,7 +903,9 @@ function renderReaderVoicePicker() {
     body.innerHTML = '';
     const available = getAvailableVoices();
     if(!readerVpSpeaker || !available.length) {
-        body.innerHTML = '<p style="color:#888;font-size:0.85rem;">Loading voices…</p>';
+        body.innerHTML = settings.useBrowserTTS
+            ? '<p style="color:#888;font-size:0.85rem;">No browser voices yet.</p><button class="btn" onclick="wakeBrowserVoices()">🔄 Load / Refresh Browser Voices</button>'
+            : '<p style="color:#888;font-size:0.85rem;">Loading voices…</p>';
         return;
     }
     const groups = {};
@@ -948,7 +1004,7 @@ function pickRandomSentence() {
 async function previewVoice(voiceName, spkr) {
     const previewText = previewTextFor(voiceName);
     const looksLikeEdgeVoice = /^[a-z]{2,3}-[A-Z]{2}-.+Neural$/.test(String(voiceName || ''));
-    const useEdgePreview = !!window.EdgeTTS && looksLikeEdgeVoice;
+    const useEdgePreview = !settings.useBrowserTTS && !!window.EdgeTTS && looksLikeEdgeVoice;
     console.info('Voice preview route', { voice: voiceName, engine: useEdgePreview ? 'edge' : 'browser', browserMode: settings.useBrowserTTS, edgeLoaded: !!window.EdgeTTS });
     return new Promise(resolve => {
         if(!useEdgePreview) {
@@ -1473,7 +1529,8 @@ async function loadArticleIntoReader(id, pushState) {
     // Each article carries the narrator accent for its place (Irish,
     // Arabic, Chinese, Hebrew...); fall back to the reader's default.
     if (article.voice) {
-        voiceMapping.narrator = article.voice;
+        if(settings.useBrowserTTS) { const m = browserVoiceFor(article.voice); if(m) voiceMapping.narrator = m.name; }
+        else voiceMapping.narrator = article.voice;
         if (typeof renderVoiceMapping === 'function') renderVoiceMapping();
     }
     detectSpkrs(text);
@@ -1805,3 +1862,6 @@ function rsvpUpdateWpm(v) {
     const disp = document.getElementById('rsvpWpmDisplay');
     if (disp) disp.innerText = rsvpWpm;
 }
+
+// The deck's speaker chip calls openVoicePicker(); motion-comic.js (which defined it) is not loaded here.
+function openVoicePicker(spkr) { openReaderVoicePicker(spkr || 'narrator'); }
