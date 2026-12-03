@@ -25,7 +25,6 @@
       ['Market Trends', '/trends/', 'Category and geography trends'],
       ['GASPI', '/gaspi/', 'Sixteen disputed territories'],
       ['Gaza Damage', '/gaza/', 'Building damage over time'],
-      ['GASPI 5.0', '/gaspi5/', 'West Bank and Gaza prototype'],
     ]},
     { title: 'Orrery', items: [
       ['Scale Orrery', '/orrery/', 'The solar system to scale'],
