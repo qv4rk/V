@@ -6,12 +6,12 @@
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://feisttech.com/atlas/</loc>
+    <loc>https://feisttech.com/about/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
-    <loc>https://feisttech.com/articles/</loc>
+    <loc>https://feisttech.com/contact/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
   </url>
@@ -21,7 +21,57 @@
     <changefreq>weekly</changefreq>
   </url>
   <url>
+    <loc>https://feisttech.com/articles/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/trends/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/gaspi/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/gaza/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/orrery/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/sky/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/atlas/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/kaleidoscope/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/gallery/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
     <loc>https://feisttech.com/tools/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://feisttech.com/techhub/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
   </url>

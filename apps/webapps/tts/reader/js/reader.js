@@ -80,6 +80,11 @@ window.onload = () => {
     if (articleId) loadArticleIntoReader(articleId, false);
 };
 
+window.addEventListener('popstate', () => {
+    const id = new URLSearchParams(window.location.search).get('article');
+    if (id && id !== currentArticleId) loadArticleIntoReader(id, false);
+});
+
 function waitForLib() {
     if(window.appReady) loadEdgeVoices();
     else setTimeout(waitForLib, 100);
@@ -706,6 +711,11 @@ function skipSegment(dir) {
 }
 
 function jumpToChapter(v) {
+    if (v && String(v).startsWith('article:')) {
+        const id = String(v).slice(8);
+        if (id !== currentArticleId) loadArticleIntoReader(id, true);
+        return;
+    }
     if(!v || isNaN(parseInt(v)) || !segments[parseInt(v)]) return;
     stopPlayback();
     currentSegmentIndex = parseInt(v);
@@ -1450,6 +1460,63 @@ async function loadPDFFromUrl(url, label) {
 const LIBRARY_BASE = '../../../../data/reading-room/';
 let libraryArticles = {};
 let libraryManifestLoaded = false;
+let libraryReady = null;          // Promise from loadLibrary()
+let currentArticleId = null;
+let currentBookId = null;         // set while a chapter of a book is open
+let libraryLoadInProgress = false; // true while loadArticleIntoReader calls initReader
+
+// Chapters of a book carry `book`, `bookTitle` and `chapter`. Until every
+// chapter JSON has those fields, sotm-chNN ids fall back to this book.
+const BOOK_FALLBACKS = [
+    { re: /^sotm-ch(\d+)$/, book: 'smoke-on-the-mediterranean', bookTitle: 'Smoke on the Mediterranean' },
+];
+const TITLE_SMALL_WORDS = new Set(['a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to']);
+
+function titleCaseIfLower(s) {
+    s = String(s || '').trim();
+    if (!s || s !== s.toLowerCase()) return s;
+    return s.split(/(\s+)/).map((w, i) => {
+        if (/^\s+$/.test(w) || (i > 0 && TITLE_SMALL_WORDS.has(w))) return w;
+        return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join('');
+}
+
+// Book info for an article, or null if it is not part of a book.
+function bookInfoFor(a) {
+    if (!a) return null;
+    if (a.book) {
+        const n = parseInt(a.chapter, 10);
+        return { book: a.book, bookTitle: a.bookTitle || a.book, chapter: isNaN(n) ? null : n };
+    }
+    for (const f of BOOK_FALLBACKS) {
+        const m = String(a.id || '').match(f.re);
+        if (m) return { book: f.book, bookTitle: f.bookTitle, chapter: parseInt(m[1], 10) };
+    }
+    return null;
+}
+
+// "Chapter N: Name" for a chapter. Uses chapterTitle when present, then the
+// first "# " heading of the content, then the stored title.
+function chapterLabelFor(a) {
+    const info = bookInfoFor(a);
+    const n = info && info.chapter;
+    let name = a.chapterTitle || '';
+    if (!name) {
+        const h1 = String(a.content || '').match(/^#[ \t]+(.+?)[ \t]*$/m);
+        if (h1) {
+            const m = h1[1].match(/^Chapter\s+\d+\s*[:.\u2014-]\s*(.+)$/i);
+            name = m ? m[1] : h1[1];
+        }
+    }
+    name = titleCaseIfLower(name || a.title || '');
+    return n ? 'Chapter ' + n + ': ' + name : name;
+}
+
+function chaptersOfBook(bookId) {
+    return Object.values(libraryArticles)
+        .filter(a => { const b = bookInfoFor(a); return b && b.book === bookId; })
+        .sort((x, y) => (bookInfoFor(x).chapter || 0) - (bookInfoFor(y).chapter || 0));
+}
 
 function fmtLibraryDate(iso) {
     if (!iso) return '';
@@ -1458,24 +1525,29 @@ function fmtLibraryDate(iso) {
     return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
-async function loadLibrary() {
+function loadLibrary() {
+    if (!libraryReady) libraryReady = fetchLibrary();
+    return libraryReady;
+}
+
+async function fetchLibrary() {
     const list = document.getElementById('libraryList');
-    if (!list) return;
     try {
         const manifestRes = await fetch(LIBRARY_BASE + 'manifest.json');
         if (!manifestRes.ok) throw new Error('HTTP ' + manifestRes.status);
         const ids = await manifestRes.json();
-        const articles = await Promise.all(ids.map(async (id) => {
+        const articles = (await Promise.all(ids.map(async (id) => {
             const r = await fetch(LIBRARY_BASE + 'articles/' + id + '.json');
-            if (!r.ok) throw new Error('article ' + id + ': HTTP ' + r.status);
+            if (!r.ok) { console.warn('Library: skipping ' + id + ' (HTTP ' + r.status + ')'); return null; }
             return r.json();
-        }));
+        }))).filter(Boolean);
         articles.forEach(a => { libraryArticles[a.id] = a; });
         libraryManifestLoaded = true;
         renderLibrary(articles);
+        if (currentBookId) populateChapters();
     } catch(e) {
         console.error('Library load error:', e);
-        list.innerHTML = '<div class="library-loading">Could not load the article library: ' + e.message + '</div>';
+        if (list) list.innerHTML = '<div class="library-loading">Could not load the library: ' + e.message + '</div>';
     }
 }
 
@@ -1483,18 +1555,70 @@ function renderLibrary(articles) {
     const list = document.getElementById('libraryList');
     if (!list) return;
     if (!articles.length) { list.innerHTML = '<div class="library-loading">No articles yet.</div>'; return; }
-    const sorted = articles.slice().sort((a, b) => (b.published || '').localeCompare(a.published || ''));
+
+    // One entry per book (its chapters in order), one per standalone article.
+    const books = {};
+    const entries = [];
+    articles.forEach(a => {
+        const info = bookInfoFor(a);
+        if (!info) { entries.push({ kind: 'article', article: a, published: a.published || '' }); return; }
+        if (!books[info.book]) {
+            books[info.book] = { kind: 'book', id: info.book, title: info.bookTitle, chapters: [], published: '' };
+            entries.push(books[info.book]);
+        }
+        const b = books[info.book];
+        b.chapters.push(a);
+        if ((a.published || '') > b.published) b.published = a.published || '';
+    });
+    entries.sort((x, y) => (y.published || '').localeCompare(x.published || ''));
+
     list.innerHTML = '';
-    sorted.forEach(a => {
-        const btn = document.createElement('button');
-        btn.className = 'library-item';
-        btn.dataset.articleId = a.id;
-        btn.innerHTML =
-            '<div class="library-item-date">' + fmtLibraryDate(a.published) + '</div>' +
-            '<div class="library-item-title">' + escapeLibraryHtml(a.title) + '</div>' +
-            '<div class="library-item-excerpt">' + escapeLibraryHtml(a.excerpt || '') + '</div>';
-        btn.onclick = () => loadArticleIntoReader(a.id, true);
-        list.appendChild(btn);
+    entries.forEach(entry => {
+        if (entry.kind === 'article') {
+            const a = entry.article;
+            const btn = document.createElement('button');
+            btn.className = 'library-item';
+            btn.dataset.articleId = a.id;
+            btn.innerHTML =
+                '<div class="library-item-date">' + fmtLibraryDate(a.published) + '</div>' +
+                '<div class="library-item-title">' + escapeLibraryHtml(a.title) + '</div>' +
+                '<div class="library-item-excerpt">' + escapeLibraryHtml(a.excerpt || '') + '</div>';
+            btn.onclick = () => loadArticleIntoReader(a.id, true);
+            list.appendChild(btn);
+            return;
+        }
+        entry.chapters.sort((x, y) => (bookInfoFor(x).chapter || 0) - (bookInfoFor(y).chapter || 0));
+        const box = document.createElement('details');
+        box.className = 'library-book';
+        box.dataset.bookId = entry.id;
+        if (entry.id === currentBookId) box.open = true;
+        const sum = document.createElement('summary');
+        sum.className = 'library-item library-book-head';
+        sum.innerHTML =
+            '<div class="library-item-date">Book · ' + entry.chapters.length + ' chapters</div>' +
+            '<div class="library-item-title">' + escapeLibraryHtml(entry.title) + '</div>';
+        box.appendChild(sum);
+        const ol = document.createElement('ol');
+        ol.className = 'library-chapters';
+        entry.chapters.forEach(a => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.className = 'library-chapter';
+            btn.dataset.articleId = a.id;
+            btn.textContent = chapterLabelFor(a);
+            btn.onclick = () => loadArticleIntoReader(a.id, true);
+            li.appendChild(btn);
+            ol.appendChild(li);
+        });
+        box.appendChild(ol);
+        list.appendChild(box);
+    });
+    markActiveLibraryItem();
+}
+
+function markActiveLibraryItem() {
+    document.querySelectorAll('.library-item[data-article-id], .library-chapter').forEach(el => {
+        el.classList.toggle('active', el.dataset.articleId === currentArticleId);
     });
 }
 
@@ -1502,8 +1626,8 @@ function escapeLibraryHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// Chapter 22 was first published as sotm0022-ps-ar; its text now lives under sotm0006-ps-ar.
-const LIBRARY_ARTICLE_ALIASES = { 'sotm0022-ps-ar': 'sotm0006-ps-ar' };
+// Old links to the Chapter 22 drafts open the book chapter.
+const LIBRARY_ARTICLE_ALIASES = { 'sotm0022-ps-ar': 'sotm-ch22', 'sotm0006-ps-ar': 'sotm-ch22' };
 
 async function loadArticleIntoReader(id, pushState) {
     id = LIBRARY_ARTICLE_ALIASES[id] || id;
@@ -1518,14 +1642,19 @@ async function loadArticleIntoReader(id, pushState) {
             libraryArticles[id] = article;
         } catch(e) {
             hideTTSStatus();
-            alert('Could not load that article: ' + e.message);
+            showTTSStatus('That article is not in the library. Opening the library instead.', 4000);
+            document.getElementById('libraryPanel')?.classList.add('open');
             return;
         }
         hideTTSStatus();
     }
     const prepared = prepareLibraryText(article.content || '');
     const text = prepared.text;
-    currentStoryTitle = article.title || currentStoryTitle;
+    const book = bookInfoFor(article);
+    currentArticleId = id;
+    currentBookId = book ? book.book : null;
+    const displayTitle = book ? chapterLabelFor(article) : (article.title || '');
+    currentStoryTitle = displayTitle || currentStoryTitle;
     // Each article carries the narrator accent for its place (Irish,
     // Arabic, Chinese, Hebrew...); fall back to the reader's default.
     if (article.voice) {
@@ -1536,12 +1665,16 @@ async function loadArticleIntoReader(id, pushState) {
     detectSpkrs(text);
     const parsed = parseTextWithSpkrs(text);
     const html = insertLibraryImages(renderParsedSegments(parsed), prepared.images);
-    initReader(html);
+    libraryLoadInProgress = true;
+    try { initReader(html); } finally { libraryLoadInProgress = false; }
     const label_el = document.getElementById('inputPanelLabel');
-    if (label_el) label_el.textContent = '📄 ' + article.title;
-    document.querySelectorAll('.library-item').forEach(el => {
-        el.classList.toggle('active', el.dataset.articleId === id);
-    });
+    if (label_el) label_el.textContent = book ? book.bookTitle : (article.title || '');
+    markActiveLibraryItem();
+    if (book) {
+        const box = document.querySelector('.library-book[data-book-id="' + book.book + '"]');
+        if (box) box.open = true;
+        if (!libraryManifestLoaded) loadLibrary();   // fills the chapter list when it arrives
+    }
     if (pushState && history.pushState) {
         const url = new URL(window.location.href);
         url.searchParams.set('article', id);
@@ -1586,6 +1719,8 @@ function prepareLibraryText(raw) {
     // are not speaker tags; the speaker parser would otherwise swallow them and
     // hand every later paragraph to a bogus "speaker". Only [SPKR: Name] stays a tag.
     text = text.replace(/\[(?!\s*(?:SPKR|SPEAKER)\s*:)([^\]\n]*)\]/gi, '($1)');
+    // Markdown heading markers ("# ", "## ") are shown and spoken as plain text.
+    text = text.replace(/^[ \t]*#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/gm, '$1');
     text = text.replace(/\n{3,}/g, '\n\n');
     return { text, images };
 }
@@ -1619,6 +1754,7 @@ function toggleLibrary() { document.getElementById('libraryPanel')?.classList.to
 
 function initReader(html, isResume=false) {
     if(!html) return;
+    if (!libraryLoadInProgress) { currentArticleId = null; currentBookId = null; markActiveLibraryItem(); }
     stopPlayback();
     clearAudioCache();
     const storyEl = document.getElementById('storyContainer');
@@ -1648,9 +1784,44 @@ function processContent() {
     });
 }
 
+// Previous / next chapter of the open book.
+function goToAdjacentChapter(dir) {
+    if (!currentBookId) return;
+    const list = chaptersOfBook(currentBookId);
+    const i = list.findIndex(a => a.id === currentArticleId);
+    const next = list[i + dir];
+    if (i !== -1 && next) loadArticleIntoReader(next.id, true);
+}
+
+function updateChapterNavButtons(list) {
+    const prev = document.getElementById('prevChapterBtn');
+    const next = document.getElementById('nextChapterBtn');
+    const i = list ? list.findIndex(a => a.id === currentArticleId) : -1;
+    [[prev, i > 0], [next, i !== -1 && i < (list || []).length - 1]].forEach(([btn, ok]) => {
+        if (!btn) return;
+        btn.hidden = !list;
+        btn.disabled = !ok;
+    });
+}
+
 function populateChapters() {
     const sel = document.getElementById('chapterSelect');
     if (!sel) return;
+    if (currentBookId) {
+        const list = chaptersOfBook(currentBookId);
+        if (!list.some(a => a.id === currentArticleId) && libraryArticles[currentArticleId]) list.push(libraryArticles[currentArticleId]);
+        sel.innerHTML = '';
+        list.forEach(a => {
+            const option = document.createElement('option');
+            option.value = 'article:' + a.id;
+            option.textContent = chapterLabelFor(a);
+            if (a.id === currentArticleId) option.selected = true;
+            sel.appendChild(option);
+        });
+        updateChapterNavButtons(list);
+        return;
+    }
+    updateChapterNavButtons(null);
     sel.innerHTML = '<option value="">— Chapter —</option>';
     const seen = new Set();
     segments.forEach((seg, idx) => {

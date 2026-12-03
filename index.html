@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FeistTech</title>
-<meta name="description" content="FeistTech, the public site of MJF: the Reading Room, including Smoke on the Mediterranean; The Great GASPI; maps and space tools; and other tools.">
+<meta name="description" content="Writing, investigations, an orrery, art and small tools by MJF.">
+<meta property="og:title" content="FeistTech">
+<meta property="og:description" content="Writing, investigations, an orrery, art and small tools by MJF.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://feisttech.com/">
+<link rel="canonical" href="https://feisttech.com/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23050810'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%23c9a84c' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23c9a84c'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/vendor/google-fonts/fonts.css">
 <style>
@@ -20,13 +25,7 @@
   a { color: inherit; }
   .ident { margin: 0 0 40px; max-width: 42rem; }
   .ident h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 6vw, 52px); margin: 0 0 6px; line-height: 1.05; letter-spacing: -0.02em; }
-  .ident .byline { margin: 0 0 22px; color: var(--muted); font-size: 15px; }
-  .ident .contents { list-style: none; margin: 0; padding: 0; }
-  .ident .contents li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
-  .ident .contents li:last-child { border-bottom: 1px solid var(--line); }
-  .ident .contents a { color: var(--gold); text-decoration: none; }
-  .ident .contents a:hover { text-decoration: underline; }
-  .ident em { font-family: var(--serif); font-style: italic; }
+  .ident .byline { margin: 0; color: var(--muted); font-size: 16px; max-width: 40rem; }
   .label { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 10px; font-weight: 400; }
   .spotlight { border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 0 0 26px; background: linear-gradient(135deg, #10131b, #090b10); }
   .spotlight h2 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin: 0; line-height: 1.15; }
@@ -36,23 +35,20 @@
   .spotlight .go { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
   .spotlight .go a { color: var(--gold); text-decoration: none; }
   .spotlight .go a:hover { text-decoration: underline; }
-  .latest { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; margin-bottom: 44px; }
-  .latest h2 { font-family: var(--serif); font-weight: 400; font-size: 24px; margin: 0; line-height: 1.2; }
-  .latest h2 a { text-decoration: none; }
-  .latest h2 a:hover { color: var(--gold); }
-  .latest p { color: var(--muted); margin: 6px 0 12px; font-size: 14px; max-width: 64ch; }
-  .latest .go { display: flex; gap: 18px; font-size: 13px; }
-  .latest .go a { color: var(--gold); text-decoration: none; }
-  .latest .go a:hover { text-decoration: underline; }
-  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
   .cols ul { list-style: none; margin: 0; padding: 0; }
   .cols li a { display: block; padding: 6px 0; text-decoration: none; font-size: 14px; }
   .cols li a:hover { color: var(--gold); }
   .cols li a small { display: block; color: var(--muted); font-size: 12px; }
   .cols li.more a { color: var(--muted); font-size: 13px; }
-  footer { max-width: 880px; margin: 0 auto; padding: 24px 16px 40px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  footer { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  footer nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  footer .privacy { flex-basis: 100%; }
   footer a { text-decoration: none; }
   footer a:hover { color: var(--gold); }
+  @media (max-width: 900px) and (min-width: 641px) {
+    .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   @media (max-width: 640px) {
     main { padding-top: 32px; }
     .cols { grid-template-columns: 1fr; gap: 28px; }
@@ -64,99 +60,63 @@
 <main>
   <header class="ident">
     <h1>FeistTech</h1>
-    <p class="byline">A site by MJF.</p>
-    <ul class="contents">
-      <li>The <a href="/reader/">Reading Room</a>, including <em>Smoke on the Mediterranean</em> and other articles</li>
-      <li><a href="/gaspi/">The Great GASPI</a>, a reference on disputed territories</li>
-      <li>Maps and space tools, including the <a href="/orrery/">Scale Orrery</a></li>
-      <li><a href="/tools/">Build scripts and browser extensions</a>, and the other tools listed below</li>
-    </ul>
+    <p class="byline">Writing, investigations, an orrery, art and small tools by MJF.</p>
   </header>
   <section class="spotlight" aria-labelledby="spotlight-title">
-    <h2 class="label">Featured</h2>
+    <p class="label">Featured</p>
     <h2 id="spotlight-title"><a href="/orrery/">The Scale Orrery</a></h2>
     <p>The solar system at visible or true scale, with the Moon, Jupiter's moons, eclipse dates, and a view from Earth.</p>
-    <div class="go"><a href="/orrery/">Open the Scale Orrery →</a><a href="/orrery/about/">About the Scale Orrery →</a></div>
-  </section>
-    <section class="latest" aria-labelledby="latest-title">
-    <h2 class="label" id="latest-label">Latest</h2>
-    <h2 id="latest-title"><a href="/reader/">The Reading Room</a></h2>
-    <p id="latest-excerpt">Every article in one place, with voice narration and speed reading.</p>
-    <div class="go" id="latest-go"><a href="/reader/">Open the Reading Room →</a></div>
+    <div class="go"><a href="/orrery/">Open the Scale Orrery →</a><a href="/orrery/about/">How it works →</a></div>
   </section>
   <div class="cols">
     <section>
-      <h2 class="label">Read</h2>
+      <h2 class="label">Writing</h2>
       <ul>
-        <li><a href="/reader/">Reading Room<small>Every article, read or listen</small></a></li>
-        <li><a href="/articles/">All articles<small>The full archive</small></a></li>
-        <li><a href="/hoffect/">Hoffect<small>Oncology research dossier</small></a></li>
+        <li><a href="/reader/">Reading Room<small>Read or listen to the book and articles</small></a></li>
+        <li><a href="/articles/">Articles<small>All articles by date</small></a></li>
       </ul>
     </section>
     <section>
-      <h2 class="label">Explore</h2>
+      <h2 class="label">Investigations</h2>
       <ul>
-        <li><a href="/orrery/">Scale Orrery<small>True scale, Moon, Jupiter's moons, eclipses</small></a></li>
-        <li><a href="/sky/">Globe & sky<small>Stars from any node on its day, 5,000 years of eclipses</small></a></li>
-        <li><a href="/atlas/">Street map<small>Globe to street level</small></a></li>
-        <li><a href="/space/">Space<small>ʻOumuamua, satellites, Planet Nine, eclipses from the side</small></a></li>
-        <li><a href="/gaza/">Gaza damage<small>Building damage over time</small></a></li>
-        <li><a href="/gaspi/">The Great GASPI<small>16 territories, Puerto Rico to Western Sahara</small></a></li>
+        <li><a href="/trends/">Market Trends<small>Category and geography trends</small></a></li>
+        <li><a href="/gaspi/">GASPI<small>Sixteen disputed territories</small></a></li>
+        <li><a href="/gaza/">Gaza Damage<small>Building damage over time</small></a></li>
         <li><a href="/gaspi5/">GASPI 5.0<small>West Bank and Gaza prototype</small></a></li>
+      </ul>
+    </section>
+    <section>
+      <h2 class="label">Orrery</h2>
+      <ul>
+        <li><a href="/orrery/">Scale Orrery<small>The solar system to scale</small></a></li>
+        <li><a href="/sky/">Manifold Atlas<small>Globe, sky and eclipse dates</small></a></li>
+        <li><a href="/atlas/">The Atlas<small>Articles on a map</small></a></li>
+        <li><a href="/space/">Space<small>ʻOumuamua, satellites, Planet Nine</small></a></li>
+      </ul>
+    </section>
+    <section>
+      <h2 class="label">Art</h2>
+      <ul>
+        <li><a href="/kaleidoscope/">Kaleidoscope<small>Drawing and pattern apps</small></a></li>
+        <li><a href="/gallery/">Gallery<small>Generative art</small></a></li>
       </ul>
     </section>
     <section>
       <h2 class="label">Tools</h2>
       <ul>
-        <li><a href="/tools/">Build scripts and extensions<small>Termux APK builds, Chrome extensions</small></a></li>
-        <li><a href="/techhub/">Tech Hub<small>Guides, troubleshooting, local apps</small></a></li>
-        <li><a href="/methionine/">Methionine<small>Meal builder and tracker</small></a></li>
-        <li><a href="/natal/">Natal chart<small>Planet positions for any birth sky</small></a></li>
-        <li><a href="/eigenstate/">Eigenstate Roll<small>Dice and probability oracle</small></a></li>
-        <li class="more"><a href="#" data-ft-search>All tools →</a></li>
-      </ul>
-    </section>
-    <section>
-      <h2 class="label">Kaleidoscope</h2>
-      <ul>
-        <li><a href="/apps/webapps/kalidascope/prismstrata.html">PrismStrata<small>3D hologram, isolated layers</small></a></li>
-        <li><a href="/apps/webapps/kalidascope/livingtendril.html">LivingTendril<small>Living tendril forge</small></a></li>
-        <li><a href="/kaleidoscope/">All studios<small>Instruments and plates from the bench</small></a></li>
+        <li><a href="/techhub/">Tech Hub<small>Build notes and how-tos</small></a></li>
+        <li><a href="/tools/">Build tools<small>Termux APK builds and Chrome extensions</small></a></li>
+        <li><a href="/natal/">Natal Chart<small>Planet positions for a birth date</small></a></li>
+        <li><a href="/eigenstate/">Eigenstate Roll<small>Dice and probability</small></a></li>
+        <li class="more"><a href="#" data-ft-search>Search the site →</a></li>
       </ul>
     </section>
   </div>
 </main>
 <footer>
-  <span>FeistTech · MJF</span>
-  <span><a href="mailto:info@feisttech.com">info@feisttech.com</a></span>
+  <nav aria-label="Site"><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="https://github.com/qv4rk">GitHub</a> · <a href="/sitemap.xml">Sitemap</a></nav>
+  <span>FeistTech · MJF · <a href="mailto:info@feisttech.com">info@feisttech.com</a></span>
+  <span class="privacy">No analytics or tracking. Files you open in the Reading Room and tools are read in your browser, not uploaded to this site.</span>
 </footer>
-<script>
-  fetch('/data/reading-room/manifest.json').then(function (r) { return r.json(); }).then(function (ids) {
-    return Promise.all(ids.map(function (id) {
-      return fetch('/data/reading-room/articles/' + id + '.json').then(function (r) { return r.ok ? r.json() : null; });
-    }));
-  }).then(function (arts) {
-    var a = arts.filter(function (x) { return x && !x.lang || (x && x.lang === 'en'); })
-      .sort(function (x, y) { return (y.published || '').localeCompare(x.published || ''); })[0];
-    if (!a) return;
-    var read = document.createElement('a');
-    read.href = a.article_url ? '/' + a.article_url : '/reader/?article=' + encodeURIComponent(a.id);
-    read.textContent = a.title;
-    var h = document.getElementById('latest-title');
-    h.textContent = '';
-    h.appendChild(read);
-    document.getElementById('latest-excerpt').textContent = a.excerpt || '';
-    var go = document.getElementById('latest-go');
-    go.innerHTML = '';
-    [['Read', read.href], ['📖 Listen', '/reader/?article=' + encodeURIComponent(a.id)]]
-      .concat(a.location ? [['🌍 Globe & sky', '/sky/#node-' + encodeURIComponent(a.id)]] : [])
-      .forEach(function (l) {
-        var x = document.createElement('a');
-        x.href = l[1];
-        x.textContent = l[0] + ' →';
-        go.appendChild(x);
-      });
-  }).catch(function () {});
-</script>
 </body>
 </html>

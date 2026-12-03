@@ -5,7 +5,8 @@
  *   <script src="/site.js" data-mode="attach" defer></script> the page's own [data-ft-menu]
  *                                                            element opens the menu
  *
- * Adds the directory menu (Read / Explore / Tools) and a search palette
+ * Adds the directory menu (Writing / Investigations / Orrery / Art / Tools)
+ * and a search palette
  * (⌘K, Ctrl+K or /) that covers every tool and every article.
  */
 (function () {
@@ -16,40 +17,49 @@
   var mode = (script && script.dataset.mode) || 'bar';
 
   var SECTIONS = [
-    { title: 'Read', items: [
-      ['Reading Room', '/reader/', 'Every article, with voice and speed reading'],
-      ['All articles', '/articles/', 'The full archive'],
-      ['Hoffect', '/hoffect/', 'Oncology research dossier'],
+    { title: 'Writing', items: [
+      ['Reading Room', '/reader/', 'Read or listen to the book and articles'],
+      ['Articles', '/articles/', 'All articles by date'],
     ]},
-    { title: 'Explore', items: [
-      ['Scale Orrery', '/orrery/', 'True scale, Moon, eclipses, mission paths'],
-      ['Street map', '/atlas/', 'Globe to street level, Gaza building damage'],
-      ['Gaza damage', '/gaza/', 'Building-level damage over time'],
-      ['The Great GASPI', '/gaspi/', '16 territories: Puerto Rico, Tibet, Crimea, West Bank, Gaza and more'],
-      ['GASPI 5.0', '/gaspi5/', 'West Bank and Gaza prototype with checkpoints and Gaza damage'],
-      ['Globe & sky', '/sky/', 'Date dial, stars from any node, 5,000 years of eclipses'],
+    { title: 'Investigations', items: [
+      ['Market Trends', '/trends/', 'Category and geography trends'],
+      ['GASPI', '/gaspi/', 'Sixteen disputed territories'],
+      ['Gaza Damage', '/gaza/', 'Building damage over time'],
+      ['GASPI 5.0', '/gaspi5/', 'West Bank and Gaza prototype'],
     ]},
-    { title: 'Tools', items: [
-      ['Build scripts and extensions', '/tools/', 'Termux APK builds and Chrome extensions'],
-      ['Tech Hub', '/techhub/', 'Guides, troubleshooting, local apps'],
-      ['Methionine', '/methionine/', 'Meal builder and tracker'],
-      ['Natal chart', '/natal/', 'Planet positions for any birth sky'],
-      ['Eigenstate Roll', '/eigenstate/', 'Dice and probability oracle'],
-      ['Signature Trends', '/trends/', 'Category and geography trends'],
-      ['Space', '/space/', 'ʻOumuamua, satellites, Planet Nine, eclipses from the side'],
+    { title: 'Orrery', items: [
+      ['Scale Orrery', '/orrery/', 'The solar system to scale'],
+      ['Manifold Atlas', '/sky/', 'Globe, sky and eclipse dates'],
+      ['The Atlas', '/atlas/', 'Articles on a map'],
+      ['Space', '/space/', 'ʻOumuamua, satellites, Planet Nine'],
+    ]},
+    { title: 'Art', items: [
+      ['Kaleidoscope', '/kaleidoscope/', 'All kaleidoscope apps and images'],
+      ['PrismStrata', '/apps/webapps/kalidascope/prismstrata.html', '3D layered drawing'],
+      ['Axial', '/axial/', 'Depth kaleidoscope'],
+      ['Omniscope', '/omniscope/', 'Multi-touch pattern drawing'],
       ['Gallery', '/gallery/', 'Generative art'],
     ]},
-    { title: 'Kaleidoscope', items: [
-      ['Studios', '/kaleidoscope/', 'All kaleidoscope instruments, plates from the bench'],
-      ['Axial', '/axial/', 'Depth kaleidoscope, camera and time warp'],
-      ['Omniscope', '/omniscope/', 'Kaleidoscope pattern synth'],
-      ['Hologram', '/apps/webapps/kalidascope/hologram.html', 'Earlier holographic canvas'],
-      ['Constellation Tracer', '/apps/webapps/kalidascope/constellation-tracer.html', 'Draw with the stars'],
-      ['Font Forge 5', '/apps/webapps/kalidascope/fontforge5.html', 'Build a typeface'],
-      ['Top Gun Forge', '/apps/webapps/kalidascope/klidascopetopgunforge.html', 'Pattern forge'],
-      ['Vector Fonts', '/apps/webapps/kalidascope/vectorfontskalidascope.html', 'Kaleidoscope lettering'],
-      ['Edgescope', '/apps/webapps/kalidascope/edgescopepatternspall3.html', 'Edge-pattern studio'],
+    { title: 'Tools', items: [
+      ['Tech Hub', '/techhub/', 'Build notes and how-tos'],
+      ['Build tools', '/tools/', 'Termux APK builds and Chrome extensions'],
+      ['Natal Chart', '/natal/', 'Planet positions for a birth date'],
+      ['Eigenstate Roll', '/eigenstate/', 'Dice and probability'],
     ]},
+  ];
+
+  // In search only (the full list is on /kaleidoscope/).
+  var SEARCH_ONLY = [
+    ['LivingTendril', '/apps/webapps/kalidascope/livingtendril.html', 'Animated tendril drawing', 'Art'],
+    ['AetherDraw', '/apps/webapps/kalidascope/aetherdraw.html', 'Pattern drawing', 'Art'],
+    ['Hologram', '/apps/webapps/kalidascope/hologram.html', 'Holographic canvas', 'Art'],
+    ['Constellation Tracer', '/apps/webapps/kalidascope/constellation-tracer.html', 'Draw with the stars', 'Art'],
+    ['Font Forge 5', '/apps/webapps/kalidascope/fontforge5.html', 'Build a typeface', 'Art'],
+    ['Top Gun Forge', '/apps/webapps/kalidascope/klidascopetopgunforge.html', 'Pattern forge', 'Art'],
+    ['Vector Fonts', '/apps/webapps/kalidascope/vectorfontskalidascope.html', 'Kaleidoscope lettering', 'Art'],
+    ['Edgescope', '/apps/webapps/kalidascope/edgescopepatternspall3.html', 'Edge patterns', 'Art'],
+    ['About', '/about/', 'What is on this site', 'Site'],
+    ['Contact', '/contact/', 'Email and GitHub', 'Site'],
   ];
 
   function el(tag, attrs, html) {
@@ -89,6 +99,7 @@
   SECTIONS.forEach(function (s) {
     s.items.forEach(function (i) { index.push({ t: i[0], d: i[2], u: i[1], k: s.title }); });
   });
+  SEARCH_ONLY.forEach(function (i) { index.push({ t: i[0], d: i[2], u: i[1], k: i[3] }); });
   var articlesLoaded = false;
   function loadArticles() {
     if (articlesLoaded) return;
@@ -141,7 +152,7 @@
       '<a class="ft-brand" href="/">FEISTTECH</a>' +
       '<button class="ft-link" aria-controls="ft-menu" aria-expanded="false">Menu</button>' +
       '<a class="ft-link ft-sec" href="/reader/">Read</a>' +
-      '<a class="ft-link ft-sec" href="/atlas/">Atlas</a>' +
+      '<a class="ft-link ft-sec" href="/orrery/">Orrery</a>' +
       '<span class="ft-spacer"></span>' +
       '<button class="ft-searchbtn" data-ft-search aria-label="Search">⌕ <span class="ft-label">Search</span> <span class="ft-kbd">/</span></button>');
     document.body.insertBefore(bar, document.body.firstChild);
@@ -157,7 +168,7 @@
     trigger.setAttribute('aria-controls', 'ft-menu');
     trigger.setAttribute('aria-expanded', 'false');
     menu.appendChild(el('div', { style: 'grid-column:1/-1;display:flex;gap:16px;border-top:1px solid var(--ft-line);padding-top:10px;margin-top:4px' },
-      '<a href="/">Home</a><a href="#" data-ft-search>Search</a>'));
+      '<a href="/">Home</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="#" data-ft-search>Search</a>'));
   }
   document.body.appendChild(menu);
   document.body.appendChild(search);

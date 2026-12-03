@@ -27,11 +27,12 @@
             <span class="brand-title" id="inputPanelLabel">THE READING ROOM</span>
         </div>
         <div class="header-center">
-            <select id="chapterSelect" onchange="jumpToChapter(this.value)"></select>
+            <button class="nav-btn btn-icon" id="prevChapterBtn" onclick="goToAdjacentChapter(-1)" title="Previous chapter" aria-label="Previous chapter" hidden>‹</button>
+            <select id="chapterSelect" onchange="jumpToChapter(this.value)" aria-label="Chapter"></select>
+            <button class="nav-btn btn-icon" id="nextChapterBtn" onclick="goToAdjacentChapter(1)" title="Next chapter" aria-label="Next chapter" hidden>›</button>
         </div>
         <div class="header-right">
-            <a class="nav-btn" href="?article=sotm0006-ps-ar" title="Chapter 22 — Ledger and Mob, Galilee, 1831–1840 (first-person monologues)">📖 Ch. 22</a>
-            <button class="nav-btn" onclick="toggleLibrary()" title="Article Library">📚 Library</button>
+            <button class="nav-btn" onclick="toggleLibrary()" title="Library">📚 Library</button>
             <button class="nav-btn" onclick="toggleInputPanel()" title="Load your own text">📄 Load</button>
             <button class="nav-btn btn-icon" onclick="togglePanel()" title="Voice &amp; playback settings">
                 🎛<span id="studioErrorDot" class="studio-error-dot" hidden></span>
@@ -47,36 +48,36 @@
         <div class="container">
             <main id="storyContainer">
                 <div class="intake-launchpad" id="intakeLaunchpad">
-                    <h2>Welcome to the Reading Room</h2>
-                    <p class="launchpad-sub">Multi-voice neural text-to-speech engine</p>
+                    <h2>Reading Room</h2>
+                    <p class="launchpad-sub">Read or listen to the book and articles, or load your own text.</p>
                     <div class="launchpad-grid">
-                        <a class="launch-card" href="?article=sotm0006-ps-ar" style="text-decoration:none;">
+                        <a class="launch-card" href="?article=sotm-ch01" style="text-decoration:none;">
                             <span class="icon">📖</span>
-                            <strong>Chapter 22 — Ledger and Mob</strong>
-                            <p>Galilee and Jerusalem, 1831–1840 — first-person monologues, ready to read or export as MP3</p>
+                            <strong>Smoke on the Mediterranean</strong>
+                            <p>Start at Chapter 1. Use the chapter menu to move between chapters.</p>
                         </a>
                         <button class="launch-card" onclick="toggleLibrary()">
                             <span class="icon">📚</span>
-                            <strong>Article Library</strong>
-                            <p>Browse curated FeistTech essays</p>
+                            <strong>Library</strong>
+                            <p>The book and other articles</p>
                         </button>
                         <button class="launch-card" onclick="toggleInputPanel()">
                             <span class="icon">📄</span>
-                            <strong>Paste / Script</strong>
-                            <p>Type or paste text tagged with [SPKR: Name]</p>
+                            <strong>Paste text</strong>
+                            <p>Optional speaker tags: [SPKR: Name]</p>
                         </button>
                         <button class="launch-card" onclick="toggleInputPanel()">
                             <span class="icon">📕</span>
                             <strong>Upload Doc</strong>
-                            <p>PDF or TXT, parsed right in your browser</p>
+                            <p>PDF or TXT, read in your browser</p>
                         </button>
                     </div>
                     <div id="resumeBanner">
                         <div class="resume-info">
-                            <strong>SESSION RESTORED</strong>
+                            <strong>Last session</strong>
                             <span id="resumeDetail">Continue where you left off?</span>
                         </div>
-                        <button class="btn" style="background:#00ff41;color:#000;border:none;flex-shrink:0;" onclick="resumeSession()">RESUME ▶</button>
+                        <button class="btn" style="background:#00ff41;color:#000;border:none;flex-shrink:0;" onclick="resumeSession()">Resume ▶</button>
                     </div>
                 </div>
             </main>
@@ -136,15 +137,15 @@
 <!-- ========== LIBRARY DRAWER (slides from the left) ========== -->
 <div class="collapsible drawer" id="libraryPanel">
     <button class="collapsible-header" onclick="toggleLibrary()">
-        <span>📚 ARTICLE LIBRARY</span>
+        <span>📚 LIBRARY</span>
         <span class="collapsible-caret">▾</span>
     </button>
     <div class="drawer-header">
-        <span>📚 ARTICLE LIBRARY</span>
+        <span>📚 LIBRARY</span>
         <button onclick="toggleLibrary()" class="btn">✕</button>
     </div>
     <div class="collapsible-body">
-        <div id="libraryList" class="library-list"><div class="library-loading">Loading the library…</div></div>
+        <div id="libraryList" class="library-list"><div class="library-loading">Loading…</div></div>
     </div>
 </div>
 
@@ -184,7 +185,7 @@ The detective stepped into the rain.
 I've been waiting for you.
 [SPKR: Bob|GUY]
 You shouldn't have come here alone."></textarea>
-            <button class="btn-large" id="loadBtn" onclick="loadFromPaste()">⚡ INITIALIZE READER</button>
+            <button class="btn-large" id="loadBtn" onclick="loadFromPaste()">Load text</button>
         </div>
     </div>
 </div>
@@ -250,11 +251,11 @@ You shouldn't have come here alone."></textarea>
 <div class="collapsible modal" id="helpPanel" onclick="if(event.target===this) toggleHelp();">
     <div class="modal-card">
         <button class="collapsible-header" onclick="toggleHelp()">
-            <span>❓ HOW TO GET PREMIUM VOICES &amp; FORMAT YOUR TEXT</span>
+            <span>❓ VOICES AND TEXT FORMAT</span>
             <span class="collapsible-caret">▾</span>
         </button>
         <div class="modal-header">
-            <span class="modal-header-title">❓ HOW TO GET PREMIUM VOICES &amp; FORMAT YOUR TEXT</span>
+            <span class="modal-header-title">❓ VOICES AND TEXT FORMAT</span>
             <button onclick="toggleHelp()" class="btn">✕</button>
         </div>
         <div class="collapsible-body modal-body">
@@ -262,10 +263,10 @@ You shouldn't have come here alone."></textarea>
             <div class="step-card s1">
                 <div class="step-header">
                     <div class="step-num">1</div>
-                    UNLOCK PREMIUM VOICES FIRST
+                    MORE VOICES IN MICROSOFT EDGE
                 </div>
                 <div class="step-body">
-                    <p style="margin:0 0 0.75rem;">This app uses your browser's built-in TTS engine. <strong style="color:var(--primary);">Microsoft Edge has 300+ premium voices</strong> — far better than Chrome or Firefox. To activate them:</p>
+                    <p style="margin:0 0 0.75rem;">This app uses your browser's built-in TTS engine. Microsoft Edge has many more built-in voices than Chrome or Firefox. To make them available:</p>
 
                     <div class="platform-tabs">
                         <div class="ptab active" onclick="setPlatform('desktop',this)">🖥 Edge Desktop</div>
@@ -294,7 +295,7 @@ You shouldn't have come here alone."></textarea>
                     <div id="inst-other" class="platform-inst">
                         <div class="inst-step"><span class="inst-arrow">▸</span><span>Chrome & Firefox have limited voices (~5–15 depending on your OS)</span></div>
                         <div class="inst-step"><span class="inst-arrow">▸</span><span>Click <strong style="color:var(--primary);">LOAD VOICES</strong> below — it will show what's available</span></div>
-                        <div class="inst-step"><span class="inst-arrow">▸</span><span>For the best experience, open this page in <strong>Microsoft Edge</strong></span></div>
+                        <div class="inst-step"><span class="inst-arrow">▸</span><span>For more voices, open this page in <strong>Microsoft Edge</strong></span></div>
                         <div class="highlight-tip">💡 On Windows, Edge is pre-installed. On Mac/Linux, download it free from microsoft.com/edge</div>
                     </div>
 
@@ -371,7 +372,7 @@ You shouldn't have come here alone.</pre>
 <!-- Edge neural TTS client (replaces edge-tts-universal@1.4.0, whose Sec-MS-GEC token Microsoft now rejects) -->
 <script src="js/edge-tts-v2.js?v=1"></script>
 
-<script src="js/reader.js?v=10.7-20261201-t185"></script>
+<script src="js/reader.js?v=10.8-20261203-books"></script>
 <script src="js/leather-skin.js"></script>
 
 <!-- ========== DEBUGGER (hidden by default -- Ctrl+Shift+D, or the
@@ -381,7 +382,7 @@ You shouldn't have come here alone.</pre>
     <div style="background:#222;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;color:#fff;font-size:11px;border-radius:8px 8px 0 0;">
         <span>⚙ LIVE DEBUGGER</span>
         <div style="display:flex;gap:4px;">
-            <button onclick="copyDebugReport()" style="background:#444;border:none;color:white;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:10px;">📋 COPY FOR AI</button>
+            <button onclick="copyDebugReport()" style="background:#444;border:none;color:white;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:10px;">📋 COPY LOG</button>
             <button onclick="clearDebugLog()" style="background:#444;border:none;color:white;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:10px;">🗑 CLEAR</button>
             <button onclick="toggleDebugPanel()" style="background:#444;border:none;color:white;padding:3px 8px;border-radius:4px;cursor:pointer;font-size:10px;">✕</button>
         </div>

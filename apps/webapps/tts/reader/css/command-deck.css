@@ -31,7 +31,7 @@
 .brand-back { color: #888; text-decoration: none; letter-spacing: 0.12em; font-size: 0.68rem; font-family: var(--font-body); flex-shrink: 0; }
 .brand-back:hover { color: var(--primary); }
 .brand-title { color: var(--text-main); font-size: 0.8rem; font-family: var(--font-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.header-center { flex-shrink: 0; }
+.header-center { flex-shrink: 0; display: flex; align-items: center; gap: 0.3rem; }
 .header-right { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
 .nav-btn { background: rgba(0,0,0,0.5); color: var(--primary); border: 1px solid var(--border); padding: 0.4rem 0.65rem; border-radius: 4px; cursor: pointer; font-family: var(--font-head); font-size: 0.68rem; white-space: nowrap; position: relative; }
 .nav-btn:hover { background: rgba(0,243,255,0.1); }

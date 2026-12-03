@@ -54,6 +54,17 @@ LANG_BODY_FONTS = {
     'zh': "'Noto Serif SC', serif",
 }
 
+# ── Reading Room exclusions ──────────────────────────────────────────────────
+# Early drafts of the book chapters. They keep their nodes/*.md files (so the
+# Atlas pins and article pages stay), but they are not listed in the Reading
+# Room: the book is published there as sotm-ch01..sotm-ch28.
+READING_ROOM_EXCLUDE_RE = re.compile(r'^(bt\d+|n0[2-8]|sotm\d{4}-[a-z]+-[a-z]+)$')
+
+
+def in_reading_room(eid):
+    return not READING_ROOM_EXCLUDE_RE.match(eid or '')
+
+
 # ── Helpers ──────────────────────────────────────────────────────────────────
 
 def parse_node_file(path):
@@ -360,8 +371,7 @@ article {
 <body>
 
 <nav class="site-nav">
-  <a href="/reader/?article=__ID__" class="nav-btn" title="Listen or download the MP3">📖 Reading Room</a>
-  <a href="/sky/#node-__ID__" class="nav-btn atlas" title="Globe, date dial and the sky from this place on that day">🌍 Globe &amp; sky</a>
+__READER_BTN__  <a href="/sky/#node-__ID__" class="nav-btn atlas" title="Globe, date dial and the sky from this place on that day">🌍 Globe &amp; sky</a>
   <a href="/atlas/?event=__ID__" class="nav-btn">🗺 Street map</a>
   <span class="nav-spacer"></span>
   <button class="nav-btn" onclick="launchRSVP()">⚡ RSVP</button>
@@ -626,7 +636,17 @@ def sync_reading_room(parsed, all_events):
     tags_by_id = {e['id']: e['tags'] for e in all_events}
     today = datetime.date.today().isoformat()
 
+    # Drop excluded drafts from the library (their JSON files and manifest
+    # entries). Book chapters (sotm-chNN) never match the exclusion pattern.
+    ids = [i for i in ids if in_reading_room(i)]
+    for fname in os.listdir(art_dir):
+        stem = fname[:-5] if fname.endswith('.json') else None
+        if stem and not in_reading_room(stem):
+            os.remove(os.path.join(art_dir, fname))
+
     for eid, (fm, body) in parsed.items():
+        if not in_reading_room(eid):
+            continue
         path = os.path.join(art_dir, f'{eid}.json')
         old = {}
         if os.path.exists(path):
@@ -689,6 +709,7 @@ ARTICLE_INDEX_TMPL = """<!DOCTYPE html>
 <body>
 <main>
 <h1>All articles</h1>
+<p style="color:#8d9099;margin:-12px 0 24px">In historical order. The book <em>Smoke on the Mediterranean</em> is in the <a href="/reader/" style="color:#c9a84c">Reading Room</a>.</p>
 <ol>
 __ITEMS__
 </ol>
@@ -711,8 +732,9 @@ def write_article_index(all_events):
             f'<li><a class="row" href="{e["id"]}.html"><time>{label}</time>'
             f'<span><b>{escape_html_attr(e["title"])}</b>'
             f'<small>{escape_html_attr(e["location"]["name"])}</small></span></a>'
-            f'<a class="go" href="/reader/?article={e["id"]}" title="Reading Room: listen or download MP3" aria-label="Reading Room">📖</a>'
-            f'<a class="go" href="/sky/#node-{e["id"]}" title="Globe, date dial and sky from this place" aria-label="Globe and sky">🌍</a></li>'
+            + (f'<a class="go" href="/reader/?article={e["id"]}" title="Reading Room: listen or download MP3" aria-label="Reading Room">📖</a>'
+               if in_reading_room(e["id"]) else '')
+            + f'<a class="go" href="/sky/#node-{e["id"]}" title="Globe, date dial and sky from this place" aria-label="Globe and sky">🌍</a></li>'
         )
     with open(os.path.join(ARTICLES_DIR, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(ARTICLE_INDEX_TMPL.replace('__ITEMS__', '\n'.join(items)))
@@ -830,6 +852,9 @@ def build():
         html = html.replace('__TITLE__',      fm.get('title', ''))
         html = html.replace('__EXCERPT_ATTR__', escape_html_attr(fm.get('excerpt', '')))
         html = html.replace('__EXCERPT__',    fm.get('excerpt', ''))
+        reader_btn = (f'  <a href="/reader/?article={eid}" class="nav-btn" title="Listen or download the MP3">📖 Reading Room</a>\n'
+                      if in_reading_room(eid) else '')
+        html = html.replace('__READER_BTN__', reader_btn)
         html = html.replace('__ID__',         eid)
         html = html.replace('__TYPE_LABEL__', (fm.get('type') or '').upper())
         html = html.replace('__DATE_LABEL__', date_label)
@@ -863,13 +888,14 @@ def build():
     # ── Write sitemap.xml ────────────────────────────────────────────────────
     today = datetime.date.today().isoformat()
     # Always include the main app pages
-    static_urls = [
-        SITE_URL + '/',
-        SITE_URL + '/atlas/',
-        SITE_URL + '/articles/',
-        SITE_URL + '/reader/',
-        SITE_URL + '/tools/',
-    ]
+    # Hoffect and Methionine are direct-link only and stay out of the sitemap.
+    static_urls = [SITE_URL + path for path in (
+        '/', '/about/', '/contact/', '/reader/', '/articles/',
+        '/trends/', '/gaspi/', '/gaza/',
+        '/orrery/', '/sky/', '/atlas/',
+        '/kaleidoscope/', '/gallery/',
+        '/tools/', '/techhub/',
+    )]
     all_urls = static_urls + sitemap_urls
     sitemap_lines = ['<?xml version="1.0" encoding="UTF-8"?>',
                      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
