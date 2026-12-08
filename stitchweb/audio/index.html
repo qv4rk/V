@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Sand Forge v2 · Stratified 3D &amp; KeyForge Plate</title>
+<style>
+html,body { margin:0; height:100%; background:transparent; }
+  body {
+    overflow:hidden;
+    background:radial-gradient(circle at 50% 50%, rgba(12,18,26,0.92) 0%, rgba(4,6,10,0.97) 100%);
+    color:#eee;
+    font-family:'Courier New',Courier,monospace;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .icon-btn {
+    position:absolute; top:10px; z-index:100;
+    background:rgba(8,12,18,0.68); border:1px solid rgba(140,180,210,0.35);
+    color:#e6f2ff; font-size:20px; width:38px; height:38px;
+    border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(6px); transition:all .18s;
+  }
+  .icon-btn:active { transform:scale(.9); background:rgba(0,243,255,0.25); }
+  #menuBtn { left:10px; }
+  #resetBtn { right:10px; border-color:rgba(255,90,90,0.45); color:#ff7777; }
+  #fsQuick { right:54px; font-size:18px; }
+
+  /* --- TOP BAR & LAYER SWITCHER --- */
+  #topBar {
+    position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    z-index:100; display:flex; gap:5px; align-items:center;
+    max-width:calc(100vw - 160px); flex-wrap:wrap; justify-content:center;
+  }
+  #topBar .icon-btn {
+    position:static; width:auto; min-width:34px; height:32px;
+    padding:0 9px; border-radius:16px; font-size:12px; letter-spacing:0.5px;
+  }
+  #layerStrip {
+    display:flex; gap:4px; align-items:center;
+    background:rgba(6,10,15,0.72); border:1px solid rgba(0,243,255,0.28);
+    padding:3px 6px; border-radius:18px; backdrop-filter:blur(6px);
+  }
+  .lchip {
+    background:rgba(20,30,42,0.75); border:1px solid rgba(140,180,210,0.3);
+    color:#9bc2dc; font:bold 11px 'Courier New',monospace;
+    padding:4px 8px; border-radius:12px; cursor:pointer; display:flex; align-items:center; gap:4px;
+  }
+  .lchip.active {
+    background:rgba(0,243,255,0.22); border-color:#00f3ff; color:#fff;
+    box-shadow:0 0 10px rgba(0,243,255,0.35);
+  }
+  .lchip.hidden-layer { opacity:0.4; text-decoration:line-through; }
+  .lchip .eye { font-size:10px; opacity:0.75; padding-left:2px; }
+  #addLayerBtn {
+    background:rgba(0,243,255,0.15); border:1px dashed #00f3ff; color:#00f3ff;
+    font:bold 12px monospace; width:26px; height:24px; border-radius:12px; cursor:pointer;
+  }
+
+  /* --- SLIDE-OUT MENU --- */
+  #uiPanel {
+    position:absolute; top:56px; left:10px; width:300px;
+    max-height:calc(100vh - 70px); overflow-y:auto; touch-action:pan-y;
+    background:rgba(8,12,18,0.86); border:1px solid rgba(0,243,255,0.3);
+    border-radius:10px; padding:14px; z-index:99; display:none;
+    backdrop-filter:blur(12px); box-shadow:0 8px 28px rgba(0,0,0,0.85); box-sizing:border-box;
+  }
+  #uiPanel.active { display:block; }
+  .control-group { margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:8px; }
+  .control-group:last-child { border-bottom:none; }
+  .ttl { font-size:10px; color:#00f3ff; letter-spacing:2px; margin-bottom:6px; font-weight:bold; }
+  label { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#b8cad8; margin-bottom:4px; }
+  input[type=range] { width:100%; height:4px; background:#2b3948; outline:none; -webkit-appearance:none; margin:4px 0 8px; border-radius:2px; }
+  input[type=number] { background:#141d26; border:1px solid #3a4d60; color:#00f3ff; width:64px; padding:2px 4px; font-family:monospace; text-align:right; border-radius:4px; }
+  select { width:100%; background:#141d26; color:#e6f2ff; border:1px solid #3a4d60; padding:5px; margin-bottom:5px; border-radius:4px; font-family:inherit; font-size:12px; }
+  .action-btn {
+    width:100%; background:rgba(25,36,48,0.85); border:1px solid rgba(140,180,210,0.35);
+    color:#dbeaff; padding:9px; margin-top:5px; cursor:pointer;
+    text-transform:uppercase; font-size:11px; letter-spacing:1px; border-radius:5px; font-family:inherit;
+  }
+  .action-btn.active { background:rgba(0,110,90,0.55); border-color:#00ffcc; color:#00ffcc; }
+  .gold-btn { background:rgba(90,65,10,0.65); border-color:#ffbb33; color:#ffdd88; }
+
+  /* --- OVERSIZED SQUARE ARTBOARD CONTAINER --- */
+  #canvasContainer {
+    position:fixed; inset:0;
+    display:flex; justify-content:center; align-items:center;
+    overflow:hidden; pointer-events:none;
+  }
+  #artboard, #overlayCanvas {
+    position:absolute;
+    left:50%; top:50%;
+    transform:translate(-50%, -50%) rotate(0deg);
+    transform-origin:50% 50%;
+    display:block;
+  }
+  #artboard { pointer-events:auto; z-index:2; }
+  #overlayCanvas { pointer-events:none; z-index:12; }
+
+  #frame {
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    pointer-events:none; z-index:5;
+    border:1px dashed rgba(0,243,255,0.22); box-sizing:border-box; display:none;
+  }
+  #frame.show { display:block; }
+
+  /* --- CENTRAL HUD --- */
+  #hud {
+    position:absolute; top:52px; left:50%; transform:translateX(-50%);
+    z-index:90; pointer-events:none; text-align:center; opacity:0;
+    transition:opacity .22s; background:rgba(4,10,18,0.86);
+    border:1px solid #00f3ff; border-radius:12px; padding:6px 16px; min-width:130px;
+    backdrop-filter:blur(8px);
+  }
+  #hud.on { opacity:1; }
+  #hud b { display:block; font-size:10px; color:#00f3ff; letter-spacing:2px; }
+  #hud span { font-size:15px; color:#fff; }
+
+  /* --- 4 DEDICATED 2-AXIS JOYSTICKS (UP/DOWN = 1 FEATURE, LEFT/RIGHT = 1 FEATURE) --- */
+  .knob {
+    position:absolute; width:126px; height:126px; border-radius:50%;
+    background:rgba(12,20,30,0.42); border:1.5px dashed rgba(176,196,222,0.32);
+    opacity:.68; z-index:60; touch-action:none; transition:opacity .2s, border-color .2s;
+    backdrop-filter:blur(4px);
+  }
+  .knob.active { opacity:1; background:rgba(0,243,255,0.12); border-color:#00f3ff; }
+  .knob.moving { border-color:#ffaa00; opacity:1; }
+  .knob .stick {
+    width:44px; height:44px; background:rgba(0,243,255,0.48);
+    border:1px solid rgba(255,255,255,0.45); border-radius:50%;
+    position:absolute; left:50%; top:50%; margin:-22px 0 0 -22px;
+    box-shadow:0 0 12px rgba(0,243,255,0.4); pointer-events:none;
+  }
+  .knob .d {
+    position:absolute; left:0; width:100%; text-align:center;
+    font-size:8px; line-height:9px; color:rgba(240,248,255,0.92);
+    pointer-events:none; white-space:nowrap; text-shadow:0 1px 2px #000;
+  }
+  .knob .d em { font-style:normal; color:#00f3ff; letter-spacing:.5px; font-weight:bold; }
+  .knob .dy { top:6px; }
+  .knob .dx { bottom:6px; }
+  .knob .arr { position:absolute; font-size:9px; color:rgba(0,243,255,0.55); pointer-events:none; }
+  .knob .al { left:5px; top:56px; } .knob .ar { right:5px; top:56px; }
+  .knob .au { left:59px; top:16px; } .knob .ad { left:59px; bottom:16px; }
+  #kBL { left:8px; bottom:8px; }
+  #kTL { left:8px; bottom:142px; }
+  #kBR { right:8px; bottom:8px; }
+  #kTR { right:8px; bottom:142px; }
+
+  /* --- TOP-LEFT FONT FORGE TENDRIL TOGGLE --- */
+  #forgeToggleWrap {
+    position:fixed; top:58px; left:10px; z-index:98;
+    display:flex; flex-direction:column; align-items:center; touch-action:none;
+  }
+  #forgeToggle {
+    width:64px; height:64px; background:rgba(12,18,26,0.86);
+    border:1.5px solid rgba(0,243,255,0.5); border-radius:50%;
+    cursor:grab; position:relative; box-shadow:0 4px 16px rgba(0,0,0,0.7);
+    transition:border-color .15s, box-shadow .15s; backdrop-filter:blur(6px);
+  }
+  #forgeToggle.mode-set { border-color:#ff00ff; box-shadow:0 0 18px rgba(255,0,255,0.75); }
+  #forgeToggle.mode-draw { border-color:#00f3ff; box-shadow:0 0 14px rgba(0,243,255,0.45); }
+  #forgeStick {
+    width:28px; height:28px; background:rgba(0,243,255,0.6);
+    border-radius:50%; position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%); transition:transform 0.12s ease-out;
+    pointer-events:none; box-shadow:inset 0 0 10px rgba(0,0,0,0.8);
+  }
+  #forgeToggle.mode-set #forgeStick { background:rgba(255,0,255,0.85); }
+  #forgeStatus {
+    margin-top:5px; font-size:9px; font-weight:bold; color:#00f3ff;
+    background:rgba(4,8,14,0.82); padding:3px 7px; border-radius:5px;
+    text-transform:uppercase; letter-spacing:1px; border:1px solid rgba(0,243,255,0.3);
+    white-space:nowrap; text-align:center; pointer-events:none;
+  }
+  #forgeSubBtn {
+    margin-top:4px; font-size:9px; background:rgba(55,10,55,0.88);
+    color:#ffccff; border:1px solid #cc44cc; border-radius:4px;
+    padding:3px 7px; cursor:pointer; display:none; font-family:inherit;
+  }
+  #forgeToggleWrap.in-set #forgeSubBtn { display:block; }
+  #forgeHints { position:absolute; inset:0; pointer-events:none; font-size:7px; color:rgba(255,255,255,0.65); }
+  #forgeHints b { position:absolute; font-weight:bold; }
+  #forgeHints .hu { top:3px; left:50%; transform:translateX(-50%); color:#00f3ff; }
+  #forgeHints .hd { bottom:3px; left:50%; transform:translateX(-50%); color:#aaa; }
+  #forgeHints .hl { left:3px; top:50%; transform:translateY(-50%); color:#ff55ff; }
+  #forgeHints .hr { right:3px; top:50%; transform:translateY(-50%); color:#00f3ff; }
+
+  #loader {
+    position:fixed; inset:0; background:rgba(4,8,14,0.85);
+    color:#00f3ff; justify-content:center; align-items:center;
+    z-index:200; display:none; font-size:14px; letter-spacing:1px;
+  }
+
+  /* --- SAND FORGE v2 THEME & OVERLAYS --- */
+  body { background: #14161a; color: #f3efe2; }
+  #artboard, #overlayCanvas {
+    position: fixed; left: 0; top: 0;
+    width: 100vw; height: 100vh;
+    transform: none !important;
+  }
+  #artboard { z-index: 2; pointer-events: auto; }
+  #overlayCanvas { z-index: 12; pointer-events: none; }
+
+  #topBar .icon-btn.on {
+    background: rgba(232, 192, 64, 0.28);
+    border-color: #e8c040;
+    color: #ffe27a;
+    box-shadow: 0 0 12px rgba(232, 192, 64, 0.45);
+  }
+  #toolStrip {
+    display: flex; gap: 4px; align-items: center;
+    background: rgba(12, 14, 18, 0.8);
+    border: 1px solid rgba(232, 192, 64, 0.35);
+    padding: 3px 6px; border-radius: 18px;
+    backdrop-filter: blur(6px);
+  }
+  .tchip {
+    background: rgba(28, 30, 36, 0.82);
+    border: 1px solid rgba(180, 175, 160, 0.25);
+    color: #cfc8b4; font: bold 10px 'Courier New', monospace;
+    padding: 5px 8px; border-radius: 12px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .tchip.active {
+    background: rgba(232, 192, 64, 0.25);
+    border-color: #e8c040; color: #fff6d6;
+    box-shadow: 0 0 10px rgba(232, 192, 64, 0.35);
+  }
+
+  #uiPanel { border-color: rgba(232, 192, 64, 0.35); }
+  .ttl { color: #e8c040; }
+  #hud { border-color: #e8c040; }
+  #hud b { color: #e8c040; }
+  .knob.active { background: rgba(232, 192, 64, 0.14); border-color: #e8c040; }
+  .knob .stick { background: rgba(232, 192, 64, 0.55); box-shadow: 0 0 12px rgba(232, 192, 64, 0.4); }
+  .knob .d em { color: #e8c040; }
+  .knob .arr { color: rgba(232, 192, 64, 0.6); }
+
+  .swatch-row { display: flex; gap: 6px; margin: 6px 0 8px; flex-wrap: wrap; }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.25); cursor: pointer;
+  }
+  .swatch.active { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 8px rgba(255,255,255,0.7); }
+  .row2 { display: flex; gap: 5px; }
+  .row2 .action-btn { flex: 1; }
+
+</style>
+</head>
+<body>
+
+<div id="loader">Building 3D Relief Mesh...</div>
+<div id="menuBtn" class="icon-btn" title="Menu">☰</div>
+<div id="resetBtn" class="icon-btn" title="Clear Slate">↻</div>
+<div id="fsQuick" class="icon-btn" title="Fullscreen">⛶</div>
+
+<div id="topBar">
+  <div id="undoBtn" class="icon-btn" title="Undo (Ctrl+Z)">↶</div>
+  <div id="redoBtn" class="icon-btn" title="Redo (Ctrl+Y)">↷</div>
+  <div id="tiltBtn" class="icon-btn" title="Turn plate into 3D to see pile height">3D TILT</div>
+  <div id="soundBtn" class="icon-btn" title="Toggle Sand ASMR Audio">SND</div>
+  <div id="toolStrip"></div>
+</div>
+
+<div id="hud"><b id="hudT"></b><span id="hudV"></span></div>
+
+<div id="uiPanel">
+  <div class="control-group">
+    <div class="ttl">SAND FORGE v2 · STRATIFIED 3D</div>
+    <div id="perfInfo" style="font-size:11px;color:#e8c040;margin-bottom:6px">Grid ready</div>
+    <div class="row2">
+      <button id="fsBtn" class="action-btn gold-btn">Full Screen</button>
+      <button id="seedPileBtn" class="action-btn">Starter Pile</button>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <div class="ttl">3D VIEW &amp; PILE INSPECTION</div>
+    <button id="tiltMenuBtn" class="action-btn cyan-btn">3D Turn / Inspect Mode: OFF</button>
+    <label>3D Tilt Pitch <span id="tiltVal">0°</span></label>
+    <input type="range" id="tiltRange" min="0" max="68" step="1" value="0">
+    <label>3D Height Scale <span id="zScaleVal">2.8</span></label>
+    <input type="range" id="zScaleRange" min="0.8" max="6.0" step="0.1" value="2.8">
+  </div>
+
+  <div class="control-group">
+    <div class="ttl">SCULPTING &amp; STRATIFIED PIGMENT</div>
+    <label>Tool Mode</label>
+    <select id="toolSelect"></select>
+
+    <label>Powder Color (Stacks on top until mixed)</label>
+    <div id="swatchRow" class="swatch-row"></div>
+
+    <label>Slate Surface</label>
+    <select id="slateSelect"></select>
+
+    <label>Blade / Pour Width <input type="number" id="widthNum" value="22" min="4" max="90"></label>
+    <input type="range" id="widthRange" min="4" max="90" step="1" value="22">
+
+    <label>Flow / Blade Force <input type="number" id="forceNum" step="0.05" value="0.85"></label>
+    <input type="range" id="forceRange" min="0.1" max="1.5" step="0.05" value="0.85">
+
+    <label>Nib Angle (-1 = Auto/Tilt) <input type="number" id="nibNum" value="-1" min="-1" max="180"></label>
+    <input type="range" id="nibRange" min="-1" max="180" step="1" value="-1">
+
+    <label>Symmetry Mirrors <input type="number" id="mirrorNum" value="1" min="1" max="24"></label>
+    <input type="range" id="mirrorRange" min="1" max="24" step="1" value="1">
+  </div>
+
+  <div class="control-group">
+    <div class="ttl">KEYFORGE ACOUSTIC PLATE (CHLADNI)</div>
+    <div class="row2">
+      <button id="kfToneBtn" class="action-btn">220Hz Tone</button>
+      <button id="kfMicBtn" class="action-btn">Mic</button>
+      <button id="kfStopBtn" class="action-btn">Stop</button>
+    </div>
+    <button id="kfFileBtn" class="action-btn">Load Audio File</button>
+    <input type="file" id="kfFileIn" accept="audio/*,video/*" style="display:none">
+    <div id="kfStatus" style="font-size:10px;color:#9bc2dc;margin:4px 0">Acoustic plate idle</div>
+    <label>Resonance Base (Hz) <span id="kfBaseVal">110</span></label>
+    <input type="range" id="kfBaseRange" min="40" max="650" value="110">
+    <label>Plate Drive <span id="kfDriveVal">0.45</span></label>
+    <input type="range" id="kfDriveRange" min="0.05" max="1.2" step="0.05" value="0.45">
+  </div>
+
+  <div class="control-group">
+    <div class="ttl">PHYSICS, IRIDESCENCE &amp; LIGHT</div>
+    <label>Cohesion (Angle of Repose) <span id="reposeVal">0.55</span></label>
+    <input type="range" id="reposeRange" min="0.08" max="1.2" step="0.02" value="0.55">
+
+    <label>Raking Light Angle <span id="lightVal">35°</span></label>
+    <input type="range" id="lightRange" min="0" max="360" step="1" value="35">
+
+    <label>Relief Depth <span id="reliefVal">1.35</span></label>
+    <input type="range" id="reliefRange" min="0.4" max="2.5" step="0.05" value="1.35">
+
+    <label>Iridescent Shimmer <span id="iridVal">0.85</span></label>
+    <input type="range" id="iridRange" min="0" max="1.5" step="0.05" value="0.85">
+  </div>
+
+  <div class="control-group">
+    <div class="ttl">CONTROLS &amp; 3D EXPORT</div>
+    <button id="joyToggle" class="action-btn active">Corner Joysticks: ON</button>
+    <button id="moveKnobsBtn" class="action-btn">Reposition Joysticks: OFF</button>
+    <button id="exportPngBtn" class="action-btn gold-btn">Export PNG</button>
+    <button id="exportStlBtn" class="action-btn cyan-btn">Export 3D Relief .STL</button>
+    <button id="clearBtn" class="action-btn">Wipe Slate Clean</button>
+  </div>
+</div>
+
+<div id="canvasContainer">
+  <canvas id="artboard"></canvas>
+  <canvas id="overlayCanvas"></canvas>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ================= PALETTES, SLATES & TOOLS ================= */
+const POWDERS = [
+  { name: 'Turmeric Yellow', rgb: [242, 204, 38] },
+  { name: 'Cobalt Blue',     rgb: [36, 118, 240] },
+  { name: 'Cinnabar Red',    rgb: [214, 52, 42]  },
+  { name: 'Saffron Ochre',   rgb: [236, 138, 32] },
+  { name: 'Chalk White',     rgb: [240, 238, 230]},
+  { name: 'Malachite Jade',  rgb: [48, 192, 132] },
+  { name: 'Violet Mica',     rgb: [158, 76, 232] },
+  { name: 'Obsidian Sand',   rgb: [44, 46, 52]   }
+];
+
+const SLATES = [
+  { name: 'Dark Slate (Stream)', rgb: [64, 68, 72] },
+  { name: 'Charcoal Obsidian',   rgb: [24, 26, 30] },
+  { name: 'Warm Basalt',         rgb: [54, 48, 44] },
+  { name: 'Deep Indigo Stone',   rgb: [30, 36, 50] }
+];
+
+const TOOLS = [
+  { id: 'pour',   name: 'Pour',   short: 'POUR'  },
+  { id: 'blade',  name: 'Blade',  short: 'BLADE' },
+  { id: 'mix',    name: 'Mix',    short: 'MIX'   },
+  { id: 'pinch',  name: 'Pinch',  short: 'PINCH' },
+  { id: 'needle', name: 'Needle', short: 'NEEDLE'},
+  { id: 'rake',   name: 'Rake',   short: 'RAKE'  },
+  { id: 'vacuum', name: 'Sweep',  short: 'SWEEP' }
+];
+
+const CONFIG = {
+  toolIndex: 0,
+  powderIndex: 0,
+  slateIndex: 0,
+  width: 22,
+  force: 0.85,
+  nibAngle: -1,
+  mirrors: 1,
+  repose: 0.55,
+  lightAngle: 35,
+  relief: 1.35,
+  iridescence: 0.85,
+  tiltDeg: 0,      // 0 = top-down 2D; >0 = 3D extruded view to inspect pile height
+  zScale: 2.8,
+  tiltMode: false, // When ON, dragging orbits/tilts the 3D view
+  joysticks: true,
+  sound: false
+};
+
+/* ================= STRATIFIED 2-LAYER HEIGHTFIELD =================
+ * Base Layer: H0, R0, G0, B0  (e.g. Yellow poured first)
+ * Top Layer : H1, R1, G1, B1  (e.g. Blue poured on top)
+ * Mix Factor: MIX (0 = clean blue-over-yellow stack; 1 = churned iridescent mix)
+ */
+const canvas = $('artboard');
+const ctx = canvas.getContext('2d', { alpha: false });
+const overlay = $('overlayCanvas');
+const octx = overlay.getContext('2d', { alpha: true });
+
+let viewW = window.innerWidth, viewH = window.innerHeight;
+let G_W = 340, G_H = 600, G_N = G_W * G_H;
+let H0, R0, G0, B0;
+let H1, R1, G1, B1;
+let MIX, GRAIN, PHASE, SLATE_N;
+let imgData, pix;
+
+let dirty = { minX: 0, minY: 0, maxX: 0, maxY: 0, active: false };
+let settleFrames = 0;
+
+function markDirty(cx, cy, rad) {
+  const pad = Math.ceil(rad) + 14;
+  const x0 = Math.max(0, Math.floor(cx - pad));
+  const y0 = Math.max(0, Math.floor(cy - pad));
+  const x1 = Math.min(G_W - 1, Math.ceil(cx + pad));
+  const y1 = Math.min(G_H - 1, Math.ceil(cy + pad));
+  if (!dirty.active) {
+    dirty.minX = x0; dirty.minY = y0; dirty.maxX = x1; dirty.maxY = y1; dirty.active = true;
+  } else {
+    if (x0 < dirty.minX) dirty.minX = x0;
+    if (y0 < dirty.minY) dirty.minY = y0;
+    if (x1 > dirty.maxX) dirty.maxX = x1;
+    if (y1 > dirty.maxY) dirty.maxY = y1;
+  }
+  settleFrames = Math.max(settleFrames, 14);
+}
+function markFullDirty() {
+  dirty.minX = 0; dirty.minY = 0; dirty.maxX = G_W - 1; dirty.maxY = G_H - 1;
+  dirty.active = true;
+}
+
+function initGrid() {
+  viewW = window.innerWidth; viewH = window.innerHeight;
+  const aspect = viewW / Math.max(1, viewH);
+  const targetCells = 165000;
+  G_W = Math.max(200, Math.round(Math.sqrt(targetCells * aspect)));
+  G_H = Math.max(200, Math.round(G_W / aspect));
+  G_N = G_W * G_H;
+
+  H0 = new Float32Array(G_N); R0 = new Float32Array(G_N); G0 = new Float32Array(G_N); B0 = new Float32Array(G_N);
+  H1 = new Float32Array(G_N); R1 = new Float32Array(G_N); G1 = new Float32Array(G_N); B1 = new Float32Array(G_N);
+  MIX = new Float32Array(G_N);
+  GRAIN = new Float32Array(G_N);
+  PHASE = new Float32Array(G_N);
+  SLATE_N = new Float32Array(G_N);
+
+  let seed = 4207;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < G_N; i++) {
+    GRAIN[i] = (rand() - 0.5) * 2.0;
+    PHASE[i] = rand(); // Micro-grain crystal phase for iridescent optical mixing
+    SLATE_N[i] = (rand() - 0.5) * 14.0;
+  }
+
+  canvas.width = G_W; canvas.height = G_H;
+  overlay.width = Math.round(viewW * Math.min(window.devicePixelRatio || 1, 2));
+  overlay.height = Math.round(viewH * Math.min(window.devicePixelRatio || 1, 2));
+  octx.setTransform(overlay.width / viewW, 0, 0, overlay.height / viewH, 0, 0);
+
+  imgData = ctx.createImageData(G_W, G_H);
+  pix = imgData.data;
+
+  $('perfInfo').textContent = `${G_W} × ${G_H} stratified grid`;
+  markFullDirty();
+  renderSand();
+}
+
+/* ================= UNDO / REDO ================= */
+const undoStack = [], redoStack = [];
+function takeSnap() {
+  return {
+    H0: H0.slice(), R0: R0.slice(), G0: G0.slice(), B0: B0.slice(),
+    H1: H1.slice(), R1: R1.slice(), G1: G1.slice(), B1: B1.slice(),
+    MIX: MIX.slice()
+  };
+}
+function restoreSnap(s) {
+  H0.set(s.H0); R0.set(s.R0); G0.set(s.G0); B0.set(s.B0);
+  H1.set(s.H1); R1.set(s.R1); G1.set(s.G1); B1.set(s.B1);
+  MIX.set(s.MIX);
+  markFullDirty(); renderSand();
+}
+function pushUndoState() {
+  undoStack.push(takeSnap());
+  if (undoStack.length > 16) undoStack.shift();
+  redoStack.length = 0;
+}
+function undo() {
+  if (!undoStack.length) { hud('UNDO', 'Empty'); return; }
+  redoStack.push(takeSnap());
+  restoreSnap(undoStack.pop());
+  hud('UNDO', `${undoStack.length} left`);
+}
+function redo() {
+  if (!redoStack.length) { hud('REDO', 'Empty'); return; }
+  undoStack.push(takeSnap());
+  restoreSnap(redoStack.pop());
+  hud('REDO', `${redoStack.length} left`);
+}
+
+/* ================= STRATIFIED DEPOSIT & CHURN LOGIC ================= */
+function colorDist(rA, gA, bA, rB, gB, bB) {
+  return Math.abs(rA - rB) + Math.abs(gA - gB) + Math.abs(bA - bB);
+}
+
+/**
+ * Pouring stacks a new color cleanly onto the TOP layer (H1) if the base (H0)
+ * already holds a different color, preserving pure blue-on-yellow until mixed!
+ */
+function depositSand(ix, iy, amt, rgb, forceMix = 0) {
+  if (ix < 1 || ix >= G_W - 1 || iy < 1 || iy >= G_H - 1 || amt <= 0) return;
+  const idx = iy * G_W + ix;
+  const h0 = H0[idx], h1 = H1[idx];
+  const tot = h0 + h1;
+  if (tot >= 20.0) return;
+  const add = Math.min(amt, 20.0 - tot);
+
+  if (h0 < 0.02) {
+    // Empty slate -> goes into Base Layer
+    H0[idx] = h0 + add;
+    R0[idx] = rgb[0]; G0[idx] = rgb[1]; B0[idx] = rgb[2];
+    MIX[idx] = 0;
+  } else if (h1 < 0.02 && colorDist(R0[idx], G0[idx], B0[idx], rgb[0], rgb[1], rgb[2]) < 35) {
+    // Same color as base -> thicken Base Layer
+    const nH = h0 + add;
+    R0[idx] = (R0[idx] * h0 + rgb[0] * add) / nH;
+    G0[idx] = (G0[idx] * h0 + rgb[1] * add) / nH;
+    B0[idx] = (B0[idx] * h0 + rgb[2] * add) / nH;
+    H0[idx] = nH;
+  } else {
+    // Different color on top -> stack into Top Layer (H1) so it sits cleanly on top!
+    const nH1 = h1 + add;
+    if (h1 < 0.01) {
+      R1[idx] = rgb[0]; G1[idx] = rgb[1]; B1[idx] = rgb[2];
+    } else {
+      R1[idx] = (R1[idx] * h1 + rgb[0] * add) / nH1;
+      G1[idx] = (G1[idx] * h1 + rgb[1] * add) / nH1;
+      B1[idx] = (B1[idx] * h1 + rgb[2] * add) / nH1;
+    }
+    H1[idx] = nH1;
+    if (forceMix > 0) MIX[idx] = Math.min(1.0, MIX[idx] + forceMix);
+  }
+}
+
+/**
+ * Optical Subtractive + Iridescent Color Resolver:
+ * - If H1 > 0 and MIX == 0: pure Top Layer color (e.g. Blue sitting on Yellow).
+ * - If H0 > 0 and H1 > 0 and MIX > 0: computes optical green (subtractive blend)
+ *   AND micro-grain iridescent shimmer between Base (Yellow), Top (Blue), and Optical Green!
+ */
+function resolveColor(idx, ndotl, tiltRad) {
+  const h0 = H0[idx], h1 = H1[idx];
+  if (h1 < 0.02) return [R0[idx], G0[idx], B0[idx]];
+  if (h0 < 0.02) return [R1[idx], G1[idx], B1[idx]];
+
+  const mix = MIX[idx];
+  // Pure top layer until mixed
+  if (mix < 0.03) {
+    const cov = clamp(h1 / 0.35, 0, 1);
+    return [
+      R0[idx] * (1 - cov) + R1[idx] * cov,
+      G0[idx] * (1 - cov) + G1[idx] * cov,
+      B0[idx] * (1 - cov) + B1[idx] * cov
+    ];
+  }
+
+  // Optical subtractive blend (Yellow [242,204,38] + Blue [36,118,240] -> vivid Emerald Green!)
+  const r0 = R0[idx] / 255, g0 = G0[idx] / 255, b0 = B0[idx] / 255;
+  const r1 = R1[idx] / 255, g1 = G1[idx] / 255, b1 = B1[idx] / 255;
+  const optR = clamp(Math.sqrt(r0 * r1) * 0.72 + (r0 + r1) * 0.14, 0, 1) * 255;
+  const optG = clamp(Math.sqrt(g0 * g1) * 1.15 + (g0 + g1) * 0.22, 0, 1) * 255;
+  const optB = clamp(Math.sqrt(b0 * b1) * 0.78 + (b0 + b1) * 0.14, 0, 1) * 255;
+
+  // Iridescent micro-grain pointillism: shifts between Base, Top, and Optical Green
+  // based on crystal grain phase + light angle + 3D tilt angle!
+  const irid = CONFIG.iridescence * mix;
+  const shift = (PHASE[idx] + ndotl * 0.65 + tiltRad * 0.5) % 1.0;
+  let r, g, b;
+  if (shift < 0.28 * irid) {
+    // Sparkle Base pigment (Yellow)
+    r = R0[idx]; g = G0[idx]; b = B0[idx];
+  } else if (shift > 1.0 - 0.28 * irid) {
+    // Sparkle Top pigment (Blue)
+    r = R1[idx]; g = G1[idx]; b = B1[idx];
+  } else {
+    // Optical iridescent Green heart
+    const boost = 1.0 + 0.14 * irid;
+    r = optR * mix + R1[idx] * (1 - mix);
+    g = Math.min(255, (optG * mix + G1[idx] * (1 - mix)) * boost);
+    b = optB * mix + B1[idx] * (1 - mix);
+  }
+  return [r, g, b];
+}
+
+/* ================= SYMMETRY & SCULPTING TOOLS ================= */
+let lastDisplaced = 0;
+
+function forEachMirror(gx, gy, vx, vy, fn) {
+  const m = Math.max(1, Math.round(CONFIG.mirrors));
+  if (m === 1) { fn(gx, gy, vx, vy); return; }
+  const cx = G_W * 0.5, cy = G_H * 0.5;
+  const dx = gx - cx, dy = gy - cy;
+  const slice = TAU / m;
+  for (let i = 0; i < m; i++) {
+    const a = i * slice, c = Math.cos(a), s = Math.sin(a);
+    fn(cx + dx * c - dy * s, cy + dx * s + dy * c, vx * c - vy * s, vx * s + vy * c);
+  }
+}
+
+function applyPour(x, y, rad, force, rgb) {
+  const r2 = rad * rad;
+  const x0 = Math.max(1, Math.floor(x - rad)), x1 = Math.min(G_W - 2, Math.ceil(x + rad));
+  const y0 = Math.max(1, Math.floor(y - rad)), y1 = Math.min(G_H - 2, Math.ceil(y + rad));
+  let vol = 0;
+  for (let iy = y0; iy <= y1; iy++) {
+    const dy = iy - y;
+    for (let ix = x0; ix <= x1; ix++) {
+      const dx = ix - x, d2 = dx * dx + dy * dy;
+      if (d2 >= r2) continue;
+      const amt = force * 0.45 * Math.exp(-3.2 * d2 / r2) * (0.8 + 0.4 * Math.random());
+      depositSand(ix, iy, amt, rgb, 0);
+      vol += amt;
+    }
+  }
+  lastDisplaced += vol;
+  markDirty(x, y, rad);
+}
+
+/** MIX TOOL: churns Base + Top layers in-place to unlock iridescent optical green */
+function applyMix(x, y, rad, force) {
+  const r2 = rad * rad;
+  const x0 = Math.max(1, Math.floor(x - rad)), x1 = Math.min(G_W - 2, Math.ceil(x + rad));
+  const y0 = Math.max(1, Math.floor(y - rad)), y1 = Math.min(G_H - 2, Math.ceil(y + rad));
+  for (let iy = y0; iy <= y1; iy++) {
+    const dy = iy - y;
+    for (let ix = x0; ix <= x1; ix++) {
+      const dx = ix - x, d2 = dx * dx + dy * dy;
+      if (d2 >= r2) continue;
+      const idx = iy * G_W + ix;
+      if (H0[idx] > 0.01 && H1[idx] > 0.01) {
+        MIX[idx] = Math.min(1.0, MIX[idx] + 0.22 * force * (1 - d2 / r2));
+      }
+    }
+  }
+  lastDisplaced += rad * 0.6;
+  markDirty(x, y, rad);
+}
+
+function applyBlade(x, y, vx, vy, width, force) {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 0.05) return;
+  const ux = vx / speed, uy = vy / speed;
+  let bx, by;
+  if (CONFIG.nibAngle < 0) { bx = -uy; by = ux; }
+  else { const rad = CONFIG.nibAngle * Math.PI / 180; bx = Math.cos(rad); by = Math.sin(rad); }
+
+  const halfW = width * 0.5;
+  const steps = Math.max(6, Math.ceil(width * 1.4));
+  const scoopFrac = Math.min(0.96, 0.72 + force * 0.24);
+  const pushDist = 2.6 + Math.min(2.2, speed * 0.25);
+
+  let totalMoved = 0;
+  for (let s = 0; s <= steps; s++) {
+    const off = ((s / steps) * 2 - 1) * halfW;
+    const px = x + bx * off, py = y + by * off;
+
+    let s0 = 0, r0 = 0, g0 = 0, b0 = 0;
+    let s1 = 0, r1 = 0, g1 = 0, b1 = 0;
+    for (let t = -1; t <= 1; t++) {
+      const sx = Math.round(px - ux * t * 0.85), sy = Math.round(py - uy * t * 0.85);
+      if (sx < 1 || sx >= G_W - 1 || sy < 1 || sy >= G_H - 1) continue;
+      const idx = sy * G_W + sx;
+      if (H0[idx] > 0.002) {
+        const tk = H0[idx] * scoopFrac;
+        H0[idx] -= tk; if (H0[idx] < 0.025) H0[idx] = 0;
+        s0 += tk; r0 += R0[idx] * tk; g0 += G0[idx] * tk; b0 += B0[idx] * tk;
+      }
+      if (H1[idx] > 0.002) {
+        const tk = H1[idx] * scoopFrac;
+        H1[idx] -= tk; if (H1[idx] < 0.025) H1[idx] = 0;
+        s1 += tk; r1 += R1[idx] * tk; g1 += G1[idx] * tk; b1 += B1[idx] * tk;
+      }
+    }
+
+    const tx = Math.round(px + ux * pushDist), ty = Math.round(py + uy * pushDist);
+    // Scraping churns both layers together, triggering iridescent mixing!
+    const churn = (s0 > 0.01 && s1 > 0.01) ? 0.35 : 0;
+    if (s0 > 0.001) {
+      totalMoved += s0;
+      const rgb0 = [r0 / s0, g0 / s0, b0 / s0];
+      depositSand(tx, ty, s0 * 0.65, rgb0, churn);
+      depositSand(tx + Math.round(ux), ty + Math.round(uy), s0 * 0.35, rgb0, churn);
+    }
+    if (s1 > 0.001) {
+      totalMoved += s1;
+      const rgb1 = [r1 / s1, g1 / s1, b1 / s1];
+      depositSand(tx, ty, s1 * 0.65, rgb1, churn);
+      depositSand(tx + Math.round(ux), ty + Math.round(uy), s1 * 0.35, rgb1, churn);
+    }
+  }
+  lastDisplaced += totalMoved;
+  markDirty(x, y, halfW + pushDist + 4);
+}
+
+function applyPinch(x, y, vx, vy, width, force) {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 0.05) return;
+  const nx = -vy / speed, ny = vx / speed;
+  const halfW = width * 0.55, pull = Math.min(0.65, 0.28 * force);
+  for (let d = 2; d <= halfW; d += 1.0) {
+    for (const side of [-1, 1]) {
+      const sx = Math.round(x + nx * side * d), sy = Math.round(y + ny * side * d);
+      if (sx < 1 || sx >= G_W - 1 || sy < 1 || sy >= G_H - 1) continue;
+      const idx = sy * G_W + sx;
+      const tx = Math.round(x + nx * side * Math.max(0, d - 2.2));
+      const ty = Math.round(y + ny * side * Math.max(0, d - 2.2));
+      if (H0[idx] > 0.01) {
+        const tk = H0[idx] * pull * (1 - d / (halfW + 1));
+        H0[idx] -= tk; if (H0[idx] < 0.02) H0[idx] = 0;
+        depositSand(tx, ty, tk, [R0[idx], G0[idx], B0[idx]], 0.12);
+      }
+      if (H1[idx] > 0.01) {
+        const tk = H1[idx] * pull * (1 - d / (halfW + 1));
+        H1[idx] -= tk; if (H1[idx] < 0.02) H1[idx] = 0;
+        depositSand(tx, ty, tk, [R1[idx], G1[idx], B1[idx]], 0.12);
+      }
+    }
+  }
+  markDirty(x, y, halfW + 4);
+}
+
+function applyNeedle(x, y, vx, vy, width, force) {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 0.05) return;
+  const nx = -vy / speed, ny = vx / speed;
+  const rad = Math.max(1.5, width * 0.22), r2 = rad * rad;
+  for (let dy = -Math.ceil(rad); dy <= Math.ceil(rad); dy++) {
+    for (let dx = -Math.ceil(rad); dx <= Math.ceil(rad); dx++) {
+      if (dx * dx + dy * dy > r2) continue;
+      const sx = Math.round(x + dx), sy = Math.round(y + dy);
+      if (sx < 1 || sx >= G_W - 1 || sy < 1 || sy >= G_H - 1) continue;
+      const idx = sy * G_W + sx;
+      const side = (dx * nx + dy * ny) >= 0 ? 1 : -1;
+      const tx = Math.round(sx + nx * side * (rad + 1.2)), ty = Math.round(sy + ny * side * (rad + 1.2));
+      if (H0[idx] > 0.01) { const tk = H0[idx] * 0.75 * force; H0[idx] -= tk; depositSand(tx, ty, tk, [R0[idx], G0[idx], B0[idx]], 0.2); }
+      if (H1[idx] > 0.01) { const tk = H1[idx] * 0.75 * force; H1[idx] -= tk; depositSand(tx, ty, tk, [R1[idx], G1[idx], B1[idx]], 0.2); }
+    }
+  }
+  markDirty(x, y, rad + 5);
+}
+
+function applyRake(x, y, vx, vy, width, force) {
+  const speed = Math.hypot(vx, vy);
+  if (speed < 0.05) return;
+  const nx = -vy / speed, ny = vx / speed;
+  const halfW = width * 0.65;
+  for (let t = 0; t < 5; t++) {
+    const off = ((t / 4) * 2 - 1) * halfW;
+    applyNeedle(x + nx * off, y + ny * off, vx, vy, Math.max(6, width * 0.28), force);
+  }
+  markDirty(x, y, halfW + 6);
+}
+
+function applyVacuum(x, y, rad) {
+  const r2 = rad * rad;
+  const x0 = Math.max(1, Math.floor(x - rad)), x1 = Math.min(G_W - 2, Math.ceil(x + rad));
+  const y0 = Math.max(1, Math.floor(y - rad)), y1 = Math.min(G_H - 2, Math.ceil(y + rad));
+  for (let iy = y0; iy <= y1; iy++) {
+    const dy = iy - y;
+    for (let ix = x0; ix <= x1; ix++) {
+      const dx = ix - x;
+      if (dx * dx + dy * dy <= r2) {
+        const idx = iy * G_W + ix;
+        H0[idx] *= 0.2; H1[idx] *= 0.2;
+        if (H0[idx] < 0.03) H0[idx] = 0;
+        if (H1[idx] < 0.03) H1[idx] = 0;
+      }
+    }
+  }
+  markDirty(x, y, rad);
+}
+
+function applyStrokeSegment(x0, y0, x1, y1) {
+  const dx = x1 - x0, dy = y1 - y0, dist = Math.hypot(dx, dy);
+  const stepLen = Math.max(1.0, CONFIG.toolIndex === 1 ? 1.1 : 1.8);
+  const steps = Math.max(1, Math.ceil(dist / stepLen));
+  const tool = TOOLS[CONFIG.toolIndex].id;
+  const rgb = POWDERS[CONFIG.powderIndex].rgb;
+
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const cx = x0 + dx * t, cy = y0 + dy * t;
+    const vx = dist > 0.01 ? dx / steps : 0, vy = dist > 0.01 ? dy / steps : 0;
+    forEachMirror(cx, cy, vx, vy, (mx, my, mvx, mvy) => {
+      if (tool === 'pour') applyPour(mx, my, CONFIG.width * 0.48, CONFIG.force, rgb);
+      else if (tool === 'blade') applyBlade(mx, my, mvx, mvy, CONFIG.width, CONFIG.force);
+      else if (tool === 'mix') applyMix(mx, my, CONFIG.width * 0.55, CONFIG.force);
+      else if (tool === 'pinch') applyPinch(mx, my, mvx, mvy, CONFIG.width, CONFIG.force);
+      else if (tool === 'needle') applyNeedle(mx, my, mvx, mvy, CONFIG.width, CONFIG.force);
+      else if (tool === 'rake') applyRake(mx, my, mvx, mvy, CONFIG.width, CONFIG.force);
+      else if (tool === 'vacuum') applyVacuum(mx, my, CONFIG.width * 0.55);
+    });
+  }
+}
+
+/* ================= AVALANCHE RELAXATION (PRESERVES STRATIFICATION) ================= */
+function relaxAvalanche() {
+  if (!dirty.active) return;
+  const thresh = CONFIG.repose;
+  const x0 = Math.max(1, dirty.minX), x1 = Math.min(G_W - 2, dirty.maxX);
+  const y0 = Math.max(1, dirty.minY), y1 = Math.min(G_H - 2, dirty.maxY);
+  const off4 = [-1, 1, -G_W, G_W];
+  let anyMoved = false;
+
+  for (let y = y0; y <= y1; y++) {
+    let idx = y * G_W + x0;
+    for (let x = x0; x <= x1; x++, idx++) {
+      const h = H0[idx] + H1[idx];
+      if (h <= thresh) continue;
+      let maxDiff = thresh, bestN = -1;
+      for (let k = 0; k < 4; k++) {
+        const nIdx = idx + off4[k];
+        const diff = h - (H0[nIdx] + H1[nIdx]);
+        if (diff > maxDiff) { maxDiff = diff; bestN = nIdx; }
+      }
+      if (bestN !== -1) {
+        const flow = (maxDiff - thresh) * 0.34;
+        const nx = bestN % G_W, ny = (bestN - nx) / G_W;
+        // Top layer slides off first!
+        if (H1[idx] >= flow) {
+          H1[idx] -= flow;
+          depositSand(nx, ny, flow, [R1[idx], G1[idx], B1[idx]], MIX[idx] * 0.15);
+        } else {
+          const f1 = H1[idx], f0 = flow - f1;
+          H1[idx] = 0; H0[idx] = Math.max(0, H0[idx] - f0);
+          if (f1 > 0.001) depositSand(nx, ny, f1, [R1[idx], G1[idx], B1[idx]], MIX[idx] * 0.15);
+          if (f0 > 0.001) depositSand(nx, ny, f0, [R0[idx], G0[idx], B0[idx]], MIX[idx] * 0.15);
+        }
+        anyMoved = true;
+      }
+    }
+  }
+  if (anyMoved) {
+    dirty.minX = Math.max(0, dirty.minX - 1); dirty.minY = Math.max(0, dirty.minY - 1);
+    dirty.maxX = Math.min(G_W - 1, dirty.maxX + 1); dirty.maxY = Math.min(G_H - 1, dirty.maxY + 1);
+  }
+}
+
+/* ================= RENDERER: 2D TOP-DOWN OR 2.5D EXTRUDED 3D TILT ================= */
+function renderSand() {
+  const tiltRad = CONFIG.tiltDeg * Math.PI / 180;
+  const lRad = CONFIG.lightAngle * Math.PI / 180;
+  const lx = Math.cos(lRad) * 0.82, ly = Math.sin(lRad) * 0.82, lz = 0.57;
+  const slate = SLATES[CONFIG.slateIndex].rgb;
+  const relief = CONFIG.relief;
+
+  if (CONFIG.tiltDeg < 2) {
+    // Fast dirty-rect top-down shading
+    if (!dirty.active) return;
+    const x0 = Math.max(0, dirty.minX), x1 = Math.min(G_W - 1, dirty.maxX);
+    const y0 = Math.max(0, dirty.minY), y1 = Math.min(G_H - 1, dirty.maxY);
+
+    for (let y = y0; y <= y1; y++) {
+      const ym = y > 0 ? y - 1 : 0, yp = y < G_H - 1 ? y + 1 : G_H - 1;
+      let idx = y * G_W + x0, p = idx * 4;
+      for (let x = x0; x <= x1; x++, idx++, p += 4) {
+        const h = H0[idx] + H1[idx];
+        let shadow = 1.0;
+        for (let s = 1; s <= 7; s++) {
+          const sx = Math.round(x + lx * s * 1.45), sy = Math.round(y + ly * s * 1.45);
+          if (sx < 0 || sx >= G_W || sy < 0 || sy >= G_H) break;
+          const sh = H0[sy * G_W + sx] + H1[sy * G_W + sx];
+          if (sh > h + s * 0.38) { shadow = Math.max(0.45, 1.0 - (sh - h) * 0.14); break; }
+        }
+        if (h < 0.03) {
+          const sn = SLATE_N[idx];
+          pix[p] = clamp((slate[0] + sn) * shadow, 0, 255);
+          pix[p+1] = clamp((slate[1] + sn) * shadow, 0, 255);
+          pix[p+2] = clamp((slate[2] + sn) * shadow, 0, 255);
+          pix[p+3] = 255;
+          continue;
+        }
+        const xm = x > 0 ? x - 1 : 0, xp = x < G_W - 1 ? x + 1 : G_W - 1;
+        const gx = ((H0[y*G_W+xp]+H1[y*G_W+xp]) - (H0[y*G_W+xm]+H1[y*G_W+xm])) * relief;
+        const gy = ((H0[yp*G_W+x]+H1[yp*G_W+x]) - (H0[ym*G_W+x]+H1[ym*G_W+x])) * relief;
+        const inv = 1 / Math.sqrt(gx*gx + gy*gy + 1);
+        const ndotl = Math.max(0, (-gx*lx - gy*ly + lz) * inv);
+        const [cr, cg, cb] = resolveColor(idx, ndotl, 0);
+        const shade = (0.34 + 0.86 * ndotl * shadow) * (1.0 + GRAIN[idx] * 0.18);
+        pix[p] = clamp(cr * shade, 0, 255);
+        pix[p+1] = clamp(cg * shade, 0, 255);
+        pix[p+2] = clamp(cb * shade, 0, 255);
+        pix[p+3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    return;
+  }
+
+  // TRUE 2.5D EXTRUDED 3D TILT VIEW (Back-to-front painter's algorithm so you see real pile height!)
+  for (let i = 0; i < pix.length; i += 4) {
+    pix[i] = 16; pix[i+1] = 18; pix[i+2] = 22; pix[i+3] = 255;
+  }
+  const cosT = Math.cos(tiltRad), sinT = Math.sin(tiltRad);
+  const zLift = sinT * CONFIG.zScale * 2.2;
+  const cy = G_H * 0.56;
+
+  for (let y = 0; y < G_H; y++) {
+    const baseSy = Math.round(cy + (y - G_H * 0.5) * cosT);
+    if (baseSy < 0 || baseSy >= G_H) continue;
+    const ym = y > 0 ? y - 1 : 0, yp = y < G_H - 1 ? y + 1 : G_H - 1;
+
+    for (let x = 0; x < G_W; x++) {
+      const idx = y * G_W + x;
+      const h = H0[idx] + H1[idx];
+      const topSy = clamp(Math.round(baseSy - h * zLift), 0, G_H - 1);
+
+      if (h < 0.03) {
+        const p = (baseSy * G_W + x) * 4, sn = SLATE_N[idx];
+        pix[p] = clamp(slate[0] + sn, 0, 255);
+        pix[p+1] = clamp(slate[1] + sn, 0, 255);
+        pix[p+2] = clamp(slate[2] + sn, 0, 255);
+        continue;
+      }
+
+      const xm = x > 0 ? x - 1 : 0, xp = x < G_W - 1 ? x + 1 : G_W - 1;
+      const gx = ((H0[y*G_W+xp]+H1[y*G_W+xp]) - (H0[y*G_W+xm]+H1[y*G_W+xm])) * relief;
+      const gy = ((H0[yp*G_W+x]+H1[yp*G_W+x]) - (H0[ym*G_W+x]+H1[ym*G_W+x])) * relief;
+      const inv = 1 / Math.sqrt(gx*gx + gy*gy + 1);
+      const ndotl = Math.max(0, (-gx*lx - gy*ly + lz) * inv);
+      const [cr, cg, cb] = resolveColor(idx, ndotl, tiltRad);
+      const shade = (0.36 + 0.84 * ndotl) * (1.0 + GRAIN[idx] * 0.16);
+      const sr = clamp(cr * shade, 0, 255), sg = clamp(cg * shade, 0, 255), sb = clamp(cb * shade, 0, 255);
+
+      // Extrude vertical sand column from baseSy up to topSy!
+      // Shows Base color (H0) on the lower wall and Top color (H1) on the cap!
+      const splitSy = clamp(Math.round(baseSy - H0[idx] * zLift), topSy, baseSy);
+      for (let sy = topSy; sy <= baseSy; sy++) {
+        const p = (sy * G_W + x) * 4;
+        if (sy > splitSy && MIX[idx] < 0.15 && H0[idx] > 0.05) {
+          pix[p] = clamp(R0[idx] * 0.65, 0, 255);
+          pix[p+1] = clamp(G0[idx] * 0.65, 0, 255);
+          pix[p+2] = clamp(B0[idx] * 0.65, 0, 255);
+        } else {
+          const wallDim = sy === topSy ? 1.0 : 0.82;
+          pix[p] = sr * wallDim; pix[p+1] = sg * wallDim; pix[p+2] = sb * wallDim;
+        }
+      }
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+/* ================= KEYFORGE ACOUSTIC CHLADNI ENGINE ================= */
+let kfAudio, kfAnalyser, kfSource, kfStream, kfTone, kfFreqData, kfActive = false;
+const kfModes = [];
+for (let n = 1; n <= 5; n++) for (let m = 1; m <= 5; m++) kfModes.push({ n, m, r: (n*n + m*m) / 2, w: 0 });
+
+async function setupKF() {
+  if (!kfAudio) {
+    kfAudio = new (window.AudioContext || window.webkitAudioContext)();
+    kfAnalyser = kfAudio.createAnalyser();
+    kfAnalyser.fftSize = 4096;
+    kfFreqData = new Float32Array(kfAnalyser.frequencyBinCount);
+  }
+  await kfAudio.resume();
+}
+function stopKF() {
+  kfActive = false;
+  if (kfSource) { try { kfSource.disconnect(); } catch {} kfSource = null; }
+  if (kfStream) { kfStream.getTracks().forEach(t => t.stop()); kfStream = null; }
+  if (kfTone) { try { kfTone.stop(); } catch {} kfTone = null; }
+  $('kfStatus').textContent = 'Acoustic plate idle';
+}
+$('kfStopBtn').addEventListener('click', stopKF);
+$('kfToneBtn').addEventListener('click', async () => {
+  await setupKF(); stopKF();
+  kfTone = kfAudio.createOscillator(); kfTone.frequency.value = 220;
+  const g = kfAudio.createGain(); g.gain.value = 0.06;
+  kfTone.connect(g); g.connect(kfAnalyser); g.connect(kfAudio.destination);
+  kfTone.start(); kfSource = g; kfActive = true;
+  $('kfStatus').textContent = '220 Hz Tone vibrating sand plate';
+});
+$('kfMicBtn').addEventListener('click', async () => {
+  try {
+    await setupKF(); stopKF();
+    kfStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    kfSource = kfAudio.createMediaStreamSource(kfStream);
+    kfSource.connect(kfAnalyser); kfActive = true;
+    $('kfStatus').textContent = 'Microphone vibrating sand plate';
+  } catch (e) { $('kfStatus').textContent = 'Mic error: ' + e.message; }
+});
+$('kfFileBtn').addEventListener('click', () => $('kfFileIn').click());
+$('kfFileIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  await setupKF(); stopKF();
+  const el = new Audio(URL.createObjectURL(f));
+  kfSource = kfAudio.createMediaElementSource(el);
+  kfSource.connect(kfAnalyser); kfSource.connect(kfAudio.destination);
+  el.play(); kfActive = true;
+  $('kfStatus').textContent = 'Playing: ' + f.name;
+});
+
+function stepAcousticPlate() {
+  if (!kfActive || !kfAnalyser) return;
+  kfAnalyser.getFloatFrequencyData(kfFreqData);
+  const hzPerBin = kfAudio.sampleRate / kfAnalyser.fftSize;
+  const baseHz = +$('kfBaseRange').value;
+  const drive = +$('kfDriveRange').value;
+
+  let bestMode = null, bestW = 0;
+  for (const mo of kfModes) {
+    const f = baseHz * mo.r;
+    const bin = clamp(Math.round(f / hzPerBin), 1, kfFreqData.length - 1);
+    const mag = Math.pow(10, clamp(kfFreqData[bin], -95, 0) / 20);
+    mo.w = mo.w * 0.75 + mag * 0.25;
+    if (mo.w > bestW) { bestW = mo.w; bestMode = mo; }
+  }
+  if (!bestMode || bestW < 0.002) return;
+
+  // Vibrate sand cells away from high-amplitude antinodes toward nodal lines!
+  const n = bestMode.n, m = bestMode.m;
+  for (let k = 0; k < 1400; k++) {
+    const x = 2 + Math.floor(Math.random() * (G_W - 4));
+    const y = 2 + Math.floor(Math.random() * (G_H - 4));
+    const idx = y * G_W + x;
+    if (H0[idx] + H1[idx] < 0.04) continue;
+    const px = x / G_W, py = y / G_H;
+    const amp = Math.abs(Math.sin(n * Math.PI * px) * Math.sin(m * Math.PI * py));
+    if (amp < 0.15) continue;
+    const gx = Math.cos(n * Math.PI * px) * Math.sin(m * Math.PI * py) * n;
+    const gy = Math.sin(n * Math.PI * px) * Math.cos(m * Math.PI * py) * m;
+    const tx = clamp(Math.round(x - Math.sign(gx) * 2), 1, G_W - 2);
+    const ty = clamp(Math.round(y - Math.sign(gy) * 2), 1, G_H - 2);
+    const move = Math.min(0.45, amp * drive * 0.5);
+    if (H1[idx] > 0.02) { const tk = H1[idx] * move; H1[idx] -= tk; depositSand(tx, ty, tk, [R1[idx], G1[idx], B1[idx]], 0.08); }
+    if (H0[idx] > 0.02) { const tk = H0[idx] * move; H0[idx] -= tk; depositSand(tx, ty, tk, [R0[idx], G0[idx], B0[idx]], 0.08); }
+  }
+  markFullDirty();
+}
+
+/* ================= S-PEN HOVER PROJECTION & OVERLAY ================= */
+const penState = { hovering: false, down: false, sx: 0, sy: 0, pressure: 0, tiltX: 0, tiltY: 0, heading: 0, barrel: false, pointerType: 'touch' };
+
+function renderOverlay() {
+  octx.clearRect(0, 0, viewW, viewH);
+  if (CONFIG.mirrors > 1 && CONFIG.tiltDeg < 2) {
+    octx.save(); octx.strokeStyle = 'rgba(232,192,64,0.14)'; octx.lineWidth = 1;
+    const cx = viewW * 0.5, cy = viewH * 0.5, rad = Math.hypot(cx, cy);
+    for (let i = 0; i < CONFIG.mirrors; i++) {
+      const a = (i / CONFIG.mirrors) * TAU;
+      octx.beginPath(); octx.moveTo(cx, cy); octx.lineTo(cx + Math.cos(a)*rad, cy + Math.sin(a)*rad); octx.stroke();
+    }
+    octx.restore();
+  }
+  if ((!penState.hovering && !penState.down) || CONFIG.tiltMode) return;
+  const tool = penState.barrel ? 'pour' : TOOLS[CONFIG.toolIndex].id;
+  const pFactor = penState.down ? Math.max(0.15, penState.pressure) : 0;
+  const pxWidth = CONFIG.width * (viewW / G_W) * (0.75 + pFactor * 0.55);
+  const tiltMag = Math.hypot(penState.tiltX, penState.tiltY);
+  const ang = CONFIG.nibAngle >= 0 ? CONFIG.nibAngle * Math.PI / 180
+    : (penState.pointerType === 'pen' && tiltMag > 8 ? Math.atan2(penState.tiltY, penState.tiltX) + Math.PI * 0.5 : penState.heading + Math.PI * 0.5);
+
+  octx.save(); octx.translate(penState.sx, penState.sy);
+  octx.save(); octx.translate(penState.tiltX * 0.35 + 4, penState.tiltY * 0.35 + 4); octx.rotate(ang);
+  octx.strokeStyle = 'rgba(0,0,0,0.45)'; octx.lineWidth = penState.down ? 4 : 6; octx.lineCap = 'round';
+  octx.beginPath();
+  if (tool === 'blade' || tool === 'rake') { octx.moveTo(-pxWidth*0.5, 0); octx.lineTo(pxWidth*0.5, 0); }
+  else { octx.arc(0, 0, pxWidth*0.42, 0, TAU); }
+  octx.stroke(); octx.restore();
+
+  octx.rotate(ang);
+  octx.setLineDash(penState.down ? [] : [5, 4]);
+  octx.strokeStyle = penState.barrel ? '#ffaa44' : 'rgba(255,224,102,0.85)';
+  octx.lineWidth = penState.down ? (1.8 + pFactor * 3.2) : 1.5;
+  octx.beginPath();
+  if (tool === 'blade' || tool === 'rake') { octx.moveTo(-pxWidth*0.5, 0); octx.lineTo(pxWidth*0.5, 0); }
+  else { octx.arc(0, 0, pxWidth*0.42, 0, TAU); }
+  octx.stroke(); octx.setLineDash([]);
+  octx.restore();
+}
+
+/* ================= ASMR SYNTH AUDIO ================= */
+let audioCtx = null, noiseGain = null, noiseFilter = null;
+function initAudio() {
+  if (audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  audioCtx = new AC();
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+  const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+  noiseFilter = audioCtx.createBiquadFilter(); noiseFilter.type = 'bandpass'; noiseFilter.frequency.value = 1800;
+  noiseGain = audioCtx.createGain(); noiseGain.gain.value = 0;
+  src.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(audioCtx.destination);
+  src.start();
+}
+function updateAudio(speed, disp) {
+  if (!CONFIG.sound || !audioCtx || !noiseGain) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  noiseGain.gain.setTargetAtTime(Math.min(0.18, disp * 0.004 + speed * 0.008), audioCtx.currentTime, 0.03);
+  noiseFilter.frequency.setTargetAtTime(1200 + Math.min(2600, speed * 110), audioCtx.currentTime, 0.04);
+}
+function silenceAudio() { if (noiseGain && audioCtx) noiseGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04); }
+
+/* ================= 4 CORNER 2-AXIS JOYSTICKS ================= */
+const wrap = (v, n) => ((v % n) + n) % n;
+let hudTimer = null;
+function hud(t, v) { $('hudT').textContent = t; $('hudV').textContent = v; $('hud').classList.add('on'); clearTimeout(hudTimer); hudTimer = setTimeout(() => $('hud').classList.remove('on'), 950); }
+const NUM = (name, get, set, min, max, o) => Object.assign({ name, type: 'num', get, set, min, max }, o || {});
+const CN = (name, key, min, max, o) => NUM(name, () => CONFIG[key], v => { CONFIG[key] = v; }, min, max, o);
+const LST = (name, count, get, set, label, def) => ({ name, type: 'list', count, get, set, label, def });
+
+const KNOB_MAP = {
+  kTL: {
+    y: CN('WIDTH', 'width', 4, 90, { int: true }),
+    x: LST('POWDER', POWDERS.length, () => CONFIG.powderIndex, v => { CONFIG.powderIndex = v; renderSwatches(); }, v => POWDERS[v].name.split(' ')[0])
+  },
+  kBL: {
+    y: CN('FORCE', 'force', 0.1, 1.5),
+    x: LST('TOOL', TOOLS.length, () => CONFIG.toolIndex, v => { CONFIG.toolIndex = v; renderToolStrip(); $('toolSelect').value = v; }, v => TOOLS[v].short)
+  },
+  kTR: {
+    y: CN('3D TILT', 'tiltDeg', 0, 68, { int: true, after: () => { $('tiltRange').value = CONFIG.tiltDeg; $('tiltVal').textContent = CONFIG.tiltDeg + '°'; markFullDirty(); } }),
+    x: CN('LIGHT', 'lightAngle', 0, 360, { int: true, after: () => { $('lightRange').value = CONFIG.lightAngle; $('lightVal').textContent = CONFIG.lightAngle + '°'; markFullDirty(); } })
+  },
+  kBR: {
+    y: CN('NIB ANG', 'nibAngle', -1, 180, { int: true }),
+    x: CN('MIRRORS', 'mirrors', 1, 24, { int: true })
+  }
+};
+Object.values(KNOB_MAP).forEach(k => ['x', 'y'].forEach(ax => { if (k[ax].def === undefined) k[ax].def = k[ax].get(); }));
+const normP = (p, v) => (v - p.min) / (p.max - p.min);
+const denormP = (p, t) => { const v = p.min + (p.max - p.min) * t; return p.int ? Math.round(v) : v; };
+const valStr = p => p.type === 'list' ? p.label(p.get()) : (p.name === 'NIB ANG' && p.get() < 0 ? 'AUTO' : (p.int ? String(Math.round(p.get())) : (+p.get()).toFixed(2)));
+const dead = v => Math.abs(v) < 0.14 ? 0 : Math.sign(v) * (Math.abs(v) - 0.14) / 0.86;
+const shape = d => Math.sign(d) * d * d;
+
+const knobs = ['kBL', 'kTL', 'kBR', 'kTR'].map(id => {
+  const el = document.createElement('div'); el.className = 'knob'; el.id = id;
+  el.innerHTML = '<div class="d dy"></div><div class="d dx"></div><span class="arr au">▲</span><span class="arr ad">▼</span><span class="arr al">◀</span><span class="arr ar">▶</span><div class="stick"></div>';
+  document.body.appendChild(el);
+  return { id, el, tid: -1, cx: 0, cy: 0, x: 0, y: 0, nx: 0, ny: 0, stick: el.querySelector('.stick'), ly: el.querySelector('.dy'), lx: el.querySelector('.dx'), lastTap: 0, t0: 0, lastTxt: '' };
+});
+function refreshKnobLabels(force) {
+  knobs.forEach(k => {
+    const d = KNOB_MAP[k.id], tx = `<em>▲▼ ${d.y.name}</em> ${valStr(d.y)}`, bx = `<em>◀▶ ${d.x.name}</em> ${valStr(d.x)}`;
+    if (force || k.lastTxt !== tx + bx) { k.ly.innerHTML = tx; k.lx.innerHTML = bx; k.lastTxt = tx + bx; }
+  });
+}
+function isOnJoy(x, y) {
+  if (!CONFIG.joysticks) return false;
+  return knobs.some(k => { const r = k.el.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width/2), y - (r.top + r.height/2)) < 65; });
+}
+let moveKnobs = false, movingKnob = null;
+function checkJoyStart(id, x, y) {
+  if (!CONFIG.joysticks) return false;
+  const k = knobs.find(n => { const r = n.el.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width/2), y - (r.top + r.height/2)) < 65; });
+  if (!k || k.tid !== -1) return false;
+  const r = k.el.getBoundingClientRect();
+  k.tid = id; k.cx = r.left + r.width/2; k.cy = r.top + r.height/2; k.t0 = performance.now(); k.moved = false;
+  k.el.classList.add(moveKnobs ? 'moving' : 'active');
+  if (moveKnobs) movingKnob = { k, dx: x - r.left, dy: y - r.top }; else updateJoy(id, x, y);
+  return true;
+}
+function updateJoy(id, x, y) {
+  const k = knobs.find(n => n.tid === id); if (!k) return false;
+  if (moveKnobs && movingKnob && movingKnob.k === k) {
+    k.el.style.left = (x - movingKnob.dx) + 'px'; k.el.style.top = (y - movingKnob.dy) + 'px'; k.el.style.right = 'auto'; k.el.style.bottom = 'auto'; return true;
+  }
+  const max = 40; let dx = x - k.cx, dy = y - k.cy, d = Math.hypot(dx, dy);
+  if (d > max) { dx *= max/d; dy *= max/d; }
+  if (d > 8) k.moved = true;
+  if (Math.abs(dx) > Math.abs(dy)*1.65) dy = 0; else if (Math.abs(dy) > Math.abs(dx)*1.65) dx = 0;
+  k.x = dx/max; k.y = dy/max; k.stick.style.transform = `translate(${dx}px, ${dy}px)`;
+  return true;
+}
+function endJoy(id) {
+  const k = knobs.find(n => n.tid === id); if (!k) return false;
+  if (moveKnobs) movingKnob = null;
+  k.tid = -1; k.x = k.y = 0; k.el.classList.remove('active', 'moving'); k.stick.style.transform = 'translate(0,0)';
+  return true;
+}
+function runAxis(k, ax, p, d, now, dt) {
+  if (!d) { k['n'+ax] = 0; return; }
+  if (p.type === 'num') {
+    let t = clamp(normP(p, p.get()) + d * dt * 0.55, 0, 1);
+    p.set(denormP(p, t)); if (p.after) p.after(); syncUI(); hud(p.name, valStr(p));
+  } else if (now >= k['n'+ax]) {
+    p.set(wrap(p.get() + (d > 0 ? 1 : -1), p.count)); if (p.after) p.after();
+    k['n'+ax] = now + 480 - 380 * Math.min(1, Math.abs(d)); hud(p.name, valStr(p));
+  }
+}
+function processKnobs(now, dt) {
+  if (moveKnobs) return;
+  for (const k of knobs) { if (k.tid === -1) continue; runAxis(k, 'x', KNOB_MAP[k.id].x, shape(dead(k.x)), now, dt); runAxis(k, 'y', KNOB_MAP[k.id].y, shape(dead(-k.y)), now, dt); }
+}
+
+/* ================= UNIFIED POINTER EVENTS (S-PEN + TOUCH + MOUSE) ================= */
+function screenToGrid(sx, sy) { return { x: (sx / viewW) * G_W, y: (sy / viewH) * G_H }; }
+const strokes = new Map();
+let tiltDragY = null;
+
+function onPointerDown(e) {
+  if (checkJoyStart(e.pointerId, e.clientX, e.clientY)) { e.preventDefault(); return; }
+  if (isOnJoy(e.clientX, e.clientY)) return;
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+
+  if (CONFIG.tiltMode) {
+    tiltDragY = e.clientY;
+    return;
+  }
+
+  if (strokes.size === 0) pushUndoState();
+  const g = screenToGrid(e.clientX, e.clientY);
+  strokes.set(e.pointerId, { x: g.x, y: g.y });
+  penState.pointerType = e.pointerType || 'touch';
+  penState.down = true; penState.hovering = true;
+  penState.sx = e.clientX; penState.sy = e.clientY;
+  penState.pressure = e.pressure || 0.5;
+  penState.tiltX = e.tiltX || 0; penState.tiltY = e.tiltY || 0;
+  penState.barrel = (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0;
+
+  if (TOOLS[CONFIG.toolIndex].id === 'pour' || penState.barrel) {
+    const sf = CONFIG.force;
+    if (e.pointerType === 'pen') CONFIG.force = Math.max(0.15, sf * (0.35 + penState.pressure * 1.15));
+    forEachMirror(g.x, g.y, 0, 0, (mx, my) => applyPour(mx, my, CONFIG.width * 0.48, CONFIG.force, POWDERS[CONFIG.powderIndex].rgb));
+    CONFIG.force = sf;
+  }
+}
+
+function onPointerMove(e) {
+  if (updateJoy(e.pointerId, e.clientX, e.clientY)) { e.preventDefault(); return; }
+  if (CONFIG.tiltMode && tiltDragY !== null) {
+    const dy = e.clientY - tiltDragY;
+    tiltDragY = e.clientY;
+    CONFIG.tiltDeg = clamp(Math.round(CONFIG.tiltDeg + dy * 0.25), 0, 68);
+    $('tiltRange').value = CONFIG.tiltDeg; $('tiltVal').textContent = CONFIG.tiltDeg + '°';
+    markFullDirty();
+    return;
+  }
+
+  const dxS = e.clientX - penState.sx, dyS = e.clientY - penState.sy;
+  if (Math.hypot(dxS, dyS) > 1.5) penState.heading = Math.atan2(dyS, dxS);
+  penState.pointerType = e.pointerType || 'touch';
+  penState.hovering = true;
+  penState.sx = e.clientX; penState.sy = e.clientY;
+  penState.pressure = e.pressure || 0;
+  penState.tiltX = e.tiltX || 0; penState.tiltY = e.tiltY || 0;
+  penState.barrel = (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0;
+
+  const prev = strokes.get(e.pointerId);
+  if (!prev) return;
+  e.preventDefault();
+  const g = screenToGrid(e.clientX, e.clientY);
+  const sf = CONFIG.force, st = CONFIG.toolIndex;
+  if (penState.barrel) CONFIG.toolIndex = 0;
+  if (e.pointerType === 'pen') CONFIG.force = Math.max(0.12, sf * (0.25 + penState.pressure * 1.35));
+  lastDisplaced = 0;
+  applyStrokeSegment(prev.x, prev.y, g.x, g.y);
+  CONFIG.force = sf; CONFIG.toolIndex = st;
+  updateAudio(Math.hypot(g.x - prev.x, g.y - prev.y), lastDisplaced);
+  strokes.set(e.pointerId, { x: g.x, y: g.y });
+}
+
+function onPointerUp(e) {
+  if (endJoy(e.pointerId)) return;
+  tiltDragY = null;
+  strokes.delete(e.pointerId);
+  if (strokes.size === 0) { penState.down = false; silenceAudio(); }
+}
+
+canvas.addEventListener('pointerdown', onPointerDown);
+canvas.addEventListener('pointermove', onPointerMove);
+canvas.addEventListener('pointerup', onPointerUp);
+canvas.addEventListener('pointercancel', onPointerUp);
+canvas.addEventListener('pointerleave', () => { penState.hovering = false; });
+knobs.forEach(k => {
+  k.el.style.pointerEvents = 'auto';
+  k.el.addEventListener('pointerdown', onPointerDown);
+  k.el.addEventListener('pointermove', onPointerMove);
+  k.el.addEventListener('pointerup', onPointerUp);
+  k.el.addEventListener('pointercancel', onPointerUp);
+});
+
+/* ================= EXPORTS & UI WIRING ================= */
+function download(blob, name) {
+  const a = document.createElement('a'); a.download = name; a.href = URL.createObjectURL(blob);
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+$('exportPngBtn').addEventListener('click', () => {
+  markFullDirty(); renderSand();
+  canvas.toBlob(b => { if (b) download(b, `sand_forge_v2_${Date.now()}.png`); }, 'image/png');
+});
+$('exportStlBtn').addEventListener('click', async () => {
+  const loader = $('loader'); loader.style.display = 'flex'; await new Promise(r => setTimeout(r, 20));
+  const step = 2, cols = Math.floor(G_W / step), rows = Math.floor(G_H / step), tris = [];
+  const scaleXY = 140 / Math.max(cols, rows), scaleZ = 1.6, baseZ = 2.0;
+  const pt = (c, r) => {
+    const idx = Math.min(G_H-1, r*step)*G_W + Math.min(G_W-1, c*step);
+    return [(c - cols*0.5)*scaleXY, (rows*0.5 - r)*scaleXY, baseZ + (H0[idx]+H1[idx])*scaleZ];
+  };
+  for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) {
+    const p00 = pt(c,r), p10 = pt(c+1,r), p01 = pt(c,r+1), p11 = pt(c+1,r+1);
+    tris.push([p00, p10, p11], [p00, p11, p01]);
+  }
+  const buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf);
+  dv.setUint32(80, tris.length, true);
+  let off = 84;
+  for (let i = 0; i < tris.length; i++) {
+    const [A, B, C] = tris[i];
+    const ux = B[0]-A[0], uy = B[1]-A[1], uz = B[2]-A[2], vx = C[0]-A[0], vy = C[1]-A[1], vz = C[2]-A[2];
+    let nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx, len = Math.hypot(nx, ny, nz) || 1;
+    dv.setFloat32(off, nx/len, true); dv.setFloat32(off+4, ny/len, true); dv.setFloat32(off+8, nz/len, true);
+    dv.setFloat32(off+12, A[0], true); dv.setFloat32(off+16, A[1], true); dv.setFloat32(off+20, A[2], true);
+    dv.setFloat32(off+24, B[0], true); dv.setFloat32(off+28, B[1], true); dv.setFloat32(off+32, B[2], true);
+    dv.setFloat32(off+36, C[0], true); dv.setFloat32(off+40, C[1], true); dv.setFloat32(off+44, C[2], true);
+    dv.setUint16(off+48, 0, true); off += 50;
+  }
+  download(new Blob([buf], { type: 'application/octet-stream' }), `sand_forge_relief_${Date.now()}.stl`);
+  loader.style.display = 'none'; hud('STL EXPORTED', `${tris.length.toLocaleString()} tris`);
+});
+
+function toggleTiltMode() {
+  CONFIG.tiltMode = !CONFIG.tiltMode;
+  if (CONFIG.tiltMode && CONFIG.tiltDeg < 10) {
+    CONFIG.tiltDeg = 42; $('tiltRange').value = 42; $('tiltVal').textContent = '42°';
+  } else if (!CONFIG.tiltMode) {
+    CONFIG.tiltDeg = 0; $('tiltRange').value = 0; $('tiltVal').textContent = '0°';
+  }
+  $('tiltBtn').classList.toggle('on', CONFIG.tiltMode);
+  $('tiltMenuBtn').classList.toggle('active', CONFIG.tiltMode);
+  $('tiltMenuBtn').textContent = '3D Turn / Inspect Mode: ' + (CONFIG.tiltMode ? 'ON (Drag to Tilt)' : 'OFF');
+  markFullDirty();
+  hud('3D TILT', CONFIG.tiltMode ? `${CONFIG.tiltDeg}° Pile Height View` : 'Top-Down 2D');
+}
+$('tiltBtn').addEventListener('click', toggleTiltMode);
+$('tiltMenuBtn').addEventListener('click', toggleTiltMode);
+$('tiltRange').addEventListener('input', e => { CONFIG.tiltDeg = +e.target.value; $('tiltVal').textContent = CONFIG.tiltDeg + '°'; markFullDirty(); });
+$('zScaleRange').addEventListener('input', e => { CONFIG.zScale = +e.target.value; $('zScaleVal').textContent = CONFIG.zScale.toFixed(1); markFullDirty(); });
+
+function renderToolStrip() {
+  $('toolStrip').innerHTML = TOOLS.map((t, i) => `<div class="tchip ${i === CONFIG.toolIndex ? 'active' : ''}" data-i="${i}">${t.short}</div>`).join('');
+  $('toolStrip').querySelectorAll('.tchip').forEach(el => el.addEventListener('click', () => {
+    CONFIG.toolIndex = +el.dataset.i; $('toolSelect').value = CONFIG.toolIndex; renderToolStrip(); hud('TOOL', TOOLS[CONFIG.toolIndex].name);
+  }));
+}
+function renderSwatches() {
+  $('swatchRow').innerHTML = POWDERS.map((p, i) => `<div class="swatch ${i === CONFIG.powderIndex ? 'active' : ''}" data-i="${i}" style="background:rgb(${p.rgb.join(',')})" title="${p.name}"></div>`).join('');
+  $('swatchRow').querySelectorAll('.swatch').forEach(el => el.addEventListener('click', () => {
+    CONFIG.powderIndex = +el.dataset.i; renderSwatches(); hud('POWDER', POWDERS[CONFIG.powderIndex].name);
+  }));
+}
+TOOLS.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.text = t.name; $('toolSelect').add(o); });
+SLATES.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.text = s.name; $('slateSelect').add(o); });
+$('toolSelect').addEventListener('change', e => { CONFIG.toolIndex = +e.target.value; renderToolStrip(); });
+$('slateSelect').addEventListener('change', e => { CONFIG.slateIndex = +e.target.value; markFullDirty(); });
+
+const syncers = [];
+function bindInput(rId, nId, key, flt) {
+  const r = $(rId), n = $(nId);
+  const sync = () => { r.value = CONFIG[key]; n.value = flt ? (+CONFIG[key]).toFixed(2) : Math.round(CONFIG[key]); };
+  const set = v => { if (isNaN(v)) return; CONFIG[key] = v; sync(); };
+  r.addEventListener('input', e => set(flt ? parseFloat(e.target.value) : parseInt(e.target.value, 10)));
+  n.addEventListener('change', e => set(flt ? parseFloat(e.target.value) : parseInt(e.target.value, 10)));
+  syncers.push(sync);
+}
+bindInput('widthRange', 'widthNum', 'width', false);
+bindInput('forceRange', 'forceNum', 'force', true);
+bindInput('nibRange', 'nibNum', 'nibAngle', false);
+bindInput('mirrorRange', 'mirrorNum', 'mirrors', false);
+function syncUI() { syncers.forEach(f => f()); }
+
+$('reposeRange').addEventListener('input', e => { CONFIG.repose = +e.target.value; $('reposeVal').textContent = CONFIG.repose.toFixed(2); });
+$('lightRange').addEventListener('input', e => { CONFIG.lightAngle = +e.target.value; $('lightVal').textContent = CONFIG.lightAngle + '°'; markFullDirty(); });
+$('reliefRange').addEventListener('input', e => { CONFIG.relief = +e.target.value; $('reliefVal').textContent = CONFIG.relief.toFixed(2); markFullDirty(); });
+$('iridRange').addEventListener('input', e => { CONFIG.iridescence = +e.target.value; $('iridVal').textContent = CONFIG.iridescence.toFixed(2); markFullDirty(); });
+$('kfBaseRange').addEventListener('input', e => { $('kfBaseVal').textContent = e.target.value; });
+$('kfDriveRange').addEventListener('input', e => { $('kfDriveVal').textContent = (+e.target.value).toFixed(2); });
+
+$('menuBtn').addEventListener('click', () => $('uiPanel').classList.toggle('active'));
+$('undoBtn').addEventListener('click', undo);
+$('redoBtn').addEventListener('click', redo);
+$('soundBtn').addEventListener('click', () => {
+  CONFIG.sound = !CONFIG.sound;
+  if (CONFIG.sound) initAudio(); else silenceAudio();
+  $('soundBtn').classList.toggle('on', CONFIG.sound);
+  hud('AUDIO', CONFIG.sound ? 'Sand Synth ON' : 'OFF');
+});
+$('joyToggle').addEventListener('click', () => {
+  CONFIG.joysticks = !CONFIG.joysticks;
+  $('joyToggle').classList.toggle('active', CONFIG.joysticks);
+  $('joyToggle').textContent = 'Corner Joysticks: ' + (CONFIG.joysticks ? 'ON' : 'OFF');
+  knobs.forEach(k => k.el.style.display = CONFIG.joysticks ? 'block' : 'none');
+});
+$('moveKnobsBtn').addEventListener('click', () => {
+  moveKnobs = !moveKnobs;
+  $('moveKnobsBtn').classList.toggle('active', moveKnobs);
+  $('moveKnobsBtn').textContent = 'Reposition Joysticks: ' + (moveKnobs ? 'ON (Drag)' : 'OFF');
+});
+function wipeSlate() {
+  pushUndoState(); H0.fill(0); H1.fill(0); MIX.fill(0); markFullDirty(); renderSand(); hud('SLATE', 'Wiped Clean');
+}
+$('clearBtn').addEventListener('click', wipeSlate);
+$('resetBtn').addEventListener('click', wipeSlate);
+
+function dropStarterPile() {
+  pushUndoState();
+  const cx = G_W * 0.5, cy = G_H * 0.48;
+  // Yellow base mound
+  for (let i = -2; i <= 2; i++) applyPour(cx + i * 18, cy, 26, 1.4, POWDERS[0].rgb);
+  // Blue cap on the right half so you can test 3D Tilt + Blade/Mix iridescence immediately
+  applyPour(cx + 22, cy, 18, 1.15, POWDERS[1].rgb);
+  hud('STRATIFIED PILE', 'Yellow base + Blue cap · Try 3D TILT or MIX');
+}
+$('seedPileBtn').addEventListener('click', dropStarterPile);
+function toggleFS() {
+  if (!document.fullscreenElement) (document.documentElement.requestFullscreen || (() => {})).call(document.documentElement);
+  else if (document.exitFullscreen) document.exitFullscreen();
+}
+$('fsBtn').addEventListener('click', toggleFS);
+$('fsQuick').addEventListener('click', toggleFS);
+
+/* ================= MAIN LOOP ================= */
+let lastT = performance.now(), frameNo = 0;
+function animate() {
+  const nowP = performance.now(), dt = Math.min(0.1, (nowP - lastT) / 1000);
+  lastT = nowP; frameNo++;
+  processKnobs(Date.now(), dt);
+  stepAcousticPlate();
+
+  if (dirty.active) {
+    if (settleFrames > 0) { relaxAvalanche(); relaxAvalanche(); settleFrames--; }
+    renderSand();
+    if (settleFrames <= 0 && strokes.size === 0 && !kfActive) dirty.active = false;
+  }
+  renderOverlay();
+  if (frameNo % 6 === 0) refreshKnobLabels();
+  requestAnimationFrame(animate);
+}
+
+initGrid();
+renderToolStrip();
+renderSwatches();
+syncUI();
+refreshKnobLabels(true);
+dropStarterPile();
+animate();
+</script>
+
+</body>
+</html>
