@@ -14,10 +14,10 @@ globalThis.tailwind.config = {
         'cat-disease': '#8EC6A8',
         'cat-displacement': '#DBA4E0',
         'cat-conflict': '#F28E99',
-        'cat-overview': '#9BB8E8',
+        'cat-overview': '#C7A68B',
         'light-primary': '#6A538F',
         'light-on-primary': '#FFFFFF',
-        'light-primary-container': '#C7ADF0',
+        'light-primary-container': '#CBB6C6',
         'light-on-primary-container': '#543E78',
         'light-secondary': '#645A73',
         'light-on-secondary': '#FFFFFF',
@@ -32,7 +32,7 @@ globalThis.tailwind.config = {
         'light-error-container': '#FFDAD6',
         'light-on-error-container': '#93000A',
         'light-background': '#FAF8FF',
-        'light-on-background': '#191B23',
+        'light-on-background': '#24201D',
         'light-surface': '#FAF8FF',
         'light-surface-dim': '#D9D9E5',
         'light-surface-bright': '#FAF8FF',
@@ -40,18 +40,18 @@ globalThis.tailwind.config = {
         'light-surface-container-low': '#F3F3FF',
         'light-surface-container': '#EDEDF9',
         'light-surface-container-high': '#E7E7F3',
-        'light-surface-container-highest': '#E1E1ED',
-        'light-on-surface': '#191B23',
+        'light-surface-container-highest': '#F1E9DF',
+        'light-on-surface': '#24201D',
         'light-surface-variant': '#E8E0EC',
-        'light-on-surface-variant': '#4A454F',
+        'light-on-surface-variant': '#5C4C47',
         'light-outline': '#7B7580',
-        'light-outline-variant': '#CBC4D0',
+        'light-outline-variant': '#D5C6BC',
         'light-inverse-surface': '#2E3039',
         'light-inverse-on-surface': '#F0F0FC',
         'light-inverse-primary': '#D5BBFF',
-        'dark-primary': '#E0CBFF',
+        'dark-primary': '#E2CDDA',
         'dark-on-primary': '#3A245D',
-        'dark-primary-container': '#C7ADF0',
+        'dark-primary-container': '#CBB6C6',
         'dark-on-primary-container': '#543E78',
         'dark-secondary': '#CFC1DF',
         'dark-on-secondary': '#352C43',
@@ -65,22 +65,22 @@ globalThis.tailwind.config = {
         'dark-on-error': '#690005',
         'dark-error-container': '#93000A',
         'dark-on-error-container': '#FFDAD6',
-        'dark-background': '#11131B',
-        'dark-on-background': '#E1E1ED',
-        'dark-surface': '#11131B',
-        'dark-surface-dim': '#11131B',
-        'dark-surface-bright': '#373942',
-        'dark-surface-container-lowest': '#0C0E16',
-        'dark-surface-container-low': '#191B23',
-        'dark-surface-container': '#1D1F28',
-        'dark-surface-container-high': '#282A32',
-        'dark-surface-container-highest': '#33343D',
-        'dark-on-surface': '#E1E1ED',
-        'dark-surface-variant': '#4A454F',
-        'dark-on-surface-variant': '#CBC4D0',
+        'dark-background': '#191614',
+        'dark-on-background': '#F1E9DF',
+        'dark-surface': '#191614',
+        'dark-surface-dim': '#191614',
+        'dark-surface-bright': '#51443C',
+        'dark-surface-container-lowest': '#120F0D',
+        'dark-surface-container-low': '#24201D',
+        'dark-surface-container': '#2B2522',
+        'dark-surface-container-high': '#37302B',
+        'dark-surface-container-highest': '#463C35',
+        'dark-on-surface': '#F1E9DF',
+        'dark-surface-variant': '#5C4C47',
+        'dark-on-surface-variant': '#D5C6BC',
         'dark-outline': '#958E9A',
-        'dark-outline-variant': '#4A454F',
-        'dark-inverse-surface': '#E1E1ED',
+        'dark-outline-variant': '#5C4C47',
+        'dark-inverse-surface': '#F1E9DF',
         'dark-inverse-on-surface': '#2E3039',
         'dark-inverse-primary': '#6A538F',
       },
@@ -151,8 +151,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
     svg { touch-action: none; }
-    .leaflet-container { background: #191B23; color: #E1E1ED; font-family: "Commissioner", sans-serif; }
-    input[type="range"] { accent-color: #C7ADF0; }
+    .leaflet-container { background: #24201D; color: #F1E9DF; font-family: "Commissioner", sans-serif; }
+    input[type="range"] { accent-color: #CBB6C6; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
@@ -226,7 +226,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="panel-curve" role="tabpanel" aria-labelledby="tab-millennium" class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
           <div class="flex flex-wrap items-center justify-between gap-gutter-md">
             <div class="flex items-center gap-gutter-md">
-              <span class="font-mono text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">World population (billions)</span>
+              <span class="font-mono text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">World population (billions; illustrative series)</span>
               <span id="curveReadout" class="font-mono text-mono-md text-light-primary dark:text-dark-primary tabular-nums">Hover or click a milestone pin</span>
             </div>
             <div class="flex flex-wrap items-center gap-gutter-md">
@@ -456,7 +456,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       {title:'Sharpeville massacre',start:1960,end:1960,region:'Africa',type:'War and repression',lat:-26.68,lon:27.86,figure:'69 people killed',scalePct:10,claim:'South African police fired on demonstrators protesting apartheid pass laws.',why:'A single acute event symbolizing a decades-long system of racial repression.',source:'https://www.britannica.com/event/Sharpeville-massacre',sourceName:'Encyclopaedia Britannica: Sharpeville'},
       {title:'US drug overdose epidemic',start:1999,end:2024,region:'North America',type:'Public health and housing',lat:39,lon:-98,figure:'79,384 deaths in 2024',scalePct:18,claim:'Annual US overdose deaths reflect synthetic opioids and shifting substance patterns.',why:'Represents a single-year snapshot rather than the cumulative multi-decade toll.',source:'https://www.cdc.gov/mmwr/volumes/75/wr/mm7547a3.htm',sourceName:'CDC: overdose deaths, 2023–2024'},
       {title:'US homelessness',start:2024,end:2024,region:'North America',type:'Public health and housing',lat:40.7,lon:-74,figure:'2024 point-in-time count',scalePct:12,claim:'HUD counts people experiencing homelessness on a single night in January.',why:'A housing and vulnerability measure—not a death toll or full-year total.',source:'https://www.huduser.gov/portal/sites/default/files/pdf/2024-AHAR-Part-1.pdf',sourceName:'HUD: 2024 Annual Homelessness Assessment'},
-      {title:'United States: a national overview',start:1776,end:2025,region:'North America',type:'Long-period overview',lat:38.9,lon:-77.04,figure:'250-year demographic arc',scalePct:40,claim:'Connects US population growth with Indigenous dispossession, slavery, migration, disease, and public health.',why:'An overarching frame that overlaps individual US events and should not be summed with them.',source:'https://www.census.gov/library/publications/2002/dec/pol_02.html',sourceName:'US Census Bureau: demographic history'}
+      {title:'United States: a national overview',start:1776,end:2025,region:'North America',type:'Long-period overview',lat:38.9,lon:-77.04,figure:'250-year demographic arc',scalePct:40,claim:'Connects US population growth with Indigenous dispossession, slavery, migration, disease, and public health.',why:'An overarching frame that overlaps individual US events and should not be summed with them.',source:'https://www.census.gov/library/publications/2002/dec/pol_02.html',sourceName:'US Census Bureau: demographic history'},
+      {"title": "Norse in North America", "start": 1000, "end": 1020, "region": "North America", "type": "Colonialism and displacement", "lat": 51.6, "lon": -55.5, "figure": "Small, short-lived settlement", "claim": "A small Norse camp at L’Anse aux Meadows preceded the much larger colonization that followed 1492.", "why": "Scale, duration, trade networks and political control differed sharply from later empires.", "source": "https://parks.canada.ca/culture/designation/lieu-site/anse-aux-meadows", "sourceName": "Parks Canada", "scalePct": 0},
+      {"title": "Great Famine in Europe", "start": 1315, "end": 1317, "region": "Europe", "type": "Famine", "lat": 50, "lon": 4, "figure": "Severe regional mortality; estimates vary", "claim": "Heavy rains and harvest failures led to famine in northern Europe.", "why": "Crisis struck before the Black Death and reveals vulnerability to climate and food supply.", "source": "https://www.britannica.com/event/Great-Famine-European-history-1315-1317", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "Mongol conquests", "start": 1206, "end": 1279, "region": "Asia", "type": "War and repression", "lat": 39, "lon": 105, "figure": "Regional losses and displacement; estimates disputed", "claim": "Conquest and warfare transformed societies across Eurasia.", "why": "Population registers and mortality estimates are not interchangeable.", "source": "https://www.britannica.com/event/Mongol-empire", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "Transatlantic slave trade", "start": 1501, "end": 1866, "region": "Africa", "type": "Colonialism and displacement", "lat": 6, "lon": -1, "figure": "Millions of Africans forcibly transported", "claim": "European and American traders forcibly transported enslaved Africans across the Atlantic.", "why": "Deaths, departures and disembarkations are different measures; consequences reached both sides of the ocean.", "source": "https://www.slavevoyages.org/", "sourceName": "SlaveVoyages database", "scalePct": 0},
+      {"title": "European settlement and Indigenous dispossession", "start": 1607, "end": 1900, "region": "North America", "type": "Colonialism and displacement", "lat": 38, "lon": -80, "figure": "Regional population loss, displacement and survival", "claim": "British and later United States expansion displaced Indigenous nations through land seizure, warfare, policy and disease.", "why": "Indigenous nations survived and remain present; impacts varied by place and period.", "source": "https://americanindian.si.edu/nk360", "sourceName": "Smithsonian National Museum of the American Indian", "scalePct": 0},
+      {"title": "East India Company and Bengal famine", "start": 1769, "end": 1770, "region": "Asia", "type": "Famine", "lat": 23, "lon": 88, "figure": "Large mortality; estimates are contested", "claim": "A severe famine occurred in Bengal under East India Company rule.", "why": "Researchers examine harvest failure, taxation, markets and colonial policy together.", "source": "https://www.cambridge.org/core/books/abs/empire-development-and-colonialism/development-poverty-famines/819A09A9C4F3FD6091E8020EE2EBA9C1", "sourceName": "Cambridge University Press", "scalePct": 0},
+      {"title": "Columbian crop exchange", "start": 1500, "end": 1900, "region": "Global", "type": "Population growth", "lat": 15, "lon": -30, "figure": "Long-term agricultural and population changes", "claim": "Maize, potatoes and other American crops spread widely across the world.", "why": "Agricultural gains coexisted with conquest and Indigenous population loss.", "source": "https://www.nber.org/papers/w15157", "sourceName": "NBER research", "scalePct": 0},
+      {"title": "Ming–Qing transition", "start": 1618, "end": 1683, "region": "Asia", "type": "War and repression", "lat": 34, "lon": 112, "figure": "Millions of deaths; estimates differ", "claim": "War, famine and epidemic disease accompanied the fall of the Ming and rise of the Qing.", "why": "Demographic disruption and later recovery require separate measures.", "source": "https://www.britannica.com/event/Qing-dynasty", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "Taiping Rebellion", "start": 1850, "end": 1864, "region": "Asia", "type": "War and repression", "lat": 32, "lon": 118, "figure": "Millions died; estimates vary widely", "claim": "Civil war, sieges, famine and disease devastated parts of Qing China.", "why": "The loss includes both combat and indirect mortality; missing births are not deaths.", "source": "https://www.britannica.com/event/Taiping-Rebellion", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "Great Irish Famine", "start": 1845, "end": 1852, "region": "Europe", "type": "Famine", "lat": 53, "lon": -8, "figure": "About one million deaths; mass emigration", "claim": "Potato blight and political and economic conditions produced famine in Ireland under British rule.", "why": "Deaths and emigration both reduced population and must be counted separately.", "source": "https://www.britannica.com/event/Great-Famine-Irish-history", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "Late Victorian famines in India", "start": 1876, "end": 1902, "region": "Asia", "type": "Famine", "lat": 19, "lon": 78, "figure": "Millions died across multiple famines", "claim": "Drought and food crises struck colonial India repeatedly in the late nineteenth century.", "why": "The effects of colonial relief, taxation and markets remain central to historical debate.", "source": "https://www.cambridge.org/core/books/abs/empire-development-and-colonialism/development-poverty-famines/819A09A9C4F3FD6091E8020EE2EBA9C1", "sourceName": "Cambridge University Press", "scalePct": 0},
+      {"title": "Bengal famine of 1943", "start": 1943, "end": 1944, "region": "Asia", "type": "Famine", "lat": 23, "lon": 89, "figure": "Millions died; estimates differ", "claim": "Wartime food insecurity, disease, prices and policy failures combined in British-ruled Bengal.", "why": "A regional famine occurred within the larger chronology of World War II.", "source": "https://www.britannica.com/event/Bengal-famine-of-1943", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "World War I", "start": 1914, "end": 1918, "region": "Global", "type": "War and repression", "lat": 49, "lon": 3, "figure": "Millions of military and civilian deaths", "claim": "Industrialized war devastated Europe and extended across multiple continents.", "why": "War deaths overlap wider wartime disease and famine, so totals require careful definitions.", "source": "https://www.britannica.com/event/World-War-I", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "1918 influenza pandemic", "start": 1918, "end": 1920, "region": "Global", "type": "Disease", "lat": 40, "lon": -95, "figure": "At least 50 million deaths worldwide estimated", "claim": "An H1N1 influenza pandemic spread across the world during and after World War I.", "why": "The CDC estimate is global; individual communities faced very different risks.", "source": "https://archive.cdc.gov/www_cdc_gov/flu/pandemic-resources/1918-commemoration/1918-pandemic-history.htm", "sourceName": "CDC", "scalePct": 0},
+      {"title": "British colonialism in Africa", "start": 1880, "end": 1960, "region": "Africa", "type": "Colonialism and displacement", "lat": 0, "lon": 30, "figure": "Different outcomes across colonies and decades", "claim": "British colonial rule included taxation, land seizure, coerced labor and changes to trade and public health.", "why": "There is no single defensible population impact for the whole continent; examine individual colonies and policies.", "source": "https://www.britannica.com/place/Africa/The-colonial-era", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "Independence and partition of India", "start": 1947, "end": 1948, "region": "Asia", "type": "Colonialism and displacement", "lat": 31, "lon": 74, "figure": "Mass displacement and widespread violence", "claim": "The end of British rule and partition of British India produced enormous refugee movements and communal violence.", "why": "Displacement counts and death estimates measure different outcomes.", "source": "https://www.britannica.com/event/partition-of-India", "sourceName": "Encyclopaedia Britannica", "scalePct": 0},
+      {"title": "Postwar child survival and population growth", "start": 1950, "end": 2020, "region": "Global", "type": "Population growth", "lat": 15, "lon": 10, "figure": "2.5 billion in 1950 to more than 7.8 billion in 2020", "claim": "Falling mortality and improvements in child survival helped accelerate population growth.", "why": "Population growth and falling fertility can occur together because of population momentum.", "source": "https://population.un.org/wpp/", "sourceName": "UN World Population Prospects", "scalePct": 0}
     ];
 
     const $ = id => document.getElementById(id);
@@ -476,7 +493,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (e.type === 'Famine') return '#F3C781';
       if (e.type === 'Disease') return '#8EC6A8';
       if (e.type === 'Colonialism and displacement') return '#DBA4E0';
-      if (e.type === 'Long-period overview' || e.type === 'Public health and housing') return '#9BB8E8';
+      if (e.type === 'Long-period overview' || e.type === 'Public health and housing') return '#C7A68B';
       return '#F28E99';
     }
 
@@ -503,10 +520,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const h = $('globe').clientHeight || 500;
       projection.translate([w / 2, h / 2]).scale(Math.min(w, h) * 0.43 * scaleFactor).rotate(rotation);
       svg.selectAll('*').remove();
-      svg.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', '#162033').attr('stroke', '#4A454F').attr('stroke-width', 1.2);
-      svg.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', '#4A454F').attr('opacity', 0.35);
+      svg.append('path').datum({ type: 'Sphere' }).attr('d', path).attr('fill', '#162033').attr('stroke', '#5C4C47').attr('stroke-width', 1.2);
+      svg.append('path').datum(d3.geoGraticule10()).attr('d', path).attr('fill', 'none').attr('stroke', '#5C4C47').attr('opacity', 0.35);
       if (land) {
-        svg.append('path').datum(land).attr('d', path).attr('fill', '#344247').attr('stroke', '#5C6B73').attr('stroke-width', 0.6);
+        svg.append('path').datum(land).attr('d', path).attr('fill', '#726F56').attr('stroke', '#8E806D').attr('stroke-width', 0.6);
       }
       visible().forEach(e => {
         if (d3.geoDistance([e.lon, e.lat], [-rotation[0], -rotation[1]]) > Math.PI / 2) return;
@@ -517,7 +534,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           .attr('cx', p[0]).attr('cy', p[1])
           .attr('r', isSel ? 9 : 6)
           .attr('fill', catColor(e))
-          .attr('stroke', isSel ? '#FFFFFF' : '#11131B')
+          .attr('stroke', isSel ? '#FFFFFF' : '#191614')
           .attr('stroke-width', isSel ? 2.5 : 1.5)
           .style('cursor', 'pointer')
           .attr('role', 'button').attr('tabindex', 0).attr('aria-label', e.title)
@@ -545,9 +562,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
             <span class="font-mono text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">Documented scale</span>
             <strong class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${e.figure}</strong>
-            <div class="w-full h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden mt-gutter-xs">
-              <div class="h-full rounded-full" style="width:${e.scalePct}%;background:${color}"></div>
-            </div>
           </div>
 
           <div class="flex flex-col gap-gutter-xs">
@@ -706,20 +720,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // Grid lines
       [0, 2, 4, 6, 8].forEach(val => {
-        cSvg.append('line').attr('x1', pad.left).attr('x2', w - pad.right).attr('y1', y(val)).attr('y2', y(val)).attr('stroke', '#4A454F').attr('stroke-dasharray', '3,3').attr('opacity', 0.5);
-        cSvg.append('text').attr('x', pad.left - 8).attr('y', y(val) + 4).attr('text-anchor', 'end').attr('fill', '#CBC4D0').attr('font-size', '11px').attr('font-family', 'Source Code Pro').text(`${val}B`);
+        cSvg.append('line').attr('x1', pad.left).attr('x2', w - pad.right).attr('y1', y(val)).attr('y2', y(val)).attr('stroke', '#5C4C47').attr('stroke-dasharray', '3,3').attr('opacity', 0.5);
+        cSvg.append('text').attr('x', pad.left - 8).attr('y', y(val) + 4).attr('text-anchor', 'end').attr('fill', '#D5C6BC').attr('font-size', '11px').attr('font-family', 'Source Code Pro').text(`${val}B`);
       });
 
       const area = d3.area().x(d => x(d.year)).y0(y(0)).y1(d => y(d.pop)).curve(d3.curveMonotoneX);
       const line = d3.line().x(d => x(d.year)).y(d => y(d.pop)).curve(d3.curveMonotoneX);
 
-      cSvg.append('path').datum(data).attr('d', area).attr('fill', '#C7ADF0').attr('opacity', 0.14);
-      cSvg.append('path').datum(data).attr('d', line).attr('fill', 'none').attr('stroke', '#C7ADF0').attr('stroke-width', 2.5);
+      cSvg.append('path').datum(data).attr('d', area).attr('fill', '#CBB6C6').attr('opacity', 0.14);
+      cSvg.append('path').datum(data).attr('d', line).attr('fill', 'none').attr('stroke', '#CBB6C6').attr('stroke-width', 2.5);
 
       data.filter(d => d.label).forEach(d => {
         cSvg.append('circle')
           .attr('cx', x(d.year)).attr('cy', y(d.pop)).attr('r', 6)
-          .attr('fill', d.color).attr('stroke', '#11131B').attr('stroke-width', 1.5)
+          .attr('fill', d.color).attr('stroke', '#191614').attr('stroke-width', 1.5)
           .style('cursor', 'pointer')
           .on('mouseenter', () => { $('curveReadout').textContent = d.label; })
           .on('click', () => {
@@ -732,7 +746,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // X-axis year ticks
       const ticks = curveMode === 'millennium' ? [1000, 1200, 1400, 1600, 1800, 2025] : [1900, 1925, 1950, 1975, 2000, 2025];
       ticks.forEach(yr => {
-        cSvg.append('text').attr('x', x(yr)).attr('y', h - 6).attr('text-anchor', 'middle').attr('fill', '#CBC4D0').attr('font-size', '11px').attr('font-family', 'Source Code Pro').text(yr);
+        cSvg.append('text').attr('x', x(yr)).attr('y', h - 6).attr('text-anchor', 'middle').attr('fill', '#D5C6BC').attr('font-size', '11px').attr('font-family', 'Source Code Pro').text(yr);
       });
     }
 
@@ -752,7 +766,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     // Chapter 3: Comparison Scopes
     const comparisons = {
       'global-recent': [
-        { tag: 'Deaths after birth', color: '#9BB8E8', title: 'All-cause global mortality', metric: '~61M / year', pct: 83, desc: 'Annual deaths from cardiovascular disease, cancer, infection, conflict, and aging across all countries (UN).', def: 'Measure: Annual vital-registration & UN demographic estimates.' },
+        { tag: 'Deaths after birth', color: '#C7A68B', title: 'All-cause global mortality', metric: '~61M / year', pct: 83, desc: 'Annual deaths from cardiovascular disease, cancer, infection, conflict, and aging across all countries (UN).', def: 'Measure: Annual vital-registration & UN demographic estimates.' },
         { tag: 'Induced pregnancy loss', color: '#DBA4E0', title: 'Estimated induced abortions', metric: '~73M / year', pct: 100, desc: 'Global annual estimate across all gestational ages, compiled by WHO and Guttmacher.', def: 'Measure: Reproductive health surveillance; distinct from post-birth mortality.' },
         { tag: 'Acute violence & war', color: '#F28E99', title: 'Armed conflict fatalities', metric: '~170K–250K / yr', pct: 8, desc: 'Direct battle and civilian conflict deaths in recent years—smaller in global share, acute locally.', def: 'Measure: UCDP / ACLED event-level conflict tracking.' }
       ],
@@ -764,7 +778,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       'us-modern': [
         { tag: 'Public health', color: '#F28E99', title: 'US drug overdose deaths (2024)', metric: '79,384 deaths', pct: 32, desc: 'Single-year provisional CDC count, driven largely by synthetic opioids.', def: 'Measure: Annual death-certificate surveillance (CDC).' },
         { tag: 'Reproductive data', color: '#DBA4E0', title: 'US induced abortions (annual)', metric: '~1.03M / year', pct: 85, desc: 'Estimated annual US abortions across clinical and medication settings (Guttmacher / CDC).', def: 'Measure: Provider survey & state reporting; distinct category.' },
-        { tag: 'Housing vulnerability', color: '#9BB8E8', title: 'US homelessness (2024 PIT)', metric: '~771K people', pct: 64, desc: 'HUD single-night point-in-time count of sheltered and unsheltered individuals.', def: 'Measure: Point-in-time count—not a mortality figure.' }
+        { tag: 'Housing vulnerability', color: '#C7A68B', title: 'US homelessness (2024 PIT)', metric: '~771K people', pct: 64, desc: 'HUD single-night point-in-time count of sheltered and unsheltered individuals.', def: 'Measure: Point-in-time count—not a mortality figure.' }
       ]
     };
 
@@ -776,9 +790,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="font-mono text-label-sm uppercase" style="color:${item.color}">${item.tag}</span>
             <h3 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">${item.title}</h3>
             <strong class="font-mono text-mono-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">${item.metric}</strong>
-            <div class="w-full h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
-              <div class="h-full rounded-full" style="width:${item.pct}%;background:${item.color}"></div>
-            </div>
             <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">${item.desc}</p>
           </div>
           <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
