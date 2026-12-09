@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FeistTech · Demographic Atlas (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cat-famine': '#F3C781',
+        'cat-disease': '#8EC6A8',
+        'cat-displacement': '#DBA4E0',
+        'cat-conflict': '#F28E99',
+        'cat-overview': '#9BB8E8',
+        'light-primary': '#6A538F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C7ADF0',
+        'light-on-primary-container': '#543E78',
+        'light-secondary': '#645A73',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBDDFC',
+        'light-on-secondary-container': '#6A607A',
+        'light-tertiary': '#65600F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C3BC63',
+        'light-on-tertiary-container': '#4F4B00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FF',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E1ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#E8E0EC',
+        'light-on-surface-variant': '#4A454F',
+        'light-outline': '#7B7580',
+        'light-outline-variant': '#CBC4D0',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FC',
+        'light-inverse-primary': '#D5BBFF',
+        'dark-primary': '#E0CBFF',
+        'dark-on-primary': '#3A245D',
+        'dark-primary-container': '#C7ADF0',
+        'dark-on-primary-container': '#543E78',
+        'dark-secondary': '#CFC1DF',
+        'dark-on-secondary': '#352C43',
+        'dark-secondary-container': '#4C425B',
+        'dark-on-secondary-container': '#BDB0CD',
+        'dark-tertiary': '#DFD87C',
+        'dark-on-tertiary': '#353200',
+        'dark-tertiary-container': '#C3BC63',
+        'dark-on-tertiary-container': '#4F4B00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F28',
+        'dark-surface-container-high': '#282A32',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E1E1ED',
+        'dark-surface-variant': '#4A454F',
+        'dark-on-surface-variant': '#CBC4D0',
+        'dark-outline': '#958E9A',
+        'dark-outline-variant': '#4A454F',
+        'dark-inverse-surface': '#E1E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#6A538F',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Crimson+Pro:wght@600&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    svg { touch-action: none; }
+    .leaflet-container { background: #191B23; color: #E1E1ED; font-family: "Commissioner", sans-serif; }
+    input[type="range"] { accent-color: #C7ADF0; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Compact Sticky Mobile Header -->
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-dark-primary-container" aria-hidden="true"></span>
+          <span class="font-mono text-label-sm uppercase text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">FeistTech Atlas</span>
+        </div>
+        <a href="#shocks" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Open globe</span>
+        </a>
+      </div>
+      <!-- Horizontal Chapter Pill Nav -->
+      <nav aria-label="Atlas chapters" class="px-gutter-md pb-gutter-sm flex items-center gap-gutter-sm overflow-x-auto">
+        <a href="#long-view" class="shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">1. Long view</a>
+        <a href="#shocks" class="shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">2. Shocks</a>
+        <a href="#comparison" class="shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">3. Compare</a>
+        <a href="#present-question" class="shrink-0 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">4. Question</a>
+      </nav>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Opening Hook -->
+      <section aria-labelledby="hero-title-m" class="flex flex-col gap-gutter-md">
+        <span class="font-mono text-label-sm uppercase text-light-primary dark:text-dark-primary" data-design-text-token="label-sm">Exploratory atlas · 1000–2025</span>
+        <h1 id="hero-title-m" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance">What does humanity count as a catastrophe?</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+          Wars and epidemics leave visible scars on history. Other changes unfold quietly over generations. Explore the events and demographic shifts that shaped eight billion lives.
+        </p>
+
+        <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">2025 Population</span>
+            <span class="font-mono text-mono-lg text-light-primary dark:text-dark-primary tabular-nums">8.1 Billion</span>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Up from ~310M in 1000 CE</span>
+        </div>
+      </section>
+
+      <!-- CHAPTER 1: THE LONG VIEW -->
+      <section id="long-view" aria-labelledby="long-view-m" class="rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-label-sm uppercase text-light-primary dark:text-dark-primary">Chapter 01 · The long view</span>
+          <h2 id="long-view-m" class="font-headline text-headline-lg-mobile text-light-on-surface dark:text-dark-on-surface">The curve that hides the shocks</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Tap any colored pin on the curve to inspect its historical shock on the globe below.</p>
+        </div>
+
+        <div role="tablist" aria-label="Curve timeframe" class="inline-flex self-start p-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant gap-gutter-xs">
+          <button role="tab" id="m-tab-millennium" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg">1000–2025</button>
+          <button role="tab" id="m-tab-modern" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg">1900–2025</button>
+        </div>
+
+        <div class="rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <span id="mCurveReadout" class="font-mono text-label-sm text-light-primary dark:text-dark-primary">Tap a pin on the curve</span>
+          <div class="w-full h-44">
+            <svg id="mPopCurveSvg" class="w-full h-full" role="img" aria-label="Historical world population curve"></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 2: THE SHOCKS -->
+      <section id="shocks" aria-labelledby="shocks-m" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-label-sm uppercase text-light-primary dark:text-dark-primary">Chapter 02 · The shocks</span>
+          <h2 id="shocks-m" class="font-headline text-headline-lg-mobile text-light-on-surface dark:text-dark-on-surface">Where history fractured</h2>
+        </div>
+
+        <div class="rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+          <!-- Projection + Search -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div role="tablist" aria-label="Map projection" class="inline-flex p-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant gap-gutter-xs">
+              <button id="mGlobeBtn" role="tab" aria-selected="true" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg">Globe</button>
+              <button id="mMapBtn" role="tab" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg">Map</button>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="mZoomIn" type="button" aria-label="Zoom in" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              </button>
+              <button id="mZoomOut" type="button" aria-label="Zoom out" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <select id="mRegion" aria-label="Filter by region" class="rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm px-gutter-sm py-gutter-xs">
+              <option>Everywhere</option>
+            </select>
+            <select id="mKind" aria-label="Filter by event type" class="rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-body text-body-sm px-gutter-sm py-gutter-xs">
+              <option>All events</option>
+            </select>
+          </div>
+
+          <input id="mSearch" type="search" aria-label="Search events" placeholder="Search Rwanda, famine, Mao…" class="rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface placeholder:text-dark-outline font-body text-body-sm px-gutter-sm py-gutter-xs">
+
+          <!-- Year Slider -->
+          <div class="flex items-center gap-gutter-sm">
+            <span class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">Through <strong id="mYearLabel" class="text-light-primary dark:text-dark-primary tabular-nums">2025</strong></span>
+            <input id="mYear" type="range" min="1000" max="2025" value="2025" class="flex-1 h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest">
+          </div>
+
+          <!-- Globe Stage -->
+          <div class="relative rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden" style="height: 280px;">
+            <svg id="mGlobe" class="w-full h-full" role="img" aria-label="Interactive world globe"></svg>
+            <div id="mMap" class="w-full h-full" hidden aria-label="Interactive street map"></div>
+          </div>
+
+          <!-- Infographic Blurb Card -->
+          <aside id="mDetail" aria-live="polite" class="rounded-md bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm"></aside>
+
+          <!-- Event List -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span id="mCount" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">20 events</span>
+            <div id="mList" class="flex flex-col gap-gutter-xs max-h-64 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 3: COMPARISON -->
+      <section id="comparison" aria-labelledby="comp-m" class="rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-label-sm uppercase text-light-primary dark:text-dark-primary">Chapter 03 · Comparison</span>
+          <h2 id="comp-m" class="font-headline text-headline-lg-mobile text-light-on-surface dark:text-dark-on-surface">Separate measures of loss</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Different categories measure different outcomes and cannot be summed together.</p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm uppercase text-cat-overview">Deaths after birth (Global)</span>
+            <strong class="font-mono text-mono-lg tabular-nums">~61M / year</strong>
+            <div class="w-full h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden"><div class="h-full rounded-full bg-cat-overview" style="width:83%"></div></div>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">All-cause mortality from disease, aging, and conflict (UN).</p>
+          </article>
+
+          <article class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-mono text-label-sm uppercase text-cat-displacement">Induced abortions (Global)</span>
+            <strong class="font-mono text-mono-lg tabular-nums">~73M / year</strong>
+            <div class="w-full h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden"><div class="h-full rounded-full bg-cat-displacement" style="width:100%"></div></div>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Annual estimate across all gestational ages (WHO / Guttmacher).</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- CHAPTER 4: THE PRESENT QUESTION -->
+      <section id="present-question" aria-labelledby="pres-m" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-label-sm uppercase text-light-primary dark:text-dark-primary">Chapter 04 · Present question</span>
+          <h2 id="pres-m" class="font-headline text-headline-lg-mobile text-light-on-surface dark:text-dark-on-surface">A crisis without a sudden drop?</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Population is still climbing due to momentum, even as fertility falls below replacement in most major economies. What counts as a catastrophe depends on what we measure—and when we believe life begins.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-lg">
+      <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">FeistTech Demographic Atlas · Map data © OpenStreetMap contributors · Natural Earth</p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const mEvents = [
+      {title:'Rwanda genocide',start:1994,end:1994,region:'Africa',type:'Genocide and mass violence',lat:-1.94,lon:29.87,figure:'~1,000,000 killed',scalePct:24,claim:'In roughly 100 days, extremists targeted Tutsi people and opponents across Rwanda.',why:'Brief on a global curve, catastrophic for targeted communities.',source:'https://encyclopedia.ushmm.org/content/en/article/the-rwanda-genocide',sourceName:'US Holocaust Memorial Museum'},
+      {title:'Black Death',start:1347,end:1351,region:'Europe',type:'Disease',lat:45,lon:12,figure:'~25,000,000 deaths in Europe',scalePct:68,claim:'Bubonic plague spread along trade routes, killing a third or more of Europe.',why:'One of the sharpest percentage drops in recorded regional population.',source:'https://www.britannica.com/event/Black-Death',sourceName:'Encyclopaedia Britannica'},
+      {title:'World War II',start:1939,end:1945,region:'Global',type:'War and repression',lat:50,lon:15,figure:'70–85 million total deaths',scalePct:95,claim:'Global war combining combat, bombing, genocide, famine, and disease.',why:'Deadliest conflict in history; overlaps constituent atrocities.',source:'https://www.ushmm.org/learn/holocaust/world-war-ii-and-the-holocaust-1939-1945',sourceName:'US Holocaust Memorial Museum'},
+      {title:'The Holocaust',start:1933,end:1945,region:'Europe',type:'Genocide and mass violence',lat:51,lon:20,figure:'6,000,000 Jews murdered',scalePct:52,claim:'Nazi Germany systematically murdered six million Jews alongside millions of others.',why:'State-organized ideological annihilation; overlaps World War II.',source:'https://www.ushmm.org/teach/fundamentals/holocaust-questions',sourceName:'US Holocaust Memorial Museum'},
+      {title:'Great Leap Forward famine',start:1958,end:1962,region:'Asia',type:'Famine',lat:33,lon:105,figure:'15–45 million excess deaths',scalePct:82,claim:'Mao-era collectivization triggered a massive nationwide famine.',why:'Shows policy-driven excess mortality rivaling major wars.',source:'https://www.britannica.com/event/Great-Leap-Forward',sourceName:'Encyclopaedia Britannica'},
+      {title:'Holodomor and Soviet famine',start:1932,end:1933,region:'Europe',type:'Famine',lat:49,lon:32,figure:'3.5–5 million deaths in Ukraine',scalePct:44,claim:'Forced requisitioning produced catastrophic famine across Soviet Ukraine.',why:'Highlights the difference between crop failure and state-enforced starvation.',source:'https://www.ushmm.org/information/exhibitions/online-exhibitions/ukraine',sourceName:'US Holocaust Memorial Museum'},
+      {title:'Colonization of the Americas',start:1492,end:1650,region:'Americas',type:'Colonialism and displacement',lat:19,lon:-99,figure:'Severe continental depopulation',scalePct:76,claim:'Pathogens, conquest, and forced labor devastated Indigenous societies.',why:'A multi-century continental collapse, not a single death count.',source:'https://www.pnas.org/doi/10.1073/pnas.1616066114',sourceName:'PNAS'},
+      {title:'Cambodia under the Khmer Rouge',start:1975,end:1979,region:'Asia',type:'Genocide and mass violence',lat:12.6,lon:105,figure:'~1.7–2.0 million deaths',scalePct:36,claim:'Forced labor, execution, hunger, and disease killed roughly a quarter of Cambodia.',why:'Erased decades of life expectancy in four years.',source:'https://www.ushmm.org/genocide-prevention/countries/cambodia/cambodia-1975',sourceName:'US Holocaust Memorial Museum'},
+      {title:'US drug overdose epidemic',start:1999,end:2024,region:'North America',type:'Public health and housing',lat:39,lon:-98,figure:'79,384 deaths in 2024',scalePct:18,claim:'Annual US overdose deaths reflect synthetic opioids and shifting substance patterns.',why:'Single-year snapshot rather than cumulative toll.',source:'https://www.cdc.gov/mmwr/volumes/75/wr/mm7547a3.htm',sourceName:'CDC'}
+    ];
+
+    const $m = id => document.getElementById(id);
+    let mSel = mEvents[0], mMode = 'globe', mMap = null, mMarkers = [], mLand = null, mRot = [-mSel.lon, -mSel.lat], mScale = 1;
+
+    for (const [id, key] of [['mRegion', 'region'], ['mKind', 'type']]) {
+      [...new Set(mEvents.map(x => x[key]))].sort().forEach(v => {
+        const o = document.createElement('option'); o.textContent = v; $m(id).append(o);
+      });
+    }
+
+    function mColor(e) {
+      if (e.type === 'Famine') return '#F3C781';
+      if (e.type === 'Disease') return '#8EC6A8';
+      if (e.type === 'Colonialism and displacement') return '#DBA4E0';
+      if (e.type === 'Public health and housing') return '#9BB8E8';
+      return '#F28E99';
+    }
+
+    function mVisible() {
+      const q = $m('mSearch').value.toLowerCase(), r = $m('mRegion').value, k = $m('mKind').value, y = +$m('mYear').value;
+      return mEvents.filter(e => e.start <= y && (r === 'Everywhere' || e.region === r) && (k === 'All events' || e.type === k) && (`${e.title} ${e.claim} ${e.region}`).toLowerCase().includes(q));
+    }
+
+    const mSvg = d3.select('#mGlobe'), mProj = d3.geoOrthographic().rotate(mRot).clipAngle(90), mPath = d3.geoPath(mProj);
+    function drawMGlobe() {
+      const w = $m('mGlobe').clientWidth || 340, h = $m('mGlobe').clientHeight || 280;
+      mProj.translate([w / 2, h / 2]).scale(Math.min(w, h) * 0.43 * mScale).rotate(mRot);
+      mSvg.selectAll('*').remove();
+      mSvg.append('path').datum({ type: 'Sphere' }).attr('d', mPath).attr('fill', '#162033').attr('stroke', '#4A454F');
+      mSvg.append('path').datum(d3.geoGraticule10()).attr('d', mPath).attr('fill', 'none').attr('stroke', '#4A454F').attr('opacity', 0.35);
+      if (mLand) mSvg.append('path').datum(mLand).attr('d', mPath).attr('fill', '#344247').attr('stroke', '#5C6B73').attr('stroke-width', 0.5);
+      mVisible().forEach(e => {
+        if (d3.geoDistance([e.lon, e.lat], [-mRot[0], -mRot[1]]) > Math.PI / 2) return;
+        const p = mProj([e.lon, e.lat]);
+        if (!p) return;
+        mSvg.append('circle').attr('cx', p[0]).attr('cy', p[1]).attr('r', mSel === e ? 8 : 5.5).attr('fill', mColor(e)).attr('stroke', mSel === e ? '#FFF' : '#11131B').attr('stroke-width', 1.5).on('click', () => chooseM(e));
+      });
+    }
+
+    function renderMDetail(e) {
+      const years = `${e.start}${e.end !== e.start ? '–' + e.end : ''}`;
+      $m('mDetail').innerHTML = `
+        <span class="font-mono text-label-sm uppercase text-light-primary dark:text-dark-primary">${years} · ${e.region}</span>
+        <h3 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">${e.title}</h3>
+        <strong class="font-mono text-mono-lg tabular-nums">${e.figure}</strong>
+        <div class="w-full h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden"><div class="h-full rounded-full" style="width:${e.scalePct}%;background:${mColor(e)}"></div></div>
+        <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">${e.claim}</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">${e.why}</p>
+        <a href="${e.source}" target="_blank" rel="noopener" class="font-label text-label-lg text-light-primary dark:text-dark-primary">${e.sourceName} ↗</a>
+      `;
+    }
+
+    function renderM() {
+      const rows = mVisible();
+      $m('mYearLabel').textContent = $m('mYear').value;
+      $m('mCount').textContent = `${rows.length} events`;
+      $m('mList').replaceChildren();
+      rows.forEach(e => {
+        const isSel = mSel === e;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = isSel
+          ? 'text-left rounded p-gutter-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-between'
+          : 'text-left rounded p-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between';
+        b.innerHTML = `<span class="font-title text-title-md">${e.title}</span><span class="font-mono text-label-sm">${e.start}</span>`;
+        b.onclick = () => chooseM(e);
+        $m('mList').append(b);
+      });
+      drawMGlobe();
+    }
+
+    function chooseM(e) {
+      mSel = e;
+      mRot = [-e.lon, -e.lat];
+      renderMDetail(e);
+      renderM();
+    }
+
+    function drawMCurve(modern) {
+      const el = $m('mPopCurveSvg'), w = el.clientWidth || 320, h = el.clientHeight || 176;
+      const data = modern
+        ? [{ year: 1900, pop: 1.65 }, { year: 1939, pop: 2.30, label: '1939 · WWII' }, { year: 1958, pop: 2.92, label: '1958 · Famine' }, { year: 1994, pop: 5.66, label: '1994 · Rwanda' }, { year: 2025, pop: 8.10 }]
+        : [{ year: 1000, pop: 0.31 }, { year: 1347, pop: 0.44, label: '1347 · Black Death' }, { year: 1700, pop: 0.61 }, { year: 1939, pop: 2.30, label: '1939 · WWII' }, { year: 2025, pop: 8.10 }];
+      const x = d3.scaleLinear().domain([data[0].year, 2025]).range([32, w - 12]);
+      const y = d3.scaleLinear().domain([0, 8.5]).range([h - 20, 12]);
+      const c = d3.select('#mPopCurveSvg'); c.selectAll('*').remove();
+      c.append('path').datum(data).attr('d', d3.line().x(d => x(d.year)).y(d => y(d.pop)).curve(d3.curveMonotoneX)).attr('fill', 'none').attr('stroke', '#C7ADF0').attr('stroke-width', 2.5);
+      data.filter(d => d.label).forEach(d => {
+        c.append('circle').attr('cx', x(d.year)).attr('cy', y(d.pop)).attr('r', 5.5).attr('fill', '#F28E99').attr('stroke', '#11131B').on('click', () => { $m('mCurveReadout').textContent = d.label; });
+      });
+    }
+
+    $m('m-tab-millennium').onclick = () => drawMCurve(false);
+    $m('m-tab-modern').onclick = () => drawMCurve(true);
+    for (const id of ['mRegion', 'mKind', 'mSearch', 'mYear']) $m(id).addEventListener('input', renderM);
+    $m('mZoomIn').onclick = () => { mScale = Math.min(3, mScale * 1.25); drawMGlobe(); };
+    $m('mZoomOut').onclick = () => { mScale = Math.max(0.7, mScale * 0.8); drawMGlobe(); };
+
+    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+      .then(r => r.json()).then(d => { mLand = topojson.feature(d, d.objects.countries); drawMGlobe(); }).catch(() => drawMGlobe());
+
+    renderMDetail(mSel);
+    renderM();
+    drawMCurve(false);
+  </script>
+
+
+</body></html>
