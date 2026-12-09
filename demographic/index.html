@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demographic Ledgers: Population, Losses, Counterfactuals & Dual-Use Tech</title>
+<style>
+:root {
+  --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --text: #f8fafc; --muted: #94a3b8;
+  --border: #334155; --accent: #38bdf8; --tragic: #f43f5e; --boom: #22c55e; --baseline: #cbd5e1;
+  --intentional: #fb7185; --incidental: #64748b; --haber: #a78bfa; --zyklon: #f87171; --antibiotics: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.45; }
+.app { max-width: 1200px; margin: 0 auto; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+header { margin-bottom: 12px; }
+h1 { font-size: 1.2rem; font-weight: 700; }
+.subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; padding: 10px; background: var(--panel-2); border-radius: 8px; border: 1px solid var(--border); align-items: center; }
+button, select { background: #1e293b; color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+button.active { background: var(--accent); color: #062033; }
+.canvas-wrap { position: relative; width: 100%; height: 480px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; touch-action: none; }
+canvas { display: block; width: 100%; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); margin: 8px 0; }
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.detail-card { margin-top: 10px; padding: 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; }
+.detail-title { font-weight: 700; margin-bottom: 4px; }
+.hint { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Population Curves, Dual Ledgers & Dual-Use Tech (1000–2025)</h1>
+    <p class="subtitle">Zoom/pan the main curve. Switch views for intentional vs incidental losses, colonial effects, antibiotics & Haber-Bosch counterfactuals, and Zyklon B deaths.</p>
+  </header>
+
+  <div class="controls">
+    <select id="viewSelect">
+      <option value="population">Population Curve + Events</option>
+      <option value="ledgers">Intentional vs Incidental Losses</option>
+      <option value="haber">Haber-Bosch vs Zyklon B</option>
+      <option value="antibiotics">Antibiotics Counterfactual</option>
+      <option value="colonial">Colonial Effects (+/-)</option>
+      <option value="age25">Age-25 Window + War</option>
+    </select>
+    <button id="absBtn" class="active">Absolute</button>
+    <button id="pctBtn">Ratio / %</button>
+    <button id="resetBtn">Reset Zoom</button>
+    <label style="font-size:0.8rem; color:var(--muted); margin-left:auto;"><input type="checkbox" id="showEvents" checked> Show Events</label>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="canvas-wrap" id="canvasWrap"><canvas id="chart"></canvas></div>
+  <p class="hint">Pinch or scroll to zoom · drag to pan · hover/tap points for detail</p>
+
+  <div class="detail-card" id="detail">
+    <div class="detail-title" id="detailTitle">Select a view and hover points</div>
+    <div id="detailBody">Actual population from ~280M (1000) to ~8.2B (2025). Haber-Bosch supports roughly half of current population. Zyklon B used in ~1.1M gas-chamber deaths. Antibiotics and synthetic fertilizer are the two largest modern carrying-capacity and mortality-reduction levers.</div>
+  </div>
+</div>
+
+<script>
+const POP = [
+  {y:1000,p:280},{y:1200,p:380},{y:1300,p:410},{y:1350,p:360},{y:1400,p:375},
+  {y:1550,p:500},{y:1650,p:560},{y:1750,p:770},{y:1800,p:935},{y:1850,p:1200},
+  {y:1900,p:1650},{y:1920,p:1860},{y:1945,p:2300},{y:1963,p:3200},{y:1980,p:4450},
+  {y:2000,p:6120},{y:2025,p:8200}
+];
+
+const NO_HABER = [
+  {y:1900,p:1650},{y:1920,p:1800},{y:1945,p:2100},{y:1963,p:2500},{y:1980,p:2800},
+  {y:2000,p:3200},{y:2025,p:4100}
+];
+const NO_AB = [
+  {y:1945,p:2300},{y:1963,p:2700},{y:1980,p:3400},{y:2000,p:4200},{y:2025,p:5200}
+];
+
+const INTENTIONAL = [
+  {y:1915,v:10},{y:1940,v:25},{y:1945,v:60},{y:1960,v:15},{y:1980,v:40},{y:2000,v:55},{y:2020,v:70}
+];
+const ZYKLON = [{y:1942,v:0.4},{y:1943,v:0.5},{y:1944,v:0.2}];
+
+const canvas = document.getElementById('chart');
+const wrap = document.getElementById('canvasWrap');
+const ctx = canvas.getContext('2d');
+let viewMode = 'population';
+let absolute = true;
+let showEvents = true;
+let view = {xMin:1000, xMax:2025, yMin:0, yMax:8600};
+
+function resize() {
+  const r = wrap.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = r.width * dpr;
+  canvas.height = r.height * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  draw();
+}
+
+function getBox() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const pad = {t:30,r:20,b:40,l:60};
+  return {x:pad.l, y:pad.t, w:w-pad.l-pad.r, h:h-pad.t-pad.b, fullW:w, fullH:h};
+}
+
+function toPx(year, val, box) {
+  const x = box.x + ((year - view.xMin)/(view.xMax-view.xMin))*box.w;
+  const y = box.y + box.h - ((val - view.yMin)/(view.yMax-view.yMin))*box.h;
+  return {x,y};
+}
+
+function drawSeries(data, color, width=2.2, dashed=false) {
+  const box = getBox();
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  if (dashed) ctx.setLineDash([6,4]);
+  ctx.beginPath();
+  data.forEach((pt,i) => {
+    const p = toPx(pt.y, pt.p||pt.v, box);
+    if (i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+  });
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPoints(data, color) {
+  const box = getBox();
+  data.forEach(pt => {
+    const p = toPx(pt.y, pt.p||pt.v, box);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4.5, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+
+function drawGrid() {
+  const box = getBox();
+  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+  ctx.lineWidth = 1;
+  ctx.font = '11px system-ui';
+  ctx.fillStyle = '#94a3b8';
+  for (let i=0;i<=6;i++) {
+    const val = view.yMin + (view.yMax-view.yMin)*i/6;
+    const py = box.y + box.h - ((val-view.yMin)/(view.yMax-view.yMin))*box.h;
+    ctx.beginPath(); ctx.moveTo(box.x,py); ctx.lineTo(box.x+box.w,py); ctx.stroke();
+    const lab = val>=1000 ? (val/1000).toFixed(1)+'B' : Math.round(val)+'M';
+    ctx.textAlign='right'; ctx.fillText(lab, box.x-6, py+3);
+  }
+  for (let i=0;i<=6;i++) {
+    const yr = view.xMin + (view.xMax-view.xMin)*i/6;
+    const px = box.x + ((yr-view.xMin)/(view.xMax-view.xMin))*box.w;
+    ctx.beginPath(); ctx.moveTo(px,box.y); ctx.lineTo(px,box.y+box.h); ctx.stroke();
+    ctx.textAlign='center'; ctx.fillText(Math.round(yr), px, box.y+box.h+16);
+  }
+}
+
+function updateLegend() {
+  const L = document.getElementById('legend');
+  const items = {
+    population: [['#38bdf8','Actual Population'],['#a78bfa','Without Haber-Bosch'],['#34d399','Without Antibiotics']],
+    haber: [['#38bdf8','Actual Population'],['#a78bfa','Without Synthetic Nitrogen'],['#f87171','Zyklon B Deaths (scaled)']],
+    antibiotics: [['#38bdf8','Actual'],['#34d399','No Antibiotics']],
+    ledgers: [['#fb7185','Intentional (wars/regimes/abortions range)'],['#64748b','Incidental (disease/famine/spontaneous)']],
+    colonial: [['#f43f5e','Great Dying (Americas)'],['#22c55e','New World Crops Boom']],
+    age25: [['#fb7185','Intentional <25'],['#64748b','Incidental + War <25']]
+  };
+  L.innerHTML = (items[viewMode]||items.population).map(([c,t])=>`<span class="legend-item"><span class="dot" style="background:${c}"></span>${t}</span>`).join('');
+}
+
+function draw() {
+  const box = getBox();
+  ctx.clearRect(0,0,box.fullW,box.fullH);
+  drawGrid();
+  updateLegend();
+
+  if (viewMode==='population' || viewMode==='haber' || viewMode==='antibiotics') {
+    drawSeries(POP, '#38bdf8', 2.8);
+    drawPoints(POP, '#38bdf8');
+    if (viewMode==='haber' || viewMode==='population') drawSeries(NO_HABER, '#a78bfa', 2, true);
+    if (viewMode==='antibiotics' || viewMode==='population') drawSeries(NO_AB, '#34d399', 2, true);
+    if (viewMode==='haber') {
+      ZYKLON.forEach(z => {
+        const p = toPx(z.y, 200 + z.v*800, box);
+        ctx.fillStyle = '#f87171';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI*2); ctx.fill();
+      });
+    }
+  } else if (viewMode==='ledgers') {
+    drawSeries(INTENTIONAL.map(d=>({y:d.y,p:d.v})), '#fb7185', 2.5);
+    const INC = [{y:1900,v:120},{y:1920,v:140},{y:1945,v:180},{y:1960,v:90},{y:1980,v:70},{y:2000,v:60},{y:2020,v:55}];
+    drawSeries(INC.map(d=>({y:d.y,p:d.v})), '#64748b', 2.2);
+  } else if (viewMode==='colonial') {
+    const events = [
+      {y:1550,v:50,t:'Great Dying start',c:'#f43f5e'},
+      {y:1650,v:8,t:'Americas trough',c:'#f43f5e'},
+      {y:1750,v:200,t:'Crop exchange boom',c:'#22c55e'},
+      {y:1800,v:400,t:'Carrying capacity rise',c:'#22c55e'}
+    ];
+    events.forEach(e => {
+      const p = toPx(e.y, e.v, box);
+      ctx.fillStyle = e.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI*2); ctx.fill();
+    });
+  } else if (viewMode==='age25') {
+    const data = [{y:1910,v:78},{y:1925,v:71},{y:1940,v:59},{y:1960,v:55},{y:1985,v:52},{y:2005,v:51}];
+    drawSeries(data.map(d=>({y:d.y,p:d.v})), '#fb7185', 2.5);
+  }
+}
+
+document.getElementById('viewSelect').addEventListener('change', e => { viewMode = e.target.value; draw(); });
+document.getElementById('absBtn').addEventListener('click', () => { absolute=true; document.getElementById('absBtn').classList.add('active'); document.getElementById('pctBtn').classList.remove('active'); draw(); });
+document.getElementById('pctBtn').addEventListener('click', () => { absolute=false; document.getElementById('pctBtn').classList.add('active'); document.getElementById('absBtn').classList.remove('active'); draw(); });
+document.getElementById('resetBtn').addEventListener('click', () => { view={xMin:1000,xMax:2025,yMin:0,yMax:8600}; draw(); });
+document.getElementById('showEvents').addEventListener('change', e => { showEvents=e.target.checked; draw(); });
+
+let dragging=false, start={x:0,y:0}, startView=null;
+wrap.addEventListener('pointerdown', e => { dragging=true; start={x:e.clientX,y:e.clientY}; startView={...view}; });
+wrap.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX-start.x, dy=e.clientY-start.y;
+  const box=getBox();
+  const dY = -(dx/box.w)*(startView.xMax-startView.xMin);
+  const dP = (dy/box.h)*(startView.yMax-startView.yMin);
+  view.xMin = startView.xMin + dY; view.xMax = startView.xMax + dY;
+  view.yMin = startView.yMin + dP; view.yMax = startView.yMax + dP;
+  draw();
+});
+wrap.addEventListener('pointerup', () => dragging=false);
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY<0 ? 0.85 : 1.18;
+  const spanX = (view.xMax-view.xMin)*factor;
+  const spanY = (view.yMax-view.yMin)*factor;
+  view.xMin = (view.xMin+view.xMax)/2 - spanX/2;
+  view.xMax = view.xMin + spanX;
+  view.yMin = Math.max(0,(view.yMin+view.yMax)/2 - spanY/2);
+  view.yMax = view.yMin + spanY;
+  draw();
+}, {passive:false});
+
+window.addEventListener('resize', resize);
+resize();
+</script>
+</body>
+</html>
