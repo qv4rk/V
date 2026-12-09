@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stitchweb — FeistTech</title>
+<meta name="description" content="Stitchweb: multi-finger drawing, a clothing preview, and a sound-driven sand plate. Small browser tools by FeistTech.">
+<link rel="canonical" href="https://feisttech.com/stitchweb/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23050810'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%23c9a84c' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23c9a84c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/vendor/google-fonts/fonts.css">
+<script src="/site.js" defer></script>
+<style>
+  :root { --bg:#0b0c10; --line:#23262f; --text:#e4e2dc; --muted:#8d9099; --gold:#c9a84c;
+    --serif:"Cormorant Garamond",Georgia,serif; --mono:"Space Mono",ui-monospace,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.55; }
+  a { color:inherit; }
+  main { max-width:1040px; margin:0 auto; padding:56px 16px 40px; }
+  .label { font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin:0 0 10px; }
+  h1 { font-family:var(--serif); font-weight:400; font-size:clamp(36px,6vw,52px); margin:0 0 6px; line-height:1.05; letter-spacing:-.02em; }
+  .lede { color:var(--muted); font-size:16px; max-width:40rem; margin:0 0 36px; }
+  .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; list-style:none; margin:0; padding:0; }
+  .cards a { display:block; height:100%; border:1px solid var(--line); border-radius:12px; padding:20px; text-decoration:none;
+    background:linear-gradient(135deg,#10131b,#090b10); transition:border-color .15s, transform .15s; }
+  .cards a:hover, .cards a:focus-visible { border-color:var(--gold); transform:translateY(-2px); outline:none; }
+  .cards h2 { font-family:var(--serif); font-weight:400; font-size:26px; margin:0 0 8px; line-height:1.15; }
+  .cards p { color:var(--muted); margin:0 0 14px; }
+  .go { color:var(--gold); font-size:13px; }
+  .note { color:var(--muted); font-size:13px; margin-top:28px; max-width:46rem; }
+  footer { max-width:1040px; margin:0 auto; padding:24px 16px 40px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
+  footer a { text-decoration:none; } footer a:hover { color:var(--gold); }
+  @media (max-width:800px) { .cards { grid-template-columns:1fr; } main { padding-top:32px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="label">FeistTech · Art</p>
+  <h1>Stitchweb</h1>
+  <p class="lede">Draw with many fingers at once. Three versions of the same canvas, each taking it somewhere different.</p>
+  <ul class="cards">
+    <li><a href="/stitchweb/clothing/">
+      <h2>Clothing preview</h2>
+      <p>Your pattern wrapped onto a 3D mannequin, with a garment picker for tees, hoodies and dresses.</p>
+      <span class="go">Open →</span></a></li>
+    <li><a href="/stitchweb/play/">
+      <h2>Play</h2>
+      <p>The lean drawing canvas: layers, depth, symmetry, Font Forge rigs and STL export.</p>
+      <span class="go">Open →</span></a></li>
+    <li><a href="/stitchweb/audio/">
+      <h2>Sound sand</h2>
+      <p>Sing, whistle or play a file. Sand gathers into patterns that follow the sound.</p>
+      <span class="go">Open →</span></a></li>
+  </ul>
+  <p class="note">Everything runs in your browser. Microphone and audio files are processed on your device and never uploaded. The sound version asks for microphone permission only if you press Mic.</p>
+</main>
+<footer>FeistTech · MJF · <a href="/">Home</a> · <a href="/kaleidoscope/">Kaleidoscope</a></footer>
+</body>
+</html>

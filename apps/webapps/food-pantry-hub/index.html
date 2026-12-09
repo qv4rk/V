@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NYC Food Pantry Finder – hours, requirements, map & transit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🥫%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Find food pantries and soup kitchens anywhere in NYC: hours, what to bring, live map, nearby subway and bus, directions.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2327;--mut:#5b6670;--grn:#1a7f37;--amb:#b45f06;--red:#b3261e;--blu:#0b57d0;--line:#e3dfd6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;height:100dvh}
+a{color:var(--blu)}
+header{background:#14532d;color:#fff;padding:8px 12px calc(8px);flex:none}
+header h1{font-size:1.1rem;margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1 button{background:#facc15;color:#1d2327;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:.85rem}
+#help{display:none;background:#fff7d6;color:var(--ink);border-radius:10px;padding:10px;margin:0 0 8px;font-size:.92rem}
+#help.on{display:block}
+#help h2{margin:0 0 4px;font-size:1rem}
+#help ul{margin:4px 0;padding-left:18px}
+#help a.b{display:inline-block;margin:2px 4px 2px 0;padding:6px 10px;border-radius:8px;background:#14532d;color:#fff;text-decoration:none;font-weight:600}
+form{display:flex;gap:6px}
+#q{flex:1;min-width:0;padding:11px 10px;border-radius:10px;border:0;font-size:16px}
+form button,#loc{border:0;border-radius:10px;padding:0 12px;font-size:.95rem;font-weight:600;background:#facc15;color:#1d2327}
+#loc{background:#fff;white-space:nowrap}
+.row{display:flex;gap:6px;margin-top:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+select{padding:8px 6px;border-radius:10px;border:0;font-size:.9rem;background:#fff;color:var(--ink);flex:none}
+#examples{font-size:.8rem;margin-top:4px;opacity:.9}
+#examples a{color:#fde68a}
+#status{flex:none;font-size:.8rem;color:var(--mut);padding:5px 12px;background:#ece8de;display:flex;justify-content:space-between;gap:8px}
+main{flex:1;min-height:0;display:flex}
+#list{flex:1;overflow-y:auto;padding:8px 10px 80px;-webkit-overflow-scrolling:touch}
+#map{flex:1;display:none}
+body.showmap #map{display:block}
+body.showmap #list{display:none}
+#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;background:#14532d;border-radius:999px;box-shadow:0 2px 10px #0006;z-index:1000;overflow:hidden}
+#tabs button{border:0;background:none;color:#fff;padding:12px 22px;font-size:1rem;font-weight:700}
+#tabs button.on{background:#facc15;color:#1d2327}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;scroll-margin-top:6px}
+.card.sel{outline:3px solid var(--blu)}
+.card h3{margin:0 0 2px;font-size:1.02rem;display:flex;justify-content:space-between;gap:8px}
+.dist{font-weight:600;color:var(--mut);font-size:.85rem;white-space:nowrap;text-align:right}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 9px;margin:2px 4px 4px 0;color:#fff}
+.b-now{background:var(--grn)}.b-later{background:var(--amb)}.b-no{background:#6b7280}.b-closed{background:var(--red)}
+.tag{font-size:.74rem;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mut);margin-right:4px}
+.addr{color:var(--mut);font-size:.92rem}
+.kv{font-size:.92rem;margin:4px 0}
+.kv b{color:var(--mut);font-weight:600;margin-right:6px}
+.warn{color:var(--amb)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts a,.acts button{flex:1 1 auto;text-align:center;text-decoration:none;font-size:.9rem;font-weight:600;padding:9px 10px;border-radius:9px;border:1px solid var(--blu);color:var(--blu);background:#fff}
+.acts a.call{background:var(--blu);color:#fff}
+details{margin-top:6px;font-size:.9rem}
+summary{cursor:pointer;font-weight:600;color:var(--blu);padding:4px 0}
+table.wk{border-collapse:collapse;width:100%}table.wk td{padding:2px 4px;border-top:1px solid var(--line)}
+.ln{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:.7rem;font-weight:700;margin-right:2px}
+.bus{display:inline-block;background:#0b57d0;color:#fff;border-radius:5px;padding:0 5px;font-size:.78rem;font-weight:700;margin:1px 3px 1px 0}
+.tr div{margin:3px 0}
+.src{font-size:.78rem;color:var(--mut);margin-top:6px}
+.empty{padding:24px 8px;text-align:center;color:var(--mut)}
+footer{font-size:.78rem;color:var(--mut);padding:8px 2px}
+.pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px #0007}
+.pin.g{background:#1a7f37}.pin.a{background:#e08a00}.pin.n{background:#6b7280}.pin.r{background:#b3261e}
+.me{width:16px;height:16px;border-radius:50%;background:#0b57d0;border:3px solid #fff;box-shadow:0 0 0 2px #0b57d0}
+@media(min-width:820px){#list{flex:0 0 430px}#map{display:block!important}body.showmap #list{display:block}#tabs{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1><span>🥫 NYC Food Pantry Finder</span><button id="hb" aria-expanded="false">Need food now?</button></h1>
+ <div id="help">
+  <h2>Free help, right now</h2>
+  <div><a class="b" href="tel:8668888777">Call HRA Emergency Food 866-888-8777</a><a class="b" href="tel:311">Call 311</a><a class="b" href="sms:726879?&body=FOOD">Text FOOD to 726-879</a></div>
+  <ul>
+   <li><b>Text FOOD to 726-879</b> (Plentiful): find nearby pantries and reserve a time slot.</li>
+   <li>National Hunger Hotline: <a href="tel:18663486479">1-866-3-HUNGRY</a>. Apply for SNAP: <a href="https://a069-access.nyc.gov/accesshra/" target="_blank" rel="noopener">ACCESS HRA</a>.</li>
+   <li>City map: <a href="https://finder.nyc.gov/foodhelp" target="_blank" rel="noopener">Food Help NYC</a>.</li>
+  </ul>
+ </div>
+ <form id="f"><input id="q" type="search" placeholder="Enter an NYC address or zip" autocomplete="street-address" enterkeyhint="search" aria-label="Address"><button>Search</button><button type="button" id="loc">📍 Near me</button></form>
+ <div id="examples">Try: <a href="#" data-a="245 W 238th St, Bronx, NY 10463">245 W 238th St, Bronx</a> · <a href="#" data-a="Jackson Heights, Queens, NY">Jackson Heights</a> · <a href="#" data-a="Flatbush Ave & Church Ave, Brooklyn">Flatbush, Brooklyn</a></div>
+ <div class="row">
+  <select id="when" aria-label="When"><option value="any">Any time</option><option value="now">Open now</option><option value="today">Open today (still to come)</option><option value="mon">Mondays</option><option value="tue">Tuesdays</option><option value="wed">Wednesdays</option><option value="thu">Thursdays</option><option value="fri">Fridays</option><option value="sat">Saturdays</option><option value="sun">Sundays</option></select>
+  <select id="rad" aria-label="Distance"><option value="0.5">Within 0.5 mi</option><option value="1">Within 1 mi</option><option value="1.5" selected>Within 1.5 mi</option><option value="2">Within 2 mi</option><option value="3">Within 3 mi</option><option value="5">Within 5 mi</option><option value="100">Anywhere</option></select>
+  <select id="kind" aria-label="Type"><option value="all">All types</option><option value="pantry">Pantries</option><option value="soup">Soup kitchens / meals</option><option value="halal">Halal</option><option value="kosher">Kosher</option><option value="mobile">Mobile</option></select>
+ </div>
+</header>
+<div id="status"><span id="st">Loading…</span><span id="src"></span></div>
+<main><section id="list" aria-live="polite"></section><div id="map"></div></main>
+<nav id="tabs"><button id="tl" class="on">List</button><button id="tm">Map</button></nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+const LAYER='https://services6.arcgis.com/yG5s3afENB5iO9fj/arcgis/rest/services/Food_Help_Programs_PROD_view/FeatureServer/0';
+const DAYS=['mon','tue','wed','thu','fri','sat','sun'],DN={mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat',sun:'Sun'};
+const WALK_FACTOR=1.35, WALK_MIN_PER_MI=20;
+let P=[],origin=null,transit=null,markers={},layer,map,meMarker,sel=null,view=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tmin=s=>{if(!s)return null;let m=/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec(s.trim());if(!m)return null;let h=+m[1],mi=+m[2],ap=(m[3]||'').toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;return h*60+mi};
+const fmt=m=>{let h=Math.floor(m/60),mi=m%60,ap=h>=12?'PM':'AM';h=h%12||12;return h+(mi?':'+String(mi).padStart(2,'0'):'')+' '+ap};
+function nyNow(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date()).reduce((o,x)=>(o[x.type]=x.value,o),{});return{day:p.weekday.slice(0,3).toLowerCase(),min:(+p.hour%24)*60+ +p.minute}}
+const tcase=s=>s.toLowerCase().replace(/\b([a-z])([a-z']*)/g,(m,a,b)=>a.toUpperCase()+b).replace(/\b(Inc|Llc|Nyc|Hra|Ymca|Bx|Fp|Sk)\b/g,x=>x.toUpperCase()).replace(/\s*\((fp|sk)\)\s*$/i,'').trim();
+function hav(a,b,c,d){const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 2*3958.8*Math.asin(Math.sqrt(x))}
+/* ---------- data ---------- */
+function normalize(a){
+  const sched={};let any=false;
+  for(const p of['fp','sk'])for(const d of DAYS){
+    if(a[`${p}_${d}`]!=='open')continue;
+    for(const i of[1,2,3]){const o=tmin(a[`${p}_${d}_open${i}`]),c=tmin(a[`${p}_${d}_close${i}`]);if(o!=null&&c!=null){(sched[d]=sched[d]||[]).push([o,c,p]);any=true}}
+  }
+  const tfp=a.type_fp||'',tsk=a.type_sk||'';
+  const hasFP=/FP/.test(a.program_type||'')||tfp,hasSK=/SK/.test(a.program_type||'')||tsk;
+  const kinds=[];if(hasFP)kinds.push('pantry');if(hasSK)kinds.push('soup');if(/H$/.test(tfp))kinds.push('halal');if(/K$/.test(tfp)||tsk==='SKK')kinds.push('kosher');if(/M$/.test(tfp)||tsk==='SKM')kinds.push('mobile');
+  const notes=[a.fp_notes,a.sk_notes,a.dist_location_info].map(s=>(s||'').trim()).filter(Boolean).join(' · ');
+  const orig=[a.fp_days_orig&&('Days: '+a.fp_days_orig),a.fp_hours_orig&&('Hours: '+a.fp_hours_orig)].filter(Boolean).join(', ');
+  return{id:'c'+a.program+a.lat,name:tcase(a.program||'Food program'),address:(a.distadd||'').replace(/,?\s*USA$/,'').trim(),phone:a.org_phone||'',lat:a.lat,lon:a.lon,sched,kinds,
+    hasHours:any,notes:notes||'',origHours:orig,requirements:'',source:'https://finder.nyc.gov/foodhelp',sourceLabel:'NYC Food Help (city data)',verified:a.EditDate?new Date(a.EditDate).toISOString().slice(0,10):'',city:true,raw:a.program}
+}
+function merge(rows,ov){
+  const out=[];const used=new Set();
+  for(const r of rows){
+    const o=ov.find(x=>x.match&&r.raw&&r.raw.toUpperCase().includes(x.match.toUpperCase()));
+    if(o){used.add(o.id);out.push(ovRow(o,r))}else out.push(r);
+  }
+  for(const o of ov)if(!used.has(o.id))out.push(ovRow(o));
+  return out;
+}
+function ovRow(o,base){
+  const s={};for(const d in o.sched)s[d]=o.sched[d].map(([a,b])=>[tmin(a),tmin(b),'fp']);
+  const kinds=[o.kind==='fridge'?'fridge':'pantry'];if(base)for(const k of base.kinds)if(!kinds.includes(k))kinds.push(k);
+  return{id:o.id,name:o.name,address:o.address,phone:o.phone,lat:o.lat,lon:o.lon,sched:s,kinds,hasHours:true,hoursText:o.hours,requirements:o.requirements,notes:o.note||'',
+    source:o.source,source2:o.source2,sourceLabel:'Source',verified:o.verified,uncertain:!!o.uncertain,closed:o.status==='closed?',verifiedByHand:true,city:!!base}
+}
+async function loadData(){
+  const [ov]=await Promise.all([fetch('overlay.json').then(r=>r.json()).catch(()=>[])]);
+  let feats,live=false,edited='';
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),9000);
+    const fields='type_fp,type_sk,program,org_phone,distadd,distboro,distzip,dist_location_info,fp_days_orig,fp_hours_orig,fp_notes,sk_notes,EditDate,lat,lon,program_type,'+
+      ['fp','sk'].flatMap(p=>DAYS.flatMap(d=>[`${p}_${d}`,...[1,2,3].flatMap(i=>[`${p}_${d}_open${i}`,`${p}_${d}_close${i}`])])).join(',');
+    const u=`${LAYER}/query?where=${encodeURIComponent("status='Open'")}&outFields=${fields}&returnGeometry=false&f=json`;
+    const j=await fetch(u,{signal:ctl.signal}).then(r=>r.json());clearTimeout(t);
+    if(!j.features||!j.features.length)throw 0;feats=j.features;live=true;
+  }catch(e){const j=await fetch('pantries-fallback.json').then(r=>r.json());feats=j.features;edited='offline copy saved '+j.fetched}
+  const mx=Math.max(...feats.map(f=>f.attributes.EditDate||0));
+  const rows=feats.map(f=>f.attributes).filter(a=>a.lat&&a.lon).map(normalize);
+  P=merge(rows,ov);
+  $('src').textContent=live?'Live city data · updated '+new Date(mx).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Offline copy ('+edited+')';
+}
+/* ---------- status ---------- */
+function statusOf(p,now){
+  if(p.closed)return{k:'closed',rank:3,txt:'Listed as closed'};
+  const t=p.sched[now.day]||[];
+  const u=p.uncertain?' · call':'';
+  for(const [o,c] of t)if(now.min>=o&&now.min<c)return{k:'now',rank:0,txt:`Open now until ${fmt(c)}${u}`};
+  const next=t.filter(([o])=>o>now.min).sort((a,b)=>a[0]-b[0])[0];
+  if(next)return{k:'later',rank:1,txt:`Opens today ${fmt(next[0])}${u}`};
+  if(t.length)return{k:'no',rank:2,txt:'Closed for today'};
+  if(!p.hasHours)return{k:'no',rank:4,txt:'Hours not listed · call'};
+  const i=DAYS.indexOf(now.day);for(let k=1;k<=7;k++){const d=DAYS[(i+k)%7];if(p.sched[d]&&p.sched[d].length)return{k:'no',rank:2,txt:`Closed today · next ${k===1?'tomorrow':DN[d]} ${fmt(p.sched[d][0][0])}${u}`}}
+  return{k:'no',rank:4,txt:'Hours not listed · call'};
+}
+function weekTable(p){
+  if(p.hoursText&&!Object.keys(p.sched).length)return`<div>${esc(p.hoursText)}</div>`;
+  const rows=DAYS.filter(d=>p.sched[d]&&p.sched[d].length).map(d=>`<tr><td><b>${DN[d]}</b></td><td>${p.sched[d].map(([o,c,k])=>fmt(o)+'–'+fmt(c)+(k==='sk'?' (meals)':'')).join(', ')}</td></tr>`);
+  return rows.length?`<table class="wk">${rows.join('')}</table>`:'<div>Hours not listed — please call.</div>';
+}
+function hoursLine(p,now){
+  if(p.hoursText)return p.hoursText;
+  const t=p.sched[now.day];if(t&&t.length)return 'Today: '+t.map(([o,c])=>fmt(o)+'–'+fmt(c)).join(', ');
+  const ds=DAYS.filter(d=>p.sched[d]&&p.sched[d].length);return ds.length?ds.map(d=>DN[d]).join(', ')+' (see all hours)':'Not listed';
+}
+/* ---------- render ---------- */
+function filtered(){
+  const now=nyNow(),w=$('when').value,r=+$('rad').value,k=$('kind').value;
+  let a=P.map(p=>({p,st:statusOf(p,now),d:origin?hav(origin.lat,origin.lon,p.lat,p.lon):null}));
+  if(origin)a=a.filter(x=>x.d<=r);
+  if(k!=='all')a=a.filter(x=>x.p.kinds.includes(k));
+  if(w==='now')a=a.filter(x=>x.st.k==='now');
+  else if(w==='today')a=a.filter(x=>x.st.k==='now'||x.st.k==='later');
+  else if(w!=='any')a=a.filter(x=>(x.p.sched[w]||[]).length&&!x.p.closed);
+  a.sort((x,y)=>(x.st.rank-y.st.rank)||(origin?x.d-y.d:x.p.name.localeCompare(y.p.name)));
+  return a;
+}
+function card(x){
+  const {p,st,d}=x,now=nyNow();
+  const dist=d==null?'':`<div class="dist">${d.toFixed(2)} mi<br>~${Math.max(1,Math.round(d*WALK_FACTOR*WALK_MIN_PER_MI))} min walk</div>`;
+  const tags=p.kinds.map(k=>({pantry:'Pantry',soup:'Meals / soup kitchen',halal:'Halal',kosher:'Kosher',mobile:'Mobile',fridge:'Community fridge'}[k])).map(t=>`<span class="tag">${t}</span>`).join('');
+  const req=p.requirements?esc(p.requirements):`<span class="warn">Not listed in city data — call to confirm what to bring (ID is often asked for).</span>`;
+  const extra=[p.notes&&`<div class="kv"><b>Notes</b>${esc(p.notes)}</div>`,p.origHours&&!Object.keys(p.sched).length?`<div class="kv"><b>Listed</b>${esc(p.origHours)}</div>`:''].join('');
+  const o=origin?`${origin.lat},${origin.lon}`:'';
+  const dest=encodeURIComponent(p.address||`${p.lat},${p.lon}`);
+  const g=m=>`https://www.google.com/maps/dir/?api=1${o?'&origin='+o:''}&destination=${dest}&travelmode=${m}`;
+  const ver=p.verifiedByHand?`Checked ${esc(p.verified)} against `:`City data updated ${esc(p.verified)} · `;
+  const srcs=p.verifiedByHand?`<a href="${esc(p.source)}" target="_blank" rel="noopener">source</a>${p.source2?` &amp; <a href="${esc(p.source2)}" target="_blank" rel="noopener">second source</a>`:''}`:`<a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.sourceLabel)}</a>`;
+  return `<article class="card${sel===p.id?' sel':''}" id="c-${esc(p.id.replace(/[^a-z0-9]/gi,'_'))}" data-id="${esc(p.id)}">
+   <h3><span>${esc(p.name)}</span>${dist}</h3>
+   <span class="badge b-${st.k}">${esc(st.txt)}</span>${tags}
+   <div class="addr">${esc(p.address)}</div>
+   <div class="kv"><b>Hours</b>${esc(hoursLine(p,now))}</div>
+   <div class="kv"><b>What to bring</b>${req}</div>${extra}
+   <details><summary>All hours</summary>${weekTable(p)}</details>
+   <details class="tdet"><summary>Subway &amp; bus nearby</summary><div class="tr" data-lat="${p.lat}" data-lon="${p.lon}">Loading…</div></details>
+   <div class="acts">${p.phone&&/\d/.test(p.phone)?`<a class="call" href="tel:${esc(p.phone.replace(/[^\d+]/g,'').slice(0,11))}">📞 ${esc(p.phone)}</a>`:'<span class="warn" style="padding:9px">Phone not listed</span>'}
+    <a href="${g('walking')}" target="_blank" rel="noopener">🚶 Walk</a><a href="${g('transit')}" target="_blank" rel="noopener">🚇 Transit</a></div>
+   <div class="src">${ver}${srcs}. Hours change — call ahead.</div>
+  </article>`;
+}
+function render(){
+  view=filtered();
+  const L=$('list');
+  const n=view.length,now=view.filter(x=>x.st.k==='now').length;
+  $('st').textContent=`${n} place${n===1?'':'s'}${origin?' near '+(origin.label||'you'):' in NYC'}${now?` · ${now} open now`:''}`;
+  L.innerHTML=(view.length?view.map(card).join(''):`<div class="empty">${origin?'Nothing matches here. Try a bigger distance or “Any time”.':'Search an address or tap “Near me”.'}</div>`)+
+   `<footer><b>Hours change often and some sites run out of food.</b> Always call ahead. Sources: NYC Food Help (city), pantries' own pages, Hunter College NYC Food Policy Center, Plentiful. Also see <a href="https://finder.nyc.gov/foodhelp" target="_blank" rel="noopener">Food Help NYC</a> and <a href="https://www.cityharvest.org/food-map/" target="_blank" rel="noopener">City Harvest map</a>. Distances are straight-line; walking time is an estimate.</footer>`;
+  drawMarkers();
+}
+const ICON={now:'g',later:'a',no:'n',closed:'r'};
+function drawMarkers(){
+  layer.clearLayers();markers={};
+  view.forEach(x=>{const m=L.marker([x.p.lat,x.p.lon],{icon:L.divIcon({className:'',html:`<div class="pin ${ICON[x.st.k]}"></div>`,iconSize:[22,22],iconAnchor:[11,22]}),title:x.p.name});
+    m.bindPopup(`<b>${esc(x.p.name)}</b><br>${esc(x.st.txt)}<br><a href="#" data-go="${esc(x.p.id)}">Show details</a>`);
+    m.on('click',()=>select(x.p.id,false));layer.addLayer(m);markers[x.p.id]=m});
+  fit();
+}
+function fit(){
+  const pts=view.slice(0,60).map(x=>[x.p.lat,x.p.lon]);if(origin)pts.push([origin.lat,origin.lon]);
+  if(origin&&view.length)map.fitBounds(L.latLngBounds(pts).pad(.15),{maxZoom:16});
+  else if(origin)map.setView([origin.lat,origin.lon],14);
+  else map.setView([40.73,-73.95],11);
+}
+function select(id,pan=true){
+  sel=id;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
+  const c=document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+  if(c){c.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(pan&&markers[id]){map.setView(markers[id].getLatLng(),Math.max(map.getZoom(),15));markers[id].openPopup()}
+}
+/* ---------- transit ---------- */
+const LC={'1':'EE352E','2':'EE352E','3':'EE352E','4':'00933C','5':'00933C','6':'00933C','7':'B933AD',A:'0039A6',C:'0039A6',E:'0039A6',B:'FF6319',D:'FF6319',F:'FF6319',M:'FF6319',G:'6CBE45',J:'996633',Z:'996633',L:'A7A9AC',N:'FCCC0A',Q:'FCCC0A',R:'FCCC0A',W:'FCCC0A',S:'808183'};
+const lines=s=>s.split(' ').filter(Boolean).map(l=>`<span class="ln" style="background:#${LC[l.replace('X','')]||'555'};${/[NQRW]/.test(l)?'color:#000':''}">${esc(l)}</span>`).join('');
+async function getTransit(){if(!transit)transit=await fetch('transit.json').then(r=>r.json());return transit}
+async function fillTransit(el){
+  if(el.dataset.done)return;
+  try{
+    const T=await getTransit(),la=+el.dataset.lat,lo=+el.dataset.lon;
+    const sub=T.subway.map(s=>({s,d:hav(la,lo,s[0],s[1])})).filter(x=>x.d<=0.75).sort((a,b)=>a.d-b.d).slice(0,3);
+    const rt={};
+    for(const b of T.bus){const d=hav(la,lo,b[0],b[1]);if(d>0.4)continue;for(const r of b[3].split(' ')){if(!rt[r]||d<rt[r].d)rt[r]={d,n:b[2]}}}
+    const rs=Object.entries(rt).sort((a,b)=>a[1].d-b[1].d).slice(0,10);
+    const mn=d=>Math.max(1,Math.round(d*WALK_FACTOR*WALK_MIN_PER_MI))+' min walk';
+    el.innerHTML=(sub.length?sub.map(x=>`<div>🚇 ${lines(x.s[3])} <b>${esc(x.s[2])}</b> · ${mn(x.d)}</div>`).join(''):'<div>No subway within ~0.75 mi.</div>')+
+      (rs.length?`<div>🚌 ${rs.map(([r,v])=>`<span class="bus" title="${esc(v.n)}">${esc(r)}</span>`).join('')}<div style="font-size:.8rem;color:var(--mut)">Nearest stops: ${[...new Set(rs.slice(0,4).map(([r,v])=>esc(v.n)))].join('; ')}</div></div>`:'<div>No bus stops within ~0.4 mi.</div>')+
+      `<div style="font-size:.75rem;color:var(--mut)">MTA schedule data; check service alerts before you go.</div>`;
+    el.dataset.done=1;
+  }catch(e){el.textContent='Transit info unavailable. Use the Transit button for directions.'}
+}
+/* ---------- geocode & location ---------- */
+async function geocode(q){
+  const vb='-74.27,40.93,-73.68,40.49';
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&viewbox='+vb+'&bounded=1&q='+encodeURIComponent(/ny|new york|bronx|brooklyn|queens|manhattan|staten/i.test(q)?q:q+', New York, NY'));
+    const j=await r.json();if(j[0])return{lat:+j[0].lat,lon:+j[0].lon,label:j[0].display_name.split(',').slice(0,3).join(',')};
+  }catch(e){}
+  const r=await fetch('https://geosearch.planninglabs.nyc/v2/search?size=1&text='+encodeURIComponent(q));
+  const j=await r.json();const f=j.features&&j.features[0];if(!f)return null;
+  return{lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],label:f.properties.label};
+}
+function setOrigin(o){
+  origin=o;$('examples').style.display='none';try{localStorage.setItem('pantryOrigin',JSON.stringify(o))}catch(e){}
+  if(meMarker)meMarker.remove();
+  meMarker=L.marker([o.lat,o.lon],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[16,16],iconAnchor:[8,8]}),title:'Your search'}).addTo(map);
+  render();$('list').scrollTop=0;
+}
+async function search(q){
+  if(!q.trim())return;$('st').textContent='Searching…';
+  try{const o=await geocode(q.trim());if(!o){$('st').textContent='Address not found in NYC. Try adding the borough or zip.';return}setOrigin(o)}
+  catch(e){$('st').textContent='Search failed — check your connection.'}
+}
+/* ---------- init ---------- */
+function setView(m){document.body.classList.toggle('showmap',m==='map');$('tl').classList.toggle('on',m!=='map');$('tm').classList.toggle('on',m==='map');if(m==='map')setTimeout(()=>{map.invalidateSize();fit()},50)}
+(async function(){
+  map=L.map('map',{zoomControl:true}).setView([40.73,-73.95],11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  layer=L.markerClusterGroup({maxClusterRadius:40,showCoverageOnHover:false});map.addLayer(layer);
+  $('hb').onclick=()=>{const h=$('help');h.classList.toggle('on');$('hb').setAttribute('aria-expanded',h.classList.contains('on'))};
+  $('f').onsubmit=e=>{e.preventDefault();search($('q').value)};
+  document.querySelectorAll('#examples a').forEach(a=>a.onclick=e=>{e.preventDefault();$('q').value=a.dataset.a;search(a.dataset.a)});
+  ['when','rad','kind'].forEach(i=>$(i).onchange=render);
+  $('loc').onclick=()=>{if(!navigator.geolocation){$('st').textContent='Location not available. Type an address.';return}
+    $('st').textContent='Finding you…';navigator.geolocation.getCurrentPosition(p=>setOrigin({lat:p.coords.latitude,lon:p.coords.longitude,label:'your location'}),()=>{$('st').textContent='Could not get location. Type an address instead.'},{enableHighAccuracy:true,timeout:10000})};
+  $('tl').onclick=()=>setView('list');$('tm').onclick=()=>setView('map');
+  $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c&&!e.target.closest('a,summary,details'))select(c.dataset.id)});
+  $('list').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tdet')&&e.target.open)fillTransit(e.target.querySelector('.tr'))},true);
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();setView('list');select(a.dataset.go,false)}});
+  try{await loadData()}catch(e){$('st').textContent='Could not load data.';return}
+  try{const s=JSON.parse(localStorage.getItem('pantryOrigin')||'null');if(s&&s.lat){origin=s;$('q').value=s.label&&s.label!=='your location'?s.label:'';setOrigin(s);return}}catch(e){}
+  render();
+})();
+</script>
+</body>
+</html>

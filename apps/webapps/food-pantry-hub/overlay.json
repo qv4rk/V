@@ -1,0 +1,210 @@
+[
+ {
+  "id": "khcc",
+  "match": "KINGSBRIDGE HEIGHTS COMMUNITY CENTER",
+  "name": "KHCC Food Pantry (Kingsbridge Heights Community Center)",
+  "address": "3101 Kingsbridge Terrace, Bronx, NY 10463",
+  "lat": 40.87698,
+  "lon": -73.90109,
+  "phone": "(718) 884-0700 ext. 100",
+  "hours": "Tue & Thu 11:00 AM–2:30 PM (choose either Tuesday or Thursday)",
+  "requirements": "Open to the public per KHCC. Hunter College guide lists ID required and Bronx residents. Fresh produce while supplies last; Spanish-speaking staff.",
+  "source": "https://www.khcc-nyc.org/program/food-pantry",
+  "source2": "https://www.nycfoodpolicy.org/nyc-food-resource-guide-kingsbridge-heights-bedford/",
+  "verified": "2026-12-05",
+  "note": "City dataset geocodes this at 3067 Kingsbridge Ter; KHCC's own page says 3101.",
+  "sched": {
+   "tue": [
+    [
+     "11:00",
+     "14:30"
+    ]
+   ],
+   "thu": [
+    [
+     "11:00",
+     "14:30"
+    ]
+   ]
+  },
+  "uncertain": false,
+  "kind": "pantry"
+ },
+ {
+  "id": "mediator",
+  "name": "Food Justice Ministry (Church of the Mediator)",
+  "address": "260 W 231st St, Bronx, NY 10463",
+  "lat": 40.87998,
+  "lon": -73.90731,
+  "phone": "(718) 548-0944",
+  "hours": "Fridays — church page: 10 AM–12 PM seniors & people with disabilities, 1–3 PM everyone (Plentiful directory shows Fri 2:30–4:30 PM — call to confirm)",
+  "requirements": "Church page: photo ID and proof of address required; must live in zip 10463. Reserve a slot via the Plentiful app or text FJM to 726879.",
+  "source": "https://www.churchofthemediator.org/food-ministry.html",
+  "source2": "https://directory.plentiful.org/new-york/bronx/food-justice-ministry-8bee7cd2",
+  "verified": "2026-12-05",
+  "note": "Sources disagree on Friday times. The church page cites a 2022 notice.",
+  "sched": {
+   "fri": [
+    [
+     "10:00",
+     "12:00"
+    ],
+    [
+     "13:00",
+     "15:00"
+    ]
+   ]
+  },
+  "uncertain": true,
+  "kind": "pantry"
+ },
+ {
+  "id": "lovekitchen228",
+  "name": "NYC Love Kitchen – 228th St pop-up pantry",
+  "address": "W 228th St & Marble Hill Ave, Bronx, NY 10463",
+  "lat": 40.8749,
+  "lon": -73.9098,
+  "phone": "(212) 942-4204 (NYC Love Kitchen)",
+  "hours": "Mondays 3:00–4:30 PM (call to confirm)",
+  "requirements": "ID required (Hunter College guide). Love Kitchen asks people to register via the Plentiful app or text FOOD to 726-879.",
+  "source": "https://www.nycfoodpolicy.org/nyc-food-resource-guide-kingsbridge-heights-bedford/",
+  "source2": "https://www.nyclovekitchen.com/our-services",
+  "verified": "2026-12-05",
+  "note": "Only the Hunter guide lists this pop-up; Love Kitchen's own services page does not. Location is approximate. Call to confirm.",
+  "sched": {
+   "mon": [
+    [
+     "15:00",
+     "16:30"
+    ]
+   ]
+  },
+  "uncertain": true,
+  "kind": "pantry"
+ },
+ {
+  "id": "fridge",
+  "name": "Friendly Fridge BX (community fridge & food hub)",
+  "address": "4670 Manhattan College Pkwy, Bronx, NY 10471",
+  "lat": 40.89015,
+  "lon": -73.89882,
+  "phone": "(917) 533-7196",
+  "hours": "Community fridge Mon, Wed, Sat, Sun 11 AM–7 PM · Food hub Tue, Thu, Fri 2–6 PM",
+  "requirements": "No sign-up described; anyone can take what they need. Food is rescued produce, bread and prepared meals, not a full pantry.",
+  "source": "https://www.friendlyfridgefoundation.org/how-it-works",
+  "source2": "https://www.friendlyfridgefoundation.org/contact",
+  "verified": "2026-12-05",
+  "note": "Org's own pages disagree slightly on hub days (Contact page says Tue/Thu). Call or check the site.",
+  "sched": {
+   "mon": [
+    [
+     "11:00",
+     "19:00"
+    ]
+   ],
+   "wed": [
+    [
+     "11:00",
+     "19:00"
+    ]
+   ],
+   "sat": [
+    [
+     "11:00",
+     "19:00"
+    ]
+   ],
+   "sun": [
+    [
+     "11:00",
+     "19:00"
+    ]
+   ],
+   "tue": [
+    [
+     "14:00",
+     "18:00"
+    ]
+   ],
+   "thu": [
+    [
+     "14:00",
+     "18:00"
+    ]
+   ],
+   "fri": [
+    [
+     "14:00",
+     "18:00"
+    ]
+   ]
+  },
+  "uncertain": false,
+  "kind": "fridge"
+ },
+ {
+  "id": "ccr",
+  "name": "Christ Church Riverdale Food Pantry",
+  "address": "5040 Henry Hudson Pkwy E, Bronx, NY 10471",
+  "lat": 40.89918,
+  "lon": -73.90636,
+  "phone": "call to confirm",
+  "hours": "Thursdays 9:30 AM–12 PM per Riverdale Press (Nov 2025); a second paragraph in the same article lists Sun & Mon–Thu 9 AM–1 PM for donation drop-off",
+  "requirements": "Not stated. Call to confirm.",
+  "source": "https://www.riverdalepress.com/stories/riverdale-food-pantries-and-fridges-expand-support-as-snap-cuts-deepen-need,206917",
+  "verified": "2026-12-05",
+  "note": "News article, not the church's own page.",
+  "sched": {
+   "thu": [
+    [
+     "09:30",
+     "12:00"
+    ]
+   ]
+  },
+  "uncertain": true,
+  "kind": "pantry"
+ },
+ {
+  "id": "ststephen",
+  "name": "St. Stephen's UMC, Marble Hill (146 W 228th St)",
+  "address": "146 W 228th St, Bronx, NY 10463",
+  "lat": 40.87692,
+  "lon": -73.90906,
+  "phone": "(332) 202-4896",
+  "hours": "Pantry listed as CLOSED (Lemontree). Hunter guide: senior-center lunch Mon–Fri, members 60+ only",
+  "requirements": "Was ID + registration required. Currently listed closed; call to confirm.",
+  "source": "https://www.foodhelpline.org/resources/marble-hill-food-pantry-at-st-stephen-s",
+  "source2": "https://www.nycfoodpolicy.org/nyc-food-resource-guide-kingsbridge-heights-bedford/",
+  "verified": "2026-12-05",
+  "status": "closed?",
+  "note": "Included so you don't make a wasted trip.",
+  "sched": {},
+  "uncertain": true,
+  "kind": "pantry"
+ },
+ {
+  "id": "mmcc",
+  "match": "MOSHOLU MONTEFIORE COMMUNITY CENTER",
+  "name": "Mosholu Montefiore Community Center – Food Pantry",
+  "address": "3450 Dekalb Ave, Bronx, NY 10467",
+  "lat": 40.88197,
+  "lon": -73.88058,
+  "phone": "(718) 882-4000 ext. 300",
+  "hours": "City data: Wednesdays 10 AM–12 PM, 2nd & 3rd Wednesday of the month. Hunter guide also lists Tue/Thu (2nd & 4th) 10 AM–3 PM — call to confirm",
+  "requirements": "ID and proof of address required (Hunter College guide).",
+  "source": "https://www.nycfoodpolicy.org/nyc-food-resource-guide-kingsbridge-heights-bedford/",
+  "verified": "2026-12-05",
+  "note": "Sources disagree on days; call before going.",
+  "sched": {
+   "wed": [
+    [
+     "10:00",
+     "12:00"
+    ]
+   ]
+  },
+  "uncertain": true,
+  "kind": "pantry"
+ }
+]

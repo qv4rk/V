@@ -37,6 +37,7 @@
       ['PrismStrata', '/apps/webapps/kalidascope/prismstrata.html', '3D layered drawing'],
       ['Axial', '/axial/', 'Depth kaleidoscope'],
       ['Omniscope', '/omniscope/', 'Multi-touch pattern drawing'],
+      ['Stitchweb', '/stitchweb/', 'Multi-finger drawing, clothing preview, sound sand'],
       ['Gallery', '/gallery/', 'Generative art'],
     ]},
     { title: 'Tools', items: [
