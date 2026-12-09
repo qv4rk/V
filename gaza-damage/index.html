@@ -44,9 +44,9 @@ input[type=range]{width:100%;accent-color:#5fe0e8;margin-top:14px;cursor:pointer
   <div class="section-label">Building-level views</div>
   <div id="neighborhoodButtons"></div>
   <div class="section-label">Elsewhere</div>
-  <button id="checkpointToggle" type="button" aria-pressed="false">◎ Checkpoints layer</button>
-  <a href="../gaspi5/checkpoints.html" style="color:#91eaf1;padding:8px">Open checkpoint reference page ↗</a>
-  <a href="../gaspi5/" style="color:#91eaf1;padding:8px">← GASPI</a>
+  <button id="checkpointToggle" type="button" aria-pressed="true">◎ Checkpoints (104)</button>
+  <button id="checkpointFit" type="button">◉ Zoom to all 104 checkpoints</button>
+  <a href="/gaspi/" style="color:#91eaf1;padding:8px">← GASPI</a>
   <a href="../" style="color:#91eaf1;padding:8px">← FeistTech home</a>
  </nav>
 </aside>
@@ -66,7 +66,7 @@ input[type=range]{width:100%;accent-color:#5fe0e8;margin-top:14px;cursor:pointer
  <div style="font-size:.65rem;color:#afc3cc;line-height:1.45">
   Sources: <a href="https://unosat.org/products/4047" target="_blank" rel="noopener" style="color:#91eaf1">UNOSAT/OCHA Gaza damage assessment</a>
   · building footprints © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:#91eaf1">OpenStreetMap contributors</a>
-  · checkpoints: <a href="https://github.com/btselem/map-data/blob/master/s9/checkpoints_all.geojson" target="_blank" rel="noopener" style="color:#91eaf1">B’Tselem map-data</a>.
+  · checkpoints: all 104 records from B’Tselem’s <a href="https://github.com/btselem/map-data/blob/master/s9/checkpoints_all.geojson" target="_blank" rel="noopener" style="color:#91eaf1">map-data repository, s9/checkpoints_all.geojson</a> (West Bank and Gaza Strip). The file was last committed on 9 May 2020 (commit <a href="https://github.com/btselem/map-data/commit/d9e6129f820dcc302b79cfa995bdf68c27608c3f" target="_blank" rel="noopener" style="color:#91eaf1">d9e6129</a>); the source does not state when the checkpoints were observed. Marker colours: orange = last checkpoint before Israel (43), cyan = internal (40), yellow = inside Hebron (17), red = border crossing (2), grey = type not stated (2). Shown unmodified, so some may no longer match current conditions. Local copy: <a href="data/btselem-checkpoints-all.geojson" style="color:#91eaf1">btselem-checkpoints-all.geojson</a>.
  </div>
  </div>
 </div>
@@ -76,7 +76,7 @@ const PALETTE = ['#3c5660','#ff5b68','#ff9b54','#ffcc61','#c6d77a','#858998'];
 const $ = id => document.getElementById(id);
 const map = new maplibregl.Map({container:'map',style:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',center:[34.44,31.51],zoom:11.5,pitch:58,maxPitch:85,bearing:-18});
 map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
-let overview, dates=[], index=0, selected=null, detail=null, mode='holo', viewPitch=58, loadToken=0, timer=null, playDirection=1, checkpointsVisible=false;
+let overview, dates=[], index=0, selected=null, detail=null, mode='holo', viewPitch=58, loadToken=0, timer=null, playDirection=1, checkpointsVisible=true, checkpointData=null;
 const DAMAGED_FILTER=['==',['get','eventualDamage'],true];
 let HEIGHT_EXAGGERATION=250; // Visual projection scale; source height_m remains in metres.
 let antikythera=null;
@@ -206,6 +206,7 @@ $('flatButton').onclick=()=>{mode='flat';setPaint()};
 $('sideButton').onclick=()=>{mode='holo';viewPitch=viewPitch>=80?58:85;setPaint();$('sideButton').classList.toggle('active',viewPitch>=80);$('sideButton').setAttribute('aria-pressed',String(viewPitch>=80));$('sideButton').textContent=viewPitch>=80?'↗ Angled view':'↗ Side view'};
 $('fullscreenButton').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('status').textContent='Full screen is unavailable in this browser; use its menu to expand the page.'}};
 $('checkpointToggle').onclick=()=>{checkpointsVisible=!checkpointsVisible;setCheckpointVisibility();};
+$('checkpointFit').onclick=()=>{if(!checkpointData)return;checkpointsVisible=true;setCheckpointVisibility();const c=checkpointData.features.map(f=>f.geometry.coordinates);const b=c.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(c[0],c[0]));map.fitBounds(b,{padding:{top:70,bottom:230,left:320,right:70},pitch:0,bearing:0,duration:1200});closeMenu()};
 document.addEventListener('fullscreenchange',()=>$('fullscreenButton').textContent=document.fullscreenElement?'⛶ Exit full screen':'⛶ Full screen');
 function closeMenu(){if(innerWidth<=700){$('sidebar').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');$('menuToggle').textContent='☰ Neighborhoods'}}
 $('menuToggle').onclick=()=>{const open=$('sidebar').classList.toggle('open');$('menuToggle').setAttribute('aria-expanded',String(open));$('menuToggle').textContent=open?'✕ Close menu':'☰ Neighborhoods'};
@@ -226,12 +227,28 @@ Promise.all([mapReady,fetch('data/neighborhood-overview.json').then(r=>{if(!r.ok
  map.addSource('areas',{type:'geojson',data:annotatedOverview()});
  map.addLayer({id:'areas-flat',type:'fill',source:'areas',layout:{visibility:'none'},paint:{'fill-color':['get','color'],'fill-opacity':.45}});
  map.addLayer({id:'areas-3d',type:'fill-extrusion',source:'areas',paint:{'fill-extrusion-color':['get','color'],'fill-extrusion-height':['get','remaining'],'fill-extrusion-opacity':.42}});
- fetch('../gaspi5/data/checkpoints-selected.geojson').then(r=>{if(!r.ok)throw Error('Checkpoint HTTP '+r.status);return r.json()}).then(data=>{
+ fetch('data/btselem-checkpoints-all.geojson').then(r=>{if(!r.ok)throw Error('Checkpoint HTTP '+r.status);return r.json()}).then(data=>{
+  // Every upstream feature is kept; only display fields are added.
+  for(const f of data.features){const q=f.properties;q.label=q.name_en||q.name_he||q.name_ar||'Unnamed checkpoint';q.kind=q.type_en||'Type not stated';}
+  checkpointData=data;
+  const color=['match',['get','kind'],'Last Checkpoint before Israel','#ff9b54','Internal Checkpoint','#62e5ee','checkpoint inside Hebron','#ffcc61','Border Crossing','#ff5b68','#c9d3d8'];
   map.addSource('checkpoints',{type:'geojson',data});
-  map.addLayer({id:'checkpoints-halo',type:'circle',source:'checkpoints',layout:{visibility:'none'},paint:{'circle-radius':8,'circle-color':'#62e5ee','circle-opacity':.18,'circle-stroke-width':1,'circle-stroke-color':'#baf9ff'}});
-  map.addLayer({id:'checkpoints-points',type:'circle',source:'checkpoints',layout:{visibility:'none'},paint:{'circle-radius':4,'circle-color':'#62e5ee','circle-stroke-width':1.5,'circle-stroke-color':'#06131a'}});
-  map.addLayer({id:'checkpoints-labels',type:'symbol',source:'checkpoints',layout:{visibility:'none','text-field':['get','name'],'text-size':11,'text-offset':[0,1.15],'text-anchor':'top','text-allow-overlap':false},paint:{'text-color':'#dffcff','text-halo-color':'#071219','text-halo-width':1.5}});
-  map.on('click','checkpoints-points',e=>{const p=e.features[0].properties;new maplibregl.Popup().setLngLat(e.features[0].geometry.coordinates).setHTML('<strong>'+p.name+'</strong><br>'+p.category+'<br><a href="'+p.source_url+'" target="_blank" rel="noopener">Source: B’Tselem</a>').addTo(map)});
+  map.addLayer({id:'checkpoints-halo',type:'circle',source:'checkpoints',layout:{visibility:checkpointsVisible?'visible':'none'},paint:{'circle-radius':8,'circle-color':color,'circle-opacity':.18,'circle-stroke-width':1,'circle-stroke-color':color}});
+  map.addLayer({id:'checkpoints-points',type:'circle',source:'checkpoints',layout:{visibility:checkpointsVisible?'visible':'none'},paint:{'circle-radius':4,'circle-color':color,'circle-stroke-width':1.5,'circle-stroke-color':'#06131a'}});
+  map.addLayer({id:'checkpoints-labels',type:'symbol',source:'checkpoints',minzoom:9,layout:{visibility:checkpointsVisible?'visible':'none','text-field':['get','label'],'text-size':11,'text-offset':[0,1.15],'text-anchor':'top','text-allow-overlap':false},paint:{'text-color':'#dffcff','text-halo-color':'#071219','text-halo-width':1.5}});
+  map.on('click','checkpoints-points',e=>{
+   const p=e.features[0].properties;
+   const box=document.createElement('div');
+   const line=(text,strong)=>{const el=document.createElement(strong?'strong':'span');el.textContent=text;box.appendChild(el);box.appendChild(document.createElement('br'))};
+   line(p.label,true);
+   line(p.kind);
+   if(p.staffing_en)line('Staffing: '+p.staffing_en);
+   if(p.district_en)line('District: '+p.district_en);
+   const a=document.createElement('a');a.href='https://github.com/btselem/map-data/blob/master/s9/checkpoints_all.geojson';a.target='_blank';a.rel='noopener';a.textContent='Source: B’Tselem map-data (record '+p.object_id+')';box.appendChild(a);
+   new maplibregl.Popup().setLngLat(e.features[0].geometry.coordinates).setDOMContent(box).addTo(map);
+  });
+  map.on('mouseenter','checkpoints-points',()=>map.getCanvas().style.cursor='pointer');
+  map.on('mouseleave','checkpoints-points',()=>map.getCanvas().style.cursor='');
  }).catch(e=>console.warn('Checkpoint layer unavailable:',e));
  map.on('click','areas-3d',e=>show(e.features[0].properties.slug));
  map.on('click','areas-flat',e=>show(e.features[0].properties.slug));
