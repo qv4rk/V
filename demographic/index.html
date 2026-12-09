@@ -1,250 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demographic Ledgers: Population, Losses, Counterfactuals & Dual-Use Tech</title>
-<style>
-:root {
-  --bg: #0f172a; --panel: #1e293b; --panel-2: #0b1220; --text: #f8fafc; --muted: #94a3b8;
-  --border: #334155; --accent: #38bdf8; --tragic: #f43f5e; --boom: #22c55e; --baseline: #cbd5e1;
-  --intentional: #fb7185; --incidental: #64748b; --haber: #a78bfa; --zyklon: #f87171; --antibiotics: #34d399;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.45; }
-.app { max-width: 1200px; margin: 0 auto; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-header { margin-bottom: 12px; }
-h1 { font-size: 1.2rem; font-weight: 700; }
-.subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; padding: 10px; background: var(--panel-2); border-radius: 8px; border: 1px solid var(--border); align-items: center; }
-button, select { background: #1e293b; color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
-button.active { background: var(--accent); color: #062033; }
-.canvas-wrap { position: relative; width: 100%; height: 480px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; touch-action: none; }
-canvas { display: block; width: 100%; height: 100%; }
-.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); margin: 8px 0; }
-.legend-item { display: flex; align-items: center; gap: 5px; }
-.dot { width: 10px; height: 10px; border-radius: 50%; }
-.detail-card { margin-top: 10px; padding: 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; font-size: 0.88rem; }
-.detail-title { font-weight: 700; margin-bottom: 4px; }
-.hint { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
-</style>
-</head>
-<body>
-<div class="app">
-  <header>
-    <h1>Population Curves, Dual Ledgers & Dual-Use Tech (1000–2025)</h1>
-    <p class="subtitle">Zoom/pan the main curve. Switch views for intentional vs incidental losses, colonial effects, antibiotics & Haber-Bosch counterfactuals, and Zyklon B deaths.</p>
-  </header>
-
-  <div class="controls">
-    <select id="viewSelect">
-      <option value="population">Population Curve + Events</option>
-      <option value="ledgers">Intentional vs Incidental Losses</option>
-      <option value="haber">Haber-Bosch vs Zyklon B</option>
-      <option value="antibiotics">Antibiotics Counterfactual</option>
-      <option value="colonial">Colonial Effects (+/-)</option>
-      <option value="age25">Age-25 Window + War</option>
-    </select>
-    <button id="absBtn" class="active">Absolute</button>
-    <button id="pctBtn">Ratio / %</button>
-    <button id="resetBtn">Reset Zoom</button>
-    <label style="font-size:0.8rem; color:var(--muted); margin-left:auto;"><input type="checkbox" id="showEvents" checked> Show Events</label>
-  </div>
-
-  <div class="legend" id="legend"></div>
-
-  <div class="canvas-wrap" id="canvasWrap"><canvas id="chart"></canvas></div>
-  <p class="hint">Pinch or scroll to zoom · drag to pan · hover/tap points for detail</p>
-
-  <div class="detail-card" id="detail">
-    <div class="detail-title" id="detailTitle">Select a view and hover points</div>
-    <div id="detailBody">Actual population from ~280M (1000) to ~8.2B (2025). Haber-Bosch supports roughly half of current population. Zyklon B used in ~1.1M gas-chamber deaths. Antibiotics and synthetic fertilizer are the two largest modern carrying-capacity and mortality-reduction levers.</div>
-  </div>
-</div>
-
-<script>
-const POP = [
-  {y:1000,p:280},{y:1200,p:380},{y:1300,p:410},{y:1350,p:360},{y:1400,p:375},
-  {y:1550,p:500},{y:1650,p:560},{y:1750,p:770},{y:1800,p:935},{y:1850,p:1200},
-  {y:1900,p:1650},{y:1920,p:1860},{y:1945,p:2300},{y:1963,p:3200},{y:1980,p:4450},
-  {y:2000,p:6120},{y:2025,p:8200}
-];
-
-const NO_HABER = [
-  {y:1900,p:1650},{y:1920,p:1800},{y:1945,p:2100},{y:1963,p:2500},{y:1980,p:2800},
-  {y:2000,p:3200},{y:2025,p:4100}
-];
-const NO_AB = [
-  {y:1945,p:2300},{y:1963,p:2700},{y:1980,p:3400},{y:2000,p:4200},{y:2025,p:5200}
-];
-
-const INTENTIONAL = [
-  {y:1915,v:10},{y:1940,v:25},{y:1945,v:60},{y:1960,v:15},{y:1980,v:40},{y:2000,v:55},{y:2020,v:70}
-];
-const ZYKLON = [{y:1942,v:0.4},{y:1943,v:0.5},{y:1944,v:0.2}];
-
-const canvas = document.getElementById('chart');
-const wrap = document.getElementById('canvasWrap');
-const ctx = canvas.getContext('2d');
-let viewMode = 'population';
-let absolute = true;
-let showEvents = true;
-let view = {xMin:1000, xMax:2025, yMin:0, yMax:8600};
-
-function resize() {
-  const r = wrap.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = r.width * dpr;
-  canvas.height = r.height * dpr;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  draw();
-}
-
-function getBox() {
-  const w = wrap.clientWidth, h = wrap.clientHeight;
-  const pad = {t:30,r:20,b:40,l:60};
-  return {x:pad.l, y:pad.t, w:w-pad.l-pad.r, h:h-pad.t-pad.b, fullW:w, fullH:h};
-}
-
-function toPx(year, val, box) {
-  const x = box.x + ((year - view.xMin)/(view.xMax-view.xMin))*box.w;
-  const y = box.y + box.h - ((val - view.yMin)/(view.yMax-view.yMin))*box.h;
-  return {x,y};
-}
-
-function drawSeries(data, color, width=2.2, dashed=false) {
-  const box = getBox();
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  if (dashed) ctx.setLineDash([6,4]);
-  ctx.beginPath();
-  data.forEach((pt,i) => {
-    const p = toPx(pt.y, pt.p||pt.v, box);
-    if (i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
-  });
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawPoints(data, color) {
-  const box = getBox();
-  data.forEach(pt => {
-    const p = toPx(pt.y, pt.p||pt.v, box);
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4.5, 0, Math.PI*2);
-    ctx.fill();
-  });
-}
-
-function drawGrid() {
-  const box = getBox();
-  ctx.strokeStyle = 'rgba(148,163,184,0.12)';
-  ctx.lineWidth = 1;
-  ctx.font = '11px system-ui';
-  ctx.fillStyle = '#94a3b8';
-  for (let i=0;i<=6;i++) {
-    const val = view.yMin + (view.yMax-view.yMin)*i/6;
-    const py = box.y + box.h - ((val-view.yMin)/(view.yMax-view.yMin))*box.h;
-    ctx.beginPath(); ctx.moveTo(box.x,py); ctx.lineTo(box.x+box.w,py); ctx.stroke();
-    const lab = val>=1000 ? (val/1000).toFixed(1)+'B' : Math.round(val)+'M';
-    ctx.textAlign='right'; ctx.fillText(lab, box.x-6, py+3);
-  }
-  for (let i=0;i<=6;i++) {
-    const yr = view.xMin + (view.xMax-view.xMin)*i/6;
-    const px = box.x + ((yr-view.xMin)/(view.xMax-view.xMin))*box.w;
-    ctx.beginPath(); ctx.moveTo(px,box.y); ctx.lineTo(px,box.y+box.h); ctx.stroke();
-    ctx.textAlign='center'; ctx.fillText(Math.round(yr), px, box.y+box.h+16);
-  }
-}
-
-function updateLegend() {
-  const L = document.getElementById('legend');
-  const items = {
-    population: [['#38bdf8','Actual Population'],['#a78bfa','Without Haber-Bosch'],['#34d399','Without Antibiotics']],
-    haber: [['#38bdf8','Actual Population'],['#a78bfa','Without Synthetic Nitrogen'],['#f87171','Zyklon B Deaths (scaled)']],
-    antibiotics: [['#38bdf8','Actual'],['#34d399','No Antibiotics']],
-    ledgers: [['#fb7185','Intentional (wars/regimes/abortions range)'],['#64748b','Incidental (disease/famine/spontaneous)']],
-    colonial: [['#f43f5e','Great Dying (Americas)'],['#22c55e','New World Crops Boom']],
-    age25: [['#fb7185','Intentional <25'],['#64748b','Incidental + War <25']]
-  };
-  L.innerHTML = (items[viewMode]||items.population).map(([c,t])=>`<span class="legend-item"><span class="dot" style="background:${c}"></span>${t}</span>`).join('');
-}
-
-function draw() {
-  const box = getBox();
-  ctx.clearRect(0,0,box.fullW,box.fullH);
-  drawGrid();
-  updateLegend();
-
-  if (viewMode==='population' || viewMode==='haber' || viewMode==='antibiotics') {
-    drawSeries(POP, '#38bdf8', 2.8);
-    drawPoints(POP, '#38bdf8');
-    if (viewMode==='haber' || viewMode==='population') drawSeries(NO_HABER, '#a78bfa', 2, true);
-    if (viewMode==='antibiotics' || viewMode==='population') drawSeries(NO_AB, '#34d399', 2, true);
-    if (viewMode==='haber') {
-      ZYKLON.forEach(z => {
-        const p = toPx(z.y, 200 + z.v*800, box);
-        ctx.fillStyle = '#f87171';
-        ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI*2); ctx.fill();
-      });
-    }
-  } else if (viewMode==='ledgers') {
-    drawSeries(INTENTIONAL.map(d=>({y:d.y,p:d.v})), '#fb7185', 2.5);
-    const INC = [{y:1900,v:120},{y:1920,v:140},{y:1945,v:180},{y:1960,v:90},{y:1980,v:70},{y:2000,v:60},{y:2020,v:55}];
-    drawSeries(INC.map(d=>({y:d.y,p:d.v})), '#64748b', 2.2);
-  } else if (viewMode==='colonial') {
-    const events = [
-      {y:1550,v:50,t:'Great Dying start',c:'#f43f5e'},
-      {y:1650,v:8,t:'Americas trough',c:'#f43f5e'},
-      {y:1750,v:200,t:'Crop exchange boom',c:'#22c55e'},
-      {y:1800,v:400,t:'Carrying capacity rise',c:'#22c55e'}
-    ];
-    events.forEach(e => {
-      const p = toPx(e.y, e.v, box);
-      ctx.fillStyle = e.c;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI*2); ctx.fill();
-    });
-  } else if (viewMode==='age25') {
-    const data = [{y:1910,v:78},{y:1925,v:71},{y:1940,v:59},{y:1960,v:55},{y:1985,v:52},{y:2005,v:51}];
-    drawSeries(data.map(d=>({y:d.y,p:d.v})), '#fb7185', 2.5);
-  }
-}
-
-document.getElementById('viewSelect').addEventListener('change', e => { viewMode = e.target.value; draw(); });
-document.getElementById('absBtn').addEventListener('click', () => { absolute=true; document.getElementById('absBtn').classList.add('active'); document.getElementById('pctBtn').classList.remove('active'); draw(); });
-document.getElementById('pctBtn').addEventListener('click', () => { absolute=false; document.getElementById('pctBtn').classList.add('active'); document.getElementById('absBtn').classList.remove('active'); draw(); });
-document.getElementById('resetBtn').addEventListener('click', () => { view={xMin:1000,xMax:2025,yMin:0,yMax:8600}; draw(); });
-document.getElementById('showEvents').addEventListener('change', e => { showEvents=e.target.checked; draw(); });
-
-let dragging=false, start={x:0,y:0}, startView=null;
-wrap.addEventListener('pointerdown', e => { dragging=true; start={x:e.clientX,y:e.clientY}; startView={...view}; });
-wrap.addEventListener('pointermove', e => {
-  if (!dragging) return;
-  const dx = e.clientX-start.x, dy=e.clientY-start.y;
-  const box=getBox();
-  const dY = -(dx/box.w)*(startView.xMax-startView.xMin);
-  const dP = (dy/box.h)*(startView.yMax-startView.yMin);
-  view.xMin = startView.xMin + dY; view.xMax = startView.xMax + dY;
-  view.yMin = startView.yMin + dP; view.yMax = startView.yMax + dP;
-  draw();
-});
-wrap.addEventListener('pointerup', () => dragging=false);
-wrap.addEventListener('wheel', e => {
-  e.preventDefault();
-  const factor = e.deltaY<0 ? 0.85 : 1.18;
-  const spanX = (view.xMax-view.xMin)*factor;
-  const spanY = (view.yMax-view.yMin)*factor;
-  view.xMin = (view.xMin+view.xMax)/2 - spanX/2;
-  view.xMax = view.xMin + spanX;
-  view.yMin = Math.max(0,(view.yMin+view.yMax)/2 - spanY/2);
-  view.yMax = view.yMin + spanY;
-  draw();
-}, {passive:false});
-
-window.addEventListener('resize', resize);
-resize();
-</script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Humanity: population and turning points</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>
+:root{color-scheme:dark;--bg:#11131b;--panel:#1d202c;--ink:#f3f1f8;--muted:#c2bccc;--accent:#c7adf0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1300px;margin:auto;padding:clamp(16px,3vw,36px)}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.05;margin:.3em 0}h2{font-size:1.4rem}p{max-width:72ch;color:var(--muted)}.eyebrow{color:var(--accent);font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}button,select,input{font:inherit}button,select{background:#2a2a39;color:var(--ink);border:1px solid #56516b;border-radius:8px;padding:9px 12px}button{cursor:pointer}button[aria-pressed=true]{background:#c7adf0;color:#191426}.panel{background:var(--panel);border:1px solid #3d3b4d;border-radius:16px;padding:16px;margin:18px 0}.tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px}.tools label{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}.stage{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr);gap:15px}.mapwrap{position:relative;height:470px;background:#101626;border-radius:12px;overflow:hidden}.mapwrap svg,#map{width:100%;height:100%}#map[hidden],svg[hidden]{display:none}.hint{font-size:.85rem}#detail{padding:4px 12px}#detail h3{font-size:1.5rem;margin:.3em 0}#detail a,a{color:#d8c6ff}#detail p{color:var(--ink)}.eventlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px;max-height:430px;overflow:auto}.eventlist button{text-align:left;display:grid;gap:4px}.eventlist small{color:var(--muted)}.eventlist button[aria-pressed=true] small{color:#30233b}.timeline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.timeline input{flex:1;min-width:180px;accent-color:var(--accent)}.note{font-size:.87rem;border-left:3px solid #b5a0d4;padding-left:12px}.leaflet-container{background:#e4e6df;color:#222}svg{touch-action:none}.source{font-size:.88rem}@media(max-width:760px){.stage{grid-template-columns:1fr}.mapwrap{height:370px}main{padding:15px}}
+</style></head><body><main><div class="eyebrow">FeistTech · An exploratory atlas</div><h1>How did we get to eight billion?</h1><p>Explore the events that changed populations: disease, conflict, political violence, migration, and breakthroughs in survival. Select a place to see what happened and where its numbers come from.</p><section class="panel"><div class="tools"><div><button id="globeButton" aria-pressed="true">Globe</button> <button id="mapButton" aria-pressed="false">Street map</button></div><label>Region<select id="region"><option>Everywhere</option></select></label><label>Event type<select id="kind"><option>All events</option></select></label><label>Search<input id="search" type="search" placeholder="Rwanda, famine, Mao…"></label></div><p class="hint">Drag to rotate the globe. Pinch or use the zoom buttons. Switch to Street map to pan and zoom into streets. Dots mark a representative location, not the boundary of an event.</p><div class="timeline"><label for="year">Show events through <strong id="yearLabel">2025</strong></label><input id="year" type="range" min="1000" max="2025" value="2025"><button id="zoomIn" aria-label="Zoom in">＋</button><button id="zoomOut" aria-label="Zoom out">−</button></div><div class="stage"><div class="mapwrap"><svg id="globe" role="img" aria-label="Interactive world globe"></svg><div id="map" hidden aria-label="Interactive street map"></div></div><div id="detail" aria-live="polite"><div class="eyebrow">Start here</div><h3>Choose an event</h3><p>Tap a dot or a card to learn what happened. Numbers may describe deaths, population change, or another measure; they cannot automatically be added together.</p></div></div></section><section class="panel"><h2>Explore the events</h2><p>Use the year slider, search, and filters to narrow the list. Events can overlap; the Holocaust, for example, is part of the history of World War II.</p><div id="list" class="eventlist"></div><p id="empty" hidden>No events match these filters.</p></section><section class="panel"><h2>How to read the numbers</h2><p>Historical estimates vary. A census shortfall is not automatically a death toll, and an excess-death estimate is not the same as a count of deliberate killings. Some events include illness and hunger as well as violence. Later editions can add documented events without pretending the list is complete.</p><p class="note">This first atlas is a starting collection, not a comprehensive record of world history. A population curve, fertility chart, and conception-to-age-25 comparison require separately sourced datasets.</p></section><p class="source">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Country shapes: <a href="https://github.com/nvkelso/natural-earth-vector">Natural Earth</a>. External map and globe libraries require an internet connection.</p></main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+const events=[
+{title:'United States: a national overview',start:1776,end:2025,region:'North America',type:'Long-period overview',lat:38.9,lon:-77.04,figure:'A 250-year overview; not one death toll',description:'Explore the United States as a connected period of population growth, Indigenous dispossession, slavery, migration, disease, war and social change. Individual events overlap this overview and should not be added to it.',source:'https://www.census.gov/library/publications/2002/dec/pol_02.html',sourceName:'US Census Bureau: demographic history'},
+{title:'First Opium War',start:1839,end:1842,region:'Asia',type:'War and repression',lat:23.13,lon:113.26,figure:'War and coerced trade; a comparable death estimate needs further research',description:'Britain and Qing China fought over trade and opium. The marker is Guangzhou, one of several locations involved.',source:'https://history.state.gov/milestones/1830-1860/china-1',sourceName:'US State Department: First Opium War'},
+{title:'US drug overdose epidemic',start:1999,end:2024,region:'North America',type:'Public health and housing',lat:39,lon:-98,figure:'79,384 overdose deaths in 2024',description:'This is one year, not the cumulative total for the epidemic. Deaths involve different drugs and intents. The marker is representative of the country.',source:'https://www.cdc.gov/mmwr/volumes/75/wr/mm7547a3.htm',sourceName:'CDC: overdose deaths, 2023–2024'},
+{title:'US homelessness',start:2024,end:2024,region:'North America',type:'Public health and housing',lat:40.7,lon:-74,figure:'2024 national point-in-time count',description:'HUD counts people experiencing homelessness on a single night; it is not a count of deaths, nor the number of everyone homeless during the year. The marker is an illustrative location, not the location of the national count.',source:'https://www.huduser.gov/portal/sites/default/files/pdf/2024-AHAR-Part-1.pdf',sourceName:'HUD: 2024 Annual Homelessness Assessment'},
+{title:'Trail of Tears',start:1838,end:1839,region:'North America',type:'Colonialism and displacement',lat:35,lon:-87,figure:'Thousands died during forced removal',description:'The United States forcibly removed Cherokee people from their homelands. Removal affected multiple Native nations and routes; the marker is approximate.',source:'https://www.nps.gov/trte/learn/historyculture/index.htm',sourceName:'National Park Service: Trail of Tears'},
+{title:'Black Death',start:1347,end:1351,region:'Europe',type:'Disease',lat:45,lon:12,figure:'Around 25 million deaths in Europe',description:'Plague spread through multiple regions. Estimates vary by place and source; the marker stands for a much wider affected area.',source:'https://www.britannica.com/event/Black-Death',sourceName:'Encyclopaedia Britannica: Black Death'},
+{title:'Colonization of the Americas',start:1492,end:1650,region:'Americas',type:'Colonialism and displacement',lat:19,lon:-99,figure:'Population decline; estimates vary widely',description:'Disease, conquest, forced labor, and displacement caused catastrophic Indigenous population losses. A continental decline is not the same as a single count of deaths.',source:'https://www.pnas.org/doi/10.1073/pnas.1616066114',sourceName:'PNAS: Indigenous depopulation and climate'},
+{title:'Congo Free State',start:1885,end:1908,region:'Africa',type:'Colonialism and displacement',lat:-2,lon:23,figure:'Population loss is contested; no single reliable count',description:'Forced labor, violence, disease and hunger contributed to severe population decline under King Leopold II. Estimates differ sharply and should not be treated as a verified single death toll.',source:'https://www.britannica.com/place/Congo-Free-State',sourceName:'Encyclopaedia Britannica: Congo Free State'},
+{title:'Armenian genocide',start:1915,end:1916,region:'Middle East',type:'Genocide and mass violence',lat:39,lon:40,figure:'At least 664,000 to 1.2 million deaths',description:'Ottoman authorities deported and killed Armenians; many also died from starvation, exposure and abuse.',source:'https://encyclopedia.ushmm.org/content/en/article/the-armenian-genocide-1915-16-in-depth',sourceName:'US Holocaust Memorial Museum'},
+{title:'Russian Civil War',start:1917,end:1922,region:'Europe',type:'War and repression',lat:55,lon:38,figure:'Deaths from war, famine and disease; estimates vary',description:'The Bolshevik seizure of power was followed by civil war, violence and famine across former imperial territories. A source-specific total needs further research.',source:'https://www.britannica.com/event/Russian-Civil-War',sourceName:'Encyclopaedia Britannica: Russian Civil War'},
+{title:'Holodomor and Soviet famine',start:1932,end:1933,region:'Europe',type:'Famine',lat:49,lon:32,figure:'Millions died in Soviet Ukraine',description:'Forced collectivization and Soviet policies helped produce catastrophic famine. Ukraine was not the only affected Soviet region.',source:'https://www.ushmm.org/information/exhibitions/online-exhibitions/ukraine',sourceName:'US Holocaust Memorial Museum: Ukraine'},
+{title:'The Holocaust',start:1933,end:1945,region:'Europe',type:'Genocide and mass violence',lat:51,lon:20,figure:'Six million Jews murdered',description:'Nazi Germany and its collaborators systematically murdered six million Jews. The Nazis also persecuted and murdered millions of other people. This event overlaps World War II.',source:'https://www.ushmm.org/teach/fundamentals/holocaust-questions',sourceName:'US Holocaust Memorial Museum'},
+{title:'World War II',start:1939,end:1945,region:'Global',type:'War and repression',lat:50,lon:15,figure:'Tens of millions of deaths worldwide',description:'Military deaths, civilian deaths, genocide, hunger and disease are included differently across estimates. Do not add this event to its constituent atrocities.',source:'https://www.ushmm.org/learn/holocaust/world-war-ii-and-the-holocaust-1939-1945',sourceName:'US Holocaust Memorial Museum'},
+{title:'Great Leap Forward famine',start:1958,end:1962,region:'Asia',type:'Famine',lat:33,lon:105,figure:'Tens of millions of excess deaths; estimates differ',description:'Mao-era agricultural and political policies contributed to a catastrophic famine. Estimates and the attribution of deaths vary; excess deaths are not a count of executions.',source:'https://www.britannica.com/event/Great-Leap-Forward',sourceName:'Encyclopaedia Britannica: Great Leap Forward'},
+{title:'Sharpeville massacre',start:1960,end:1960,region:'Africa',type:'War and repression',lat:-26.68,lon:27.86,figure:'69 people killed',description:'South African police fired on demonstrators protesting apartheid pass laws. This is one event within a longer system of racial oppression.',source:'https://www.britannica.com/event/Sharpeville-massacre',sourceName:'Encyclopaedia Britannica: Sharpeville'},
+{title:'Cambodia under the Khmer Rouge',start:1975,end:1979,region:'Asia',type:'Genocide and mass violence',lat:12.6,lon:105,figure:'Nearly two million deaths',description:'Forced labor, persecution, execution, hunger and disease contributed to deaths under the Khmer Rouge.',source:'https://www.ushmm.org/genocide-prevention/countries/cambodia/cambodia-1975',sourceName:'US Holocaust Memorial Museum'},
+{title:'Rwanda genocide',start:1994,end:1994,region:'Africa',type:'Genocide and mass violence',lat:-1.94,lon:29.87,figure:'As many as one million killed',description:'In approximately 100 days, extremists targeted Tutsi people and others who opposed the genocide. Estimates differ across sources.',source:'https://encyclopedia.ushmm.org/content/en/article/the-rwanda-genocide',sourceName:'US Holocaust Memorial Museum'},
+{title:'Congo wars',start:1996,end:2003,region:'Africa',type:'War and repression',lat:-1.7,lon:28.8,figure:'Millions of excess deaths estimated; methods disputed',description:'Violence and the collapse of health and food systems caused severe mortality. Some estimates include indirect deaths over periods extending beyond the formal war.',source:'https://www.britannica.com/event/Congo-wars',sourceName:'Encyclopaedia Britannica: Congo wars'},
+{title:'Darfur',start:2003,end:2008,region:'Africa',type:'Genocide and mass violence',lat:13.5,lon:25,figure:'About 300,000 civilian deaths, 2003–2008',description:'The estimate includes people who died from violence and consequences of displacement, including disease and exposure. Later violence is not included in this figure.',source:'https://encyclopedia.ushmm.org/content/en/article/darfur',sourceName:'US Holocaust Memorial Museum: Darfur'},
+{title:'Colombia armed conflict',start:1964,end:2016,region:'South America',type:'War and repression',lat:4.7,lon:-74,figure:'Hundreds of thousands killed; definitions and periods differ',description:'A long internal conflict involving state forces, guerrillas and paramilitary groups caused deaths, disappearances and displacement.',source:'https://www.comisiondelaverdad.co/hay-futuro-si-hay-verdad',sourceName:'Colombia Truth Commission: final report'}];
+const $=id=>document.getElementById(id), svg=d3.select('#globe'), projection=d3.geoOrthographic().rotate([-15,-12]).clipAngle(90), path=d3.geoPath(projection);let land=null,selected=null,mode='globe',map=null,markers=[],rotation=[-15,-12],scaleFactor=1,pointers=new Map(),lastDist=0;
+for(const [id,key] of [['region','region'],['kind','type']]) [...new Set(events.map(x=>x[key]))].sort().forEach(v=>{const o=document.createElement('option');o.textContent=v;$(id).append(o)});
+function visible(){let q=$('search').value.toLowerCase(),r=$('region').value,k=$('kind').value,y=+$('year').value;return events.filter(e=>e.start<=y&&(r==='Everywhere'||e.region===r)&&(k==='All events'||e.type===k)&&(`${e.title} ${e.description} ${e.region} ${e.figure}`).toLowerCase().includes(q))}
+function color(e){return e.type==='Famine'?'#f3c781':e.type==='Disease'?'#8ec6a8':e.type==='Colonialism and displacement'?'#dba4e0':'#f28e99'}
+function draw(){let w=$('globe').clientWidth,h=$('globe').clientHeight;projection.translate([w/2,h/2]).scale(Math.min(w,h)*.44*scaleFactor).rotate(rotation);svg.selectAll('*').remove();svg.append('path').datum({type:'Sphere'}).attr('d',path).attr('fill','#263c56').attr('stroke','#a9bdd4');svg.append('path').datum(d3.geoGraticule10()).attr('d',path).attr('fill','none').attr('stroke','#617386').attr('opacity',.3);if(land)svg.append('path').datum(land).attr('d',path).attr('fill','#b2c2aa').attr('stroke','#687d74').attr('stroke-width',.5);visible().forEach(e=>{if(d3.geoDistance([e.lon,e.lat],[-rotation[0],-rotation[1]])>Math.PI/2)return;let p=projection([e.lon,e.lat]);svg.append('circle').attr('cx',p[0]).attr('cy',p[1]).attr('r',selected===e?9:6).attr('fill',color(e)).attr('stroke','white').attr('stroke-width',1.5).attr('role','button').attr('tabindex',0).attr('aria-label',e.title).on('click',()=>choose(e)).on('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')choose(e)}).append('title').text(e.title)})}
+function render(){let rows=visible();$('yearLabel').textContent=$('year').value;$('list').replaceChildren();rows.forEach(e=>{let b=document.createElement('button');b.setAttribute('aria-pressed',selected===e);let strong=document.createElement('strong');strong.textContent=e.title;let small=document.createElement('small');small.textContent=`${e.start}${e.end!==e.start?'–'+e.end:''} · ${e.region}`;b.append(strong,small);b.onclick=()=>choose(e);$('list').append(b)});$('empty').hidden=rows.length>0;draw();if(map){markers.forEach(m=>m.remove());markers=rows.map(e=>L.circleMarker([e.lat,e.lon],{radius:7,color:color(e),fillOpacity:.8}).addTo(map).bindTooltip(e.title).on('click',()=>choose(e)))} }
+function choose(e){selected=e;rotation=[-e.lon,-e.lat];$('detail').replaceChildren();let tag=document.createElement('div');tag.className='eyebrow';tag.textContent=`${e.start}${e.end!==e.start?'–'+e.end:''} · ${e.region} · ${e.type}`;let title=document.createElement('h3');title.textContent=e.title;let figure=document.createElement('strong');figure.textContent=e.figure;let p=document.createElement('p');p.textContent=e.description;let a=document.createElement('a');a.href=e.source;a.target='_blank';a.rel='noopener';a.textContent=e.sourceName+' ↗';$('detail').append(tag,title,figure,p,a);if(map&&mode==='map')map.setView([e.lat,e.lon],Math.max(map.getZoom(),4));render()}
+function setMode(m){mode=m;$('globe').hidden=m!=='globe';$('map').hidden=m!=='map';$('globeButton').setAttribute('aria-pressed',m==='globe');$('mapButton').setAttribute('aria-pressed',m==='map');if(m==='map'){if(!map){map=L.map('map').setView(selected?[selected.lat,selected.lon]:[15,0],selected?4:2);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map)}setTimeout(()=>map.invalidateSize(),10)}render()}
+$('globeButton').onclick=()=>setMode('globe');$('mapButton').onclick=()=>setMode('map');for(const id of ['region','kind','search','year'])$(id).addEventListener('input',render);function zoom(n){if(mode==='map'){map.setZoom(map.getZoom()+(n>1?1:-1));return}scaleFactor=Math.max(.7,Math.min(3,scaleFactor*n));draw()}$('zoomIn').onclick=()=>zoom(1.25);$('zoomOut').onclick=()=>zoom(.8);svg.on('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.1:.9)},{passive:false});let node=$('globe');node.addEventListener('pointerdown',e=>{node.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);lastDist=0});node.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;let old=pointers.get(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===1){rotation[0]+=(e.clientX-old[0])*.35;rotation[1]=Math.max(-90,Math.min(90,rotation[1]-(e.clientY-old[1])*.35));draw()}else if(pointers.size===2){let a=[...pointers.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(lastDist)zoom(d/lastDist);lastDist=d}});for(let type of ['pointerup','pointercancel'])node.addEventListener(type,e=>{pointers.delete(e.pointerId);lastDist=0});window.addEventListener('resize',draw);fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()).then(data=>{land=topojson.feature(data,data.objects.countries);draw()}).catch(()=>{$('detail').insertAdjacentText('beforeend',' World map outlines could not be loaded; the event list remains available.')});render();
+</script></body></html>
