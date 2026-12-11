@@ -43,8 +43,8 @@ footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem;
 </section>
 <section>
 <h2>How positions are computed</h2>
-<p>Planetary positions use the JPL Table 1 orbital elements and a Kepler solve. The Moon and Sun use the main terms described by Jean Meeus, with a delta-T correction. Io, Europa, Ganymede, and Callisto use orbits fitted against JPL Horizons reference dates. These are approximations, not spacecraft navigation products.</p>
-<p class="note">The planetary element set is intended for 1800–2050. Dates outside that interval are shown as illustrations with an in-app warning. The original Earth-to-Sun view is geocentric. The Earth-shadow view uses the Atlas Astronomy Engine calculations, physical Sun/Moon radii and an ellipsoidal WGS84 Earth to show the shadow footprint.</p>
+<p>Planetary positions use the JPL Table 1 orbital elements and a Kepler solve. The Sun, Earth, Moon, Earth rotation and eclipse shadow use the same Astronomy Engine state. The other planets retain the JPL element model. Io, Europa, Ganymede, and Callisto use orbits fitted against JPL Horizons reference dates. These are approximations, not spacecraft navigation products.</p>
+<p class="note">The planetary element set is intended for 1800–2050. Dates outside that interval are shown as illustrations with an in-app warning. The original Earth-to-Sun view is geocentric. The Moon’s shadow is shaded directly on the existing Earth. Its calculation uses physical Sun/Moon radii and an ellipsoidal WGS84 surface, independently of the enlarged display scale.</p>
 </section>
 <section>
 <h2>Eclipse catalog</h2>
@@ -54,14 +54,15 @@ footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem;
 </section>
 <section>
 <h2>Earth shadow and city search</h2>
-<p>The Earth-shadow, alignment-cone and Moon camera views port the renderer from <a href="https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/previews/orrery-sky-eclipse/">The Atlas: Solar System &amp; Sky</a>. Its umbra, penumbra, antumbra and surface darkening share this instrument’s time controls. The eclipse view uses Astronomy Engine; the original planetary view retains its existing approximations. Use one-minute-per-second playback to follow an eclipse.</p>
+<p>The shadow calculation is adapted from <a href="https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/previews/orrery-sky-eclipse/">The Atlas: Solar System &amp; Sky</a> and shades the original Earth material. There is one scene, Earth, camera and clock. The Moon’s penumbra and dark umbra move across Earth’s texture as time advances, in both scale settings. Select a solar eclipse and use “Replay eclipse across Earth” for a three-hour passage at one simulated minute per second.</p>
+<p>ʻOumuamua shares that scene and clock, using the existing Atlas two-body hyperbolic orbit approximation. Its marker is enlarged for visibility. The body-focus menu moves the camera without changing scenes.</p>
 <p>City search uses <a href="https://github.com/komoot/photon">Photon</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap data</a>, with explicit search submissions and session caching. It returns possible places for you to select. Predictions use that point at sea level and search the next 100 years from today, reporting the next solar eclipse and next total eclipse. They do not search surrounding travel areas. Atmospheric conditions, terrain and lunar limb relief are not modeled.</p>
 <p>The globe’s observer readout is geometric; the local event search includes Astronomy Engine’s refraction treatment. These can differ near the horizon. Long-range predicted times are model dependent. The public Photon demo endpoint is intended for occasional searches; a production instance can be configured with the place browser’s <code>data-geocoder</code> attribute.</p>
 <p>Texture and software credits are preserved in the <a href="https://github.com/qv4rk/V/blob/main/orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/CREDITS.md">donor credits</a>.</p>
 </section>
 <section>
-<h2>Dated checks</h2>
-<p>The source repository includes an independent <code>check.mjs</code> harness and Horizons fixtures. Selected angular separations and distances from its published event checks:</p>
+<h2>Original model reference checks</h2>
+<p>The source repository includes an independent <code>check.mjs</code> harness and Horizons fixtures. The table below records the original model’s published checks; these values have not been re-measured after synchronizing Sun, Earth and Moon with Astronomy Engine:</p>
 <div class="scroll"><table>
 <thead><tr><th>Event (UT)</th><th>Reference</th><th>Orrery</th></tr></thead>
 <tbody>
@@ -76,7 +77,7 @@ footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem;
 <section>
 <h2>Sources and limits</h2>
 <p>The <a href="https://github.com/qv4rk/GrokBotPlayground/tree/main/atlas-cosmogram/proposals/scale-orrery/">source code</a>, <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/proposals/scale-orrery/README.md">technical README</a>, and <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/proposals/scale-orrery/check.mjs">check harness</a> document the calculations and fixtures. Planetary elements come from <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">JPL Solar System Dynamics</a>; the 18 historical presets cite the <a href="https://eclipse.gsfc.nasa.gov/">NASA Eclipse Web Site</a>. The full 23,992-event catalog is generated with Astronomy Engine by <a href="https://github.com/qv4rk/V/blob/main/tools/build_eclipses.js">our catalog builder</a>; it is not the NASA Five Millennium Canon. Earth and Moon textures are credited in the <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/js/textures.js">texture catalog</a>.</p>
-<p>Most planet surfaces are generated color maps, not photographic planetary maps. Jupiter's moons follow circular fitted orbits, so their transits and eclipses are not predicted here. Lunar eclipses appear in the readout without a rendered Earth shadow. Missions and the Earth-to-map transition are separate work and are not present in this instrument.</p>
+<p>Most planet surfaces are generated color maps, not photographic planetary maps. Jupiter's moons follow circular fitted orbits, so their transits and eclipses are not predicted here. Lunar eclipses appear in the readout without a rendered Earth shadow. Additional comet and spacecraft trajectories are not yet included.</p>
 </section>
 </main>
 <footer><a href="/orrery/">Return to the Scale Orrery</a></footer>
