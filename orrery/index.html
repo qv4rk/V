@@ -75,11 +75,7 @@
       <div class="row">
         <select id="eclipse" aria-label="Eclipse presets"><option value="">Eclipse presets…</option></select>
       </div>
-      <div class="row">
-        <select id="shadow-view" aria-label="View">
-          <option value="">Solar system</option><option value="overhead">Earth &amp; Moon’s shadow</option><option value="alignment">Umbra cone · alignment</option><option value="moon">Earth from Moon</option>
-        </select>
-      </div>
+      <div class="row"><button type="button" id="replay-eclipse" class="ghost" disabled>Replay eclipse across Earth</button></div>
       <p id="shadow-status" class="note" role="status"></p>
       <details id="place-browser" data-geocoder="https://photon.komoot.io/api/">
         <summary>Find eclipses at your city</summary>
@@ -119,18 +115,21 @@
           <option value="saturn">Saturn</option>
           <option value="uranus">Uranus</option>
           <option value="neptune">Neptune</option>
+          <option value="oumuamua">ʻOumuamua</option>
         </select>
       </div>
+      <p id="body-note" class="note"></p>
       <p id="moon-label" class="note"></p>
       <p id="mode-label" class="note"></p>
       <p id="range-label" class="note"></p>
-      <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Pick a solar eclipse and do the same to see the Moon on the Sun, seen from Earth's centre. Drag to orbit, scroll to zoom. Times are UT.</p>
+      <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Select a solar eclipse to focus Earth, then replay its moving shadow. All bodies share this scene and clock. Drag to orbit, scroll to zoom. Times are UT.</p>
     </div>
   </aside>
 
   <script type="module">
-    import { EclipseScene } from './eclipse-scene.js';
-    import { ephemeris, observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
+    import { createSmallBodies } from './small-bodies.mjs';
+    import { createEarthShadow } from './earth-shadow.mjs';
+    import { observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
     import { mountPlaceSearch } from './place-search.mjs';
     import { mountCatalog } from './eclipse-catalog.mjs';
     import * as THREE from 'three';
@@ -165,6 +164,10 @@
 
       const orrery = new ScaleOrrery();
       scene.add(orrery.group);
+      const earthShadow = createEarthShadow(orrery);
+      const smallBodies = createSmallBodies(scene);
+      const bodyPosition = id => smallBodies.has(id) ? smallBodies.position(id) : orrery.bodyPosition(id);
+      const bodyRadius = id => smallBodies.has(id) ? smallBodies.radius(id) : orrery.bodyRadius(id);
 
       const OVERVIEW = new THREE.Vector3(0, 70, 120);
       camera.position.copy(OVERVIEW);
@@ -172,7 +175,7 @@
 
       let jd = dateToJulianDay(1882, 12, 6, 17, 6);
       let playing = false;
-      let shadow = null, shadowMode = '', selectedPlace = null;
+      let selectedPlace = null, eclipsePeak = null, replayEnd = null;
       let focus = '';
       let mode = 'visible';
       const lastFocusPos = new THREE.Vector3();
@@ -190,7 +193,7 @@
         const ok = inValidRange(jd);
         $('range-label').textContent = ok
           ? 'Elements valid 1800–2050 (JPL Table 1).'
-          : 'Outside 1800–2050: planets drift and are illustration. Sun, Earth and Moon follow Meeus and stay within about 0.1°.';
+          : 'Outside 1800–2050: planets drift and are illustration. Sun, Earth, Moon and shadow use Astronomy Engine; long-range dates are approximate.';
         $('range-label').classList.toggle('warn', !ok);
         const g = eclipseGeometry(jd);
         const phase = g.phaseAngle < 180 ? 'waxing' : 'waning';
@@ -201,35 +204,19 @@
       }
 
       function updateShadow() {
-        if (!shadowMode) return;
-        const state = ephemeris(new Date((jd - 2440587.5) * 86400000));
-        shadow.update(state, selectedPlace?.lat ?? 0, selectedPlace?.lon ?? 0);
-        shadow.beacon.visible = Boolean(selectedPlace);
-        shadow.cones.visible = shadowMode === 'alignment';
-        shadow.footprint.visible = true;
+        const state = earthShadow.update(jd);
         const local = selectedPlace ? atPoint(state, observer(state, selectedPlace.lat, selectedPlace.lon)) : null;
         $('shadow-status').textContent = local
           ? `${selectedPlace.name}: ${local.kind} · ${(local.obscuration * 100).toFixed(1)}% covered`
-          : 'Physical Earth–Moon scale · umbra and penumbra · drag to orbit';
-      }
-      function showShadow(kind) {
-        shadowMode = kind;
-        $('shadow-view').value = kind;
-        if (!kind) {
-          $('shadow-status').textContent = '';
-          camera.near = 1e-6; camera.far = 20000;
-          frameFocus(); return;
-        }
-        shadow ||= new EclipseScene();
-        updateShadow();
-        shadow.frame(kind, camera, controls);
+          : 'Eclipse shadows follow the Moon on this Earth in both scale settings.';
       }
       function setJd(next) {
         if (!Number.isFinite(next)) return;
         jd = next;
         orrery.setJulianDay(jd);
+        smallBodies.update(jd);
         showDate();
-        if (shadowMode) updateShadow();
+        updateShadow();
       }
 
       function setFov(deg) {
@@ -238,15 +225,14 @@
       }
 
       function frameFocus() {
-        if (shadowMode) { shadow.frame(shadowMode, camera, controls); return; }
         setFov(45);
         if (!focus) {
           controls.target.set(0, 0, 0);
           camera.position.copy(OVERVIEW);
           return;
         }
-        const p = orrery.bodyPosition(focus);
-        const r = orrery.bodyRadius(focus);
+        const p = bodyPosition(focus);
+        const r = bodyRadius(focus);
         // Look from the Sun's side for planets so the lit face shows.
         const dir = focus === 'sun' ? new THREE.Vector3(0, 0.4, 1) : p.clone().normalize().negate().add(new THREE.Vector3(0, 0.25, 0));
         controls.target.copy(p);
@@ -258,7 +244,6 @@
       // globe's faces point outward, so from inside it draws nothing. The
       // centre matters: two Earth radii up moves the Moon by about 2 degrees.
       function earthTowardSun() {
-        if (shadowMode) showShadow('');
         if (mode !== 'true') $('scale').click();
         focus = '';
         $('focus').value = '';
@@ -270,38 +255,40 @@
 
       setJd(jd);
       $('mode-label').textContent = orrery.setScaleMode(mode);
+      updateShadow();
 
       $('when').addEventListener('change', (ev) => {
         const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(ev.target.value);
         if (!m) return;
+        replayEnd = null;
         setJd(dateToJulianDay(+m[1], +m[2], +m[3], +m[4], +m[5]));
         if (focus) frameFocus();
       });
       $('play').addEventListener('click', () => {
+        replayEnd = null;
         playing = !playing;
         $('play').textContent = playing ? 'Pause' : 'Play';
       });
       $('scale').addEventListener('click', () => {
-        if (shadowMode) showShadow('');
         mode = mode === 'visible' ? 'true' : 'visible';
         $('mode-label').textContent = orrery.setScaleMode(mode);
+        updateShadow();
         $('scale').textContent = mode === 'visible' ? 'Show true scale' : 'Show visible scale';
         frameFocus();
       });
       $('focus').addEventListener('change', (ev) => {
-        if (shadowMode) showShadow('');
         focus = ev.target.value;
+        $('body-note').textContent = smallBodies.has(focus) ? smallBodies.description : '';
         frameFocus();
       });
       $('sunview').addEventListener('click', earthTowardSun);
-      $('shadow-view').addEventListener('change', ev => showShadow(ev.target.value));
       mountPlaceSearch($('place-browser'), event => {
         selectedPlace = event;
         $('eclipse').value = ''; $('catalog-event').value = '';
         $('preset-note').textContent = ''; $('catalog-detail').textContent = '';
         chooseEclipse(event.jd);
         $('speed').value = '0.0006944444444444445';
-        showShadow('overhead');
+        frameEclipse();
       });
       fetch('../orrery-lab/src/atlas-cosmogram/data/eclipses.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((list) => {
         for (const e of list) {
@@ -313,23 +300,44 @@
           $('eclipse').appendChild(o);
         }
       }).catch(() => { $('preset-note').textContent = 'Historical presets unavailable. Reload to retry.'; });
+      function frameEclipse() {
+        focus = 'earth'; $('focus').value = focus; frameFocus();
+        const center = earthShadow.center();
+        const site = selectedPlace || center;
+        if (site) {
+          camera.position.copy(orrery.bodyPosition('earth')).add(earthShadow.direction(site.lat,site.lon).multiplyScalar(orrery.bodyRadius('earth') * 4));
+        }
+      }
       function chooseEclipse(next) {
+        eclipsePeak = next; replayEnd = null;
+        $('replay-eclipse').disabled = false;
+        $('speed').value = '0.0006944444444444445';
         setJd(next);
         playing = false;
         $('play').textContent = 'Play';
-        if (focus || shadowMode) frameFocus();
+        frameEclipse();
       }
       $('eclipse').addEventListener('change', (ev) => {
         if (!ev.target.value) return;
+        selectedPlace = null;
         $('catalog-event').value = '';
         $('catalog-detail').textContent = '';
         $('preset-note').textContent = ev.target.selectedOptions[0].dataset.note;
         chooseEclipse(Number(ev.target.value));
       });
       mountCatalog($('catalog-browser'), next => {
+        selectedPlace = null;
         $('eclipse').value = '';
         $('preset-note').textContent = '';
         chooseEclipse(next);
+      });
+      $('replay-eclipse').addEventListener('click', () => {
+        if (eclipsePeak === null) return;
+        setJd(eclipsePeak); frameEclipse();
+        setJd(eclipsePeak - 90 / 1440);
+        replayEnd = eclipsePeak + 90 / 1440;
+        $('speed').value = '0.0006944444444444445';
+        playing = true; $('play').textContent = 'Pause';
       });
       $('collapse').addEventListener('click', () => $('panel-orrery').classList.toggle('collapsed'));
       window.addEventListener('resize', () => {
@@ -349,17 +357,20 @@
       const clock = new THREE.Clock();
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
-        if (playing) setJd(jd + dt * Number($('speed').value));
-        if (focus && !shadowMode) {
+        if (playing) {
+          setJd(jd + dt * Number($('speed').value));
+          if (replayEnd !== null && jd >= replayEnd) { playing = false; replayEnd = null; $('play').textContent = 'Play'; }
+        }
+        if (focus) {
           // Carry the camera along with the focused body.
-          const p = orrery.bodyPosition(focus);
+          const p = bodyPosition(focus);
           const delta = p.clone().sub(lastFocusPos);
           camera.position.add(delta);
           controls.target.add(delta);
           lastFocusPos.copy(p);
         }
         controls.update();
-        renderer.render(shadowMode ? shadow.scene : scene, camera);
+        renderer.render(scene, camera);
       });
     } catch (err) {
       console.error(err);
