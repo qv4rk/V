@@ -7,7 +7,7 @@
   <meta name="description" content="Explore the solar system in visible and true scale, with lunar geometry, eclipse dates, and an Earth-to-Sun view." />
   <link rel="stylesheet" href="https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/css/styles.css" />
   <style>
-    .panel-orrery { left: 1rem; bottom: 1rem; }
+    .panel-orrery { left: 1rem; bottom: 1rem; max-height: calc(100dvh - 5rem); overflow-y: auto; }
     .row { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; align-items: center; }
     .row > * { flex: 1; }
     .row input, .row select {
@@ -73,6 +73,20 @@
       <div class="row">
         <select id="eclipse" aria-label="Eclipse presets"><option value="">Eclipse presets…</option></select>
       </div>
+      <details id="catalog-browser">
+        <summary>Full eclipse catalog</summary>
+        <p class="note">Astronomy Engine · 23,992 events. Year 0 = 1 BCE; −1 = 2 BCE. Leave year blank for all years.</p>
+        <div class="row">
+          <input id="catalog-year" type="number" step="1" value="2024" aria-label="Astronomical year" placeholder="All years" />
+          <select id="catalog-body" aria-label="Eclipse body"><option value="">Solar + lunar</option><option value="S">Solar</option><option value="L">Lunar</option></select>
+          <select id="catalog-kind" aria-label="Eclipse type"><option value="">All types</option><option>total</option><option>annular</option><option>partial</option><option>penumbral</option><option>hybrid</option></select>
+        </div>
+        <div class="row"><select id="catalog-event" aria-label="Catalog eclipse" disabled><option>Loading…</option></select></div>
+        <div class="row"><button type="button" class="ghost" id="catalog-prev" disabled>Previous</button><button type="button" class="ghost" id="catalog-next" disabled>Next</button></div>
+        <p id="catalog-status" class="note" role="status">Loading eclipse catalog…</p>
+        <p id="catalog-detail" class="note"></p>
+      </details>
+      <p id="preset-note" class="note"></p>
       <div class="row">
         <select id="focus" aria-label="Focus on body">
           <option value="">Whole system</option>
@@ -100,6 +114,7 @@
   </aside>
 
   <script type="module">
+    import { mountCatalog } from './eclipse-catalog.mjs';
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { ScaleOrrery } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/proposals/scale-orrery/orrery.js';
@@ -163,7 +178,7 @@
         const illum = Math.round(50 * (1 - Math.cos(g.phaseAngle * Math.PI / 180)));
         $('moon-label').textContent =
           `Moon ${illum}% lit, ${phase} · ${g.solarSep.toFixed(2)}° from the Sun · ${g.lunarSep.toFixed(2)}° from Earth's shadow` +
-          (g.solarSep < 1.58 ? ' · solar eclipse' : g.lunarSep < 1.6 ? ' · lunar eclipse' : '');
+          (g.solarSep < 1.58 ? ' · possible solar alignment' : g.lunarSep < 1.6 ? ' · possible lunar alignment' : '');
       }
 
       function setJd(next) {
@@ -230,21 +245,33 @@
         frameFocus();
       });
       $('sunview').addEventListener('click', earthTowardSun);
-      fetch('https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/data/eclipses.json').then((r) => r.json()).then((list) => {
+      fetch('../orrery-lab/src/atlas-cosmogram/data/eclipses.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((list) => {
         for (const e of list) {
           const o = document.createElement('option');
           o.value = String(e.jd);
+          o.dataset.note = `${e.note} Place names describe this event, not a city's recurrence cycle.`;
           const y = e.year < 1 ? `${1 - e.year} BCE` : `${e.year}`;
           o.textContent = `${e.name} (${y}, ${e.type})`;
           $('eclipse').appendChild(o);
         }
-      }).catch(() => {});
-      $('eclipse').addEventListener('change', (ev) => {
-        if (!ev.target.value) return;
-        setJd(Number(ev.target.value));
+      }).catch(() => { $('preset-note').textContent = 'Historical presets unavailable. Reload to retry.'; });
+      function chooseEclipse(next) {
+        setJd(next);
         playing = false;
         $('play').textContent = 'Play';
         if (focus) frameFocus();
+      }
+      $('eclipse').addEventListener('change', (ev) => {
+        if (!ev.target.value) return;
+        $('catalog-event').value = '';
+        $('catalog-detail').textContent = '';
+        $('preset-note').textContent = ev.target.selectedOptions[0].dataset.note;
+        chooseEclipse(Number(ev.target.value));
+      });
+      mountCatalog($('catalog-browser'), next => {
+        $('eclipse').value = '';
+        $('preset-note').textContent = '';
+        chooseEclipse(next);
       });
       $('collapse').addEventListener('click', () => $('panel-orrery').classList.toggle('collapsed'));
       window.addEventListener('resize', () => {

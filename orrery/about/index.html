@@ -47,6 +47,12 @@ footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem;
 <p class="note">The planetary element set is intended for 1800–2050. Dates outside that interval are shown as illustrations with an in-app warning. Eclipse geometry is geocentric; it does not map a local path of totality.</p>
 </section>
 <section>
+<h2>Eclipse catalog</h2>
+<p>The full catalog adds solar and lunar events from 2002 BCE through 3000 CE, with filters by astronomical year, body and type. Its earliest two records precede the intended 2000 BCE starting year. Catalog dates use the proleptic Gregorian calendar; the scene uses Julian calendar dates before October 15, 1582. Both refer to the same instant via Julian Day. Event selection pauses playback.</p>
+<p>Named presets describe individual historical events. A region or city name does not imply periodic totality there. The approximately 54-year exeligmos returns a related eclipse toward similar longitude, while the path shifts in latitude. See <a href="https://eclipse.gsfc.nasa.gov/SEsaros/SEperiodicity.html">NASA's explanation of eclipse cycles</a>.</p>
+<p>The catalog supplies global event times, not city visibility or totality boundaries. A total solar event need not look total from Earth's center. Catalog coverage does not extend the accuracy range of the existing planetary model.</p>
+</section>
+<section>
 <h2>Dated checks</h2>
 <p>The source repository includes an independent <code>check.mjs</code> harness and Horizons fixtures. Selected angular separations and distances from its published event checks:</p>
 <div class="scroll"><table>
@@ -62,7 +68,7 @@ footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem;
 </section>
 <section>
 <h2>Sources and limits</h2>
-<p>The <a href="https://github.com/qv4rk/GrokBotPlayground/tree/main/atlas-cosmogram/proposals/scale-orrery/">source code</a>, <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/proposals/scale-orrery/README.md">technical README</a>, and <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/proposals/scale-orrery/check.mjs">check harness</a> document the calculations and fixtures. Planetary elements come from <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">JPL Solar System Dynamics</a>; the eclipse catalog is from <a href="https://eclipse.gsfc.nasa.gov/">NASA Eclipse Web Site</a>. Earth and Moon textures are credited in the <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/js/textures.js">texture catalog</a>.</p>
+<p>The <a href="https://github.com/qv4rk/GrokBotPlayground/tree/main/atlas-cosmogram/proposals/scale-orrery/">source code</a>, <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/proposals/scale-orrery/README.md">technical README</a>, and <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/proposals/scale-orrery/check.mjs">check harness</a> document the calculations and fixtures. Planetary elements come from <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">JPL Solar System Dynamics</a>; the 18 historical presets cite the <a href="https://eclipse.gsfc.nasa.gov/">NASA Eclipse Web Site</a>. The full 23,992-event catalog is generated with Astronomy Engine by <a href="https://github.com/qv4rk/V/blob/main/tools/build_eclipses.js">our catalog builder</a>; it is not the NASA Five Millennium Canon. Earth and Moon textures are credited in the <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/js/textures.js">texture catalog</a>.</p>
 <p>Most planet surfaces are generated color maps, not photographic planetary maps. Jupiter's moons follow circular fitted orbits, so their transits and eclipses are not predicted here. Lunar eclipses appear in the readout without a rendered Earth shadow. Missions and the Earth-to-map transition are separate work and are not present in this instrument.</p>
 </section>
 </main>
