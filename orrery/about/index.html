@@ -44,13 +44,20 @@ footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem;
 <section>
 <h2>How positions are computed</h2>
 <p>Planetary positions use the JPL Table 1 orbital elements and a Kepler solve. The Moon and Sun use the main terms described by Jean Meeus, with a delta-T correction. Io, Europa, Ganymede, and Callisto use orbits fitted against JPL Horizons reference dates. These are approximations, not spacecraft navigation products.</p>
-<p class="note">The planetary element set is intended for 1800–2050. Dates outside that interval are shown as illustrations with an in-app warning. Eclipse geometry is geocentric; it does not map a local path of totality.</p>
+<p class="note">The planetary element set is intended for 1800–2050. Dates outside that interval are shown as illustrations with an in-app warning. The original Earth-to-Sun view is geocentric. The Earth-shadow view uses the Atlas Astronomy Engine calculations, physical Sun/Moon radii and an ellipsoidal WGS84 Earth to show the shadow footprint.</p>
 </section>
 <section>
 <h2>Eclipse catalog</h2>
 <p>The full catalog adds solar and lunar events from 2002 BCE through 3000 CE, with filters by astronomical year, body and type. Its earliest two records precede the intended 2000 BCE starting year. Catalog dates use the proleptic Gregorian calendar; the scene uses Julian calendar dates before October 15, 1582. Both refer to the same instant via Julian Day. Event selection pauses playback.</p>
 <p>Named presets describe individual historical events. A region or city name does not imply periodic totality there. The approximately 54-year exeligmos returns a related eclipse toward similar longitude, while the path shifts in latitude. See <a href="https://eclipse.gsfc.nasa.gov/SEsaros/SEperiodicity.html">NASA's explanation of eclipse cycles</a>.</p>
 <p>The catalog supplies global event times, not city visibility or totality boundaries. A total solar event need not look total from Earth's center. Catalog coverage does not extend the accuracy range of the existing planetary model.</p>
+</section>
+<section>
+<h2>Earth shadow and city search</h2>
+<p>The Earth-shadow, alignment-cone and Moon camera views port the renderer from <a href="https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/previews/orrery-sky-eclipse/">The Atlas: Solar System &amp; Sky</a>. Its umbra, penumbra, antumbra and surface darkening share this instrument’s time controls. The eclipse view uses Astronomy Engine; the original planetary view retains its existing approximations. Use one-minute-per-second playback to follow an eclipse.</p>
+<p>City search uses <a href="https://github.com/komoot/photon">Photon</a> and <a href="https://www.openstreetmap.org/copyright">OpenStreetMap data</a>, with explicit search submissions and session caching. It returns possible places for you to select. Predictions use that point at sea level and search the next 100 years from today, reporting the next solar eclipse and next total eclipse. They do not search surrounding travel areas. Atmospheric conditions, terrain and lunar limb relief are not modeled.</p>
+<p>The globe’s observer readout is geometric; the local event search includes Astronomy Engine’s refraction treatment. These can differ near the horizon. Long-range predicted times are model dependent. The public Photon demo endpoint is intended for occasional searches; a production instance can be configured with the place browser’s <code>data-geocoder</code> attribute.</p>
+<p>Texture and software credits are preserved in the <a href="https://github.com/qv4rk/V/blob/main/orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/CREDITS.md">donor credits</a>.</p>
 </section>
 <section>
 <h2>Dated checks</h2>

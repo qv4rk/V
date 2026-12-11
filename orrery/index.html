@@ -7,6 +7,7 @@
   <meta name="description" content="Explore the solar system in visible and true scale, with lunar geometry, eclipse dates, and an Earth-to-Sun view." />
   <link rel="stylesheet" href="https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/css/styles.css" />
   <style>
+    #place-results button, #place-events button { display:block; width:100%; margin:.4rem 0; text-align:left; white-space:normal; }
     .panel-orrery { left: 1rem; bottom: 1rem; max-height: calc(100dvh - 5rem); overflow-y: auto; }
     .row { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; align-items: center; }
     .row > * { flex: 1; }
@@ -58,6 +59,7 @@
       <div class="row">
         <button type="button" id="play" class="ghost">Play</button>
         <select id="speed" aria-label="Days per second">
+          <option value="0.0006944444444444445">1 minute/s</option>
           <option value="1">1 day/s</option>
           <option value="10" selected>10 days/s</option>
           <option value="100">100 days/s</option>
@@ -73,6 +75,19 @@
       <div class="row">
         <select id="eclipse" aria-label="Eclipse presets"><option value="">Eclipse presets…</option></select>
       </div>
+      <div class="row">
+        <select id="shadow-view" aria-label="View">
+          <option value="">Solar system</option><option value="overhead">Earth &amp; Moon’s shadow</option><option value="alignment">Umbra cone · alignment</option><option value="moon">Earth from Moon</option>
+        </select>
+      </div>
+      <p id="shadow-status" class="note" role="status"></p>
+      <details id="place-browser" data-geocoder="https://photon.komoot.io/api/">
+        <summary>Find eclipses at your city</summary>
+        <form><div class="row"><input id="place-query" type="search" aria-label="City or place" placeholder="City, region or country" required minlength="2" /><button type="submit" class="ghost">Search</button></div></form>
+        <p class="note">Typo-tolerant place search. Searches the next 100 years from today at the selected point; surrounding travel areas are not searched.</p>
+        <div id="place-results"></div><p id="place-status" class="note" role="status"></p><div id="place-events"></div>
+        <p class="note">Place search: <a href="https://photon.komoot.io/">Photon</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Search text is sent to Photon.</p>
+      </details>
       <details id="catalog-browser">
         <summary>Full eclipse catalog</summary>
         <p class="note">Astronomy Engine · 23,992 events. Year 0 = 1 BCE; −1 = 2 BCE. Leave year blank for all years.</p>
@@ -114,6 +129,9 @@
   </aside>
 
   <script type="module">
+    import { EclipseScene } from './eclipse-scene.js';
+    import { ephemeris, observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
+    import { mountPlaceSearch } from './place-search.mjs';
     import { mountCatalog } from './eclipse-catalog.mjs';
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -154,6 +172,7 @@
 
       let jd = dateToJulianDay(1882, 12, 6, 17, 6);
       let playing = false;
+      let shadow = null, shadowMode = '', selectedPlace = null;
       let focus = '';
       let mode = 'visible';
       const lastFocusPos = new THREE.Vector3();
@@ -181,10 +200,36 @@
           (g.solarSep < 1.58 ? ' · possible solar alignment' : g.lunarSep < 1.6 ? ' · possible lunar alignment' : '');
       }
 
+      function updateShadow() {
+        if (!shadowMode) return;
+        const state = ephemeris(new Date((jd - 2440587.5) * 86400000));
+        shadow.update(state, selectedPlace?.lat ?? 0, selectedPlace?.lon ?? 0);
+        shadow.beacon.visible = Boolean(selectedPlace);
+        shadow.cones.visible = shadowMode === 'alignment';
+        shadow.footprint.visible = true;
+        const local = selectedPlace ? atPoint(state, observer(state, selectedPlace.lat, selectedPlace.lon)) : null;
+        $('shadow-status').textContent = local
+          ? `${selectedPlace.name}: ${local.kind} · ${(local.obscuration * 100).toFixed(1)}% covered`
+          : 'Physical Earth–Moon scale · umbra and penumbra · drag to orbit';
+      }
+      function showShadow(kind) {
+        shadowMode = kind;
+        $('shadow-view').value = kind;
+        if (!kind) {
+          $('shadow-status').textContent = '';
+          camera.near = 1e-6; camera.far = 20000;
+          frameFocus(); return;
+        }
+        shadow ||= new EclipseScene();
+        updateShadow();
+        shadow.frame(kind, camera, controls);
+      }
       function setJd(next) {
+        if (!Number.isFinite(next)) return;
         jd = next;
         orrery.setJulianDay(jd);
         showDate();
+        if (shadowMode) updateShadow();
       }
 
       function setFov(deg) {
@@ -193,6 +238,7 @@
       }
 
       function frameFocus() {
+        if (shadowMode) { shadow.frame(shadowMode, camera, controls); return; }
         setFov(45);
         if (!focus) {
           controls.target.set(0, 0, 0);
@@ -212,6 +258,7 @@
       // globe's faces point outward, so from inside it draws nothing. The
       // centre matters: two Earth radii up moves the Moon by about 2 degrees.
       function earthTowardSun() {
+        if (shadowMode) showShadow('');
         if (mode !== 'true') $('scale').click();
         focus = '';
         $('focus').value = '';
@@ -235,16 +282,27 @@
         $('play').textContent = playing ? 'Pause' : 'Play';
       });
       $('scale').addEventListener('click', () => {
+        if (shadowMode) showShadow('');
         mode = mode === 'visible' ? 'true' : 'visible';
         $('mode-label').textContent = orrery.setScaleMode(mode);
         $('scale').textContent = mode === 'visible' ? 'Show true scale' : 'Show visible scale';
         frameFocus();
       });
       $('focus').addEventListener('change', (ev) => {
+        if (shadowMode) showShadow('');
         focus = ev.target.value;
         frameFocus();
       });
       $('sunview').addEventListener('click', earthTowardSun);
+      $('shadow-view').addEventListener('change', ev => showShadow(ev.target.value));
+      mountPlaceSearch($('place-browser'), event => {
+        selectedPlace = event;
+        $('eclipse').value = ''; $('catalog-event').value = '';
+        $('preset-note').textContent = ''; $('catalog-detail').textContent = '';
+        chooseEclipse(event.jd);
+        $('speed').value = '0.0006944444444444445';
+        showShadow('overhead');
+      });
       fetch('../orrery-lab/src/atlas-cosmogram/data/eclipses.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((list) => {
         for (const e of list) {
           const o = document.createElement('option');
@@ -259,7 +317,7 @@
         setJd(next);
         playing = false;
         $('play').textContent = 'Play';
-        if (focus) frameFocus();
+        if (focus || shadowMode) frameFocus();
       }
       $('eclipse').addEventListener('change', (ev) => {
         if (!ev.target.value) return;
@@ -292,7 +350,7 @@
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
         if (playing) setJd(jd + dt * Number($('speed').value));
-        if (focus) {
+        if (focus && !shadowMode) {
           // Carry the camera along with the focused body.
           const p = orrery.bodyPosition(focus);
           const delta = p.clone().sub(lastFocusPos);
@@ -301,7 +359,7 @@
           lastFocusPos.copy(p);
         }
         controls.update();
-        renderer.render(scene, camera);
+        renderer.render(shadowMode ? shadow.scene : scene, camera);
       });
     } catch (err) {
       console.error(err);

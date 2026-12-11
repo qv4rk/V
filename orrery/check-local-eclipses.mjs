@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { nextLocalEclipses } from './local-eclipses.mjs';
+import { normalizePlaces } from './place-search.mjs';
+const ny = nextLocalEclipses(40.7128, -74.006, '2024-01-01T00:00:00Z');
+assert.equal(ny.next.kind, 'partial');
+assert(ny.next.peak.startsWith('2024-04-08'));
+assert(Math.abs(ny.next.obscuration - .9) < .005);
+assert(ny.total.peak.startsWith('2079-05-01'));
+const dallas = nextLocalEclipses(32.7767, -96.797, '2024-01-01T00:00:00Z');
+assert.equal(dallas.next.kind, 'total');
+assert(dallas.next.peak.startsWith('2024-04-08T18:42'));
+assert(dallas.next.duration > 230 && dallas.next.duration < 245);
+assert.equal(nextLocalEclipses(40.7128, -74.006, '2024-01-01T00:00:00Z', 1).total, null);
+assert.throws(() => nextLocalEclipses(91, 0, '2024-01-01'));
+assert.throws(() => nextLocalEclipses(0, 0, 'bad date'));
+assert.deepEqual(normalizePlaces([{geometry:{type:'Point',coordinates:[-74,40.7]},properties:{name:'New York',city:'New York',country:'United States'}}]), [{name:'New York, United States',lat:40.7,lon:-74}]);
+assert.deepEqual(normalizePlaces([{geometry:{type:'Point',coordinates:[0,999]}}]), []);
+console.log('PASS: NYC partial/2079 total, Dallas total and duration, bounded search, invalid input, OSM coordinates and labels.');
