@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mars Catcher · Entry Lab</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#10131c;color:#eeeaf4;font:16px/1.55 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px 5vw 80px}header{border-bottom:1px solid #596074;padding-bottom:20px}small,.muted{color:#bab5c5}header small{letter-spacing:.15em;color:#dfaa95}h1{font-size:clamp(36px,7vw,76px);letter-spacing:-.06em;line-height:1;margin:18px 0}h2,h3{line-height:1.2}section,details{border:1px solid #424453;border-radius:12px;margin:16px 0;padding:18px;background:#191d29}summary{cursor:pointer;font-weight:650}a{color:#d4bfff}nav{display:flex;gap:18px;flex-wrap:wrap;padding:12px 0}button{font:inherit;color:#191222;background:#dac4ff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:650;margin:5px 6px 5px 0}button:disabled{opacity:.55}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}label{font-size:14px;color:#d6d3de}input{display:block;width:100%;font:16px ui-monospace,monospace;background:#10131c;color:white;padding:9px;border:1px solid #5b6074;border-radius:6px}strong{color:#e6c4ac}code{display:block;background:#111520;border-radius:6px;padding:10px;color:#dcc5ff;white-space:pre-wrap;overflow-wrap:anywhere}svg{width:100%;height:auto;display:block}#verdict{font-weight:650;color:#f0c2a7}.metric{border-left:2px solid #b69bd8;padding-left:12px}.metric b{display:block;font-size:22px}output{display:block}p{max-width:82ch}</style>
+<main><header><small>FEIST TECH / FLIGHT DYNAMICS</small><h1>Mars Catcher</h1><div>Work backward from touchdown to the magnetic braking corridor.</div></header>
+<nav><a href="#scenario">Scenario</a><a href="#results">Flight profile</a><a href="#swarm">Swarm</a><a href="#math">Equations</a><a href="https://github.com/qv4rk/V/tree/main/mars-catcher">Source code</a></nav>
+<form id="scenario"><section><h2>Landing target</h2><div class="grid" id="landing"></div><small>Angles are below the local horizontal when negative. Exit speed is Mars-centered. All limits and canopy properties are editable design assumptions.</small></section>
+<details open><summary>Vehicle and dual canopy</summary><div class="grid" id="vehicle"></div><small>Enter effective drag area (drag coefficient × projected area). Each canopy opens once and stays deployed. Inflation grows linearly after its deployment gates open. Replace these assumptions with measured loading, unloading and interference curves for your hysteresis design.</small></details>
+<details><summary>Magnetic corridor and reset</summary><div class="grid" id="magnetic"></div></details>
+<details><summary>Seed clusters and staging</summary><div class="grid" id="cluster"></div></details>
+<button type="button" id="example">Load large-canopy example</button><button>Run scenario</button><button type="button" id="search">Search exit conditions</button><small>Up to 27 trials around this exit, ranked by shortest eligible corridor.</small></form>
+<p id="message" role="status"></p><section id="results"><h2>Flight profile</h2><div id="verdict"></div><div class="grid" id="metrics"></div><svg id="plot" viewBox="0 0 620 208" role="img" aria-label="Simulated speed against altitude"></svg><p id="events"></p></section>
+<section id="swarm"><h2>Magnetic quicksand</h2><output id="catcher"></output><h3>Dodecahedral seed clusters</h3><output id="seed"></output><p>A dodecahedron offers 12 face directions or 20 vertex directions. Count only modules that fit the mass budget. Symmetric ejection leaves the carrier’s velocity unchanged. Released modules inherit its approach velocity. To brake this arrival, a prepositioned swarm needs a closing speed and lead distance. Freshly released clusters could seed a later encounter if they independently enter suitable Mars orbits.</p></section>
+<section id="math"><h2>Equation notebook</h2><p>SI units throughout. One MWh = 3.6 × 10⁹ J. The two models meet at the selected exit state. All magnetic forces and canopy areas are prescribed inputs.</p>
+<h3>Touchdown and canopy sizing</h3><code>m = 1000 (gross tonnes − jettisoned tonnes)
+ρ(h) = ρ₀ exp(−h/H)     H = 11,100 m
+q = ρv²/2     β = m/(CᴅA)     D = q CᴅA
+v_terminal = √[2mg/(ρ₀ CᴅA)]
+(CᴅA)_required = 2mg/(ρ₀ v_target²)
+v_terminal,after / v_terminal,before = √(m_after/m_before)</code>
+<p>For fixed drag area and density, shedding mass increases drag acceleration. Heating protection, canopy strength, inflation and landing gear still set independent limits.</p>
+<h3>Descent to the surface</h3><code>r = R + h     g = μ/r²     v = hypot(vᵣ,vₜ)
+vᵣ(0) = v_exit sin γ     vₜ(0) = v_exit cos γ
+dh/dt = vᵣ
+dvᵣ/dt = vₜ²/r − μ/r² − (D/m)vᵣ/v
+dvₜ/dt = −vᵣvₜ/r − (D/m)vₜ/v
+CᴅA(t) = body + Σ areaᵢ clamp[(t − t_open,i)/t_fill, 0, 1]
+a_drag in Earth g = D/(m g₀)</code>
+<p>Spherical, nonrotating Mars, still exponential atmosphere, zero lift, spherical terrain. R = 3,389,500 m, μ = 4.2828 × 10¹³ m³/s², g₀ = 9.80665 m/s². Midpoint integration with adaptive step at most 0.5 s and interpolated ground crossing. Both canopies require descent, speed and pressure gates. The second waits for full inflation of the first. Search varies altitude ±10 km, angle ±4°, and speed ±250 m/s. Passing requires full deployment, touchdown below the chosen speed cap (equality allowed), and peak pressure and drag acceleration within limits. Heating, wind, lift, canopy interaction, structural dynamics, terrain and failure dispersions require further modeling.</p>
+<h3>Catch, energy storage and recoil</h3><code>u = v_in − v_swarm     w = v_exit − v_swarm
+a = g_brake g₀     F = ma     T = (u − w)/a
+L = (u² − w²)/(2a)     w = √(u² − 2aL)
+J = m(u − w)     ΔK = m(u² − w²)/2     P(t) = F v_relative
+vⱼ = √[w² + (u² − w²)(1 − j/N)]
+kickⱼ = m(vⱼ₋₁ − vⱼ)/M_zone
+driftⱼ = kickⱼ [T − (u − (vⱼ₋₁ + vⱼ)/2)/a]
+E_recoil = Σ M_zone kickⱼ²/2
+E_store = η_capture (ΔK − E_recoil)</code>
+<p>Collinear speeds in a locally inertial frame. Uniform, initially comoving zones covering L/N each. Geometry, magnetic engagement range and Mars gravity during braking are omitted. A zone exceeding the departing ship’s speed fails the assumed passive handoff. Net work on the craft in any other inertial frame uses its speeds in that frame.</p>
+<h3>Earlier rigid-array and paired-launch estimates</h3><code>Δv_station = J/M     μ_red = mM/(m+M)
+E_relative = μ_red u²/2     T_match = u/[a(1+m/M)]
+L_match = u T_match/2     Δv_station,match = mu/(m+M)
+Matched symmetric launch: E_input = E_relative/η_launch
+Solar top-up = E_input − η_capture E_relative</code>
+<p>These comparison equations assume a single effective mass. Only vector-matched opposite impulses cancel total recoil. Landing runs require no return launch.</p>
+<h3>Reset and deployment geometry</h3><code>vₑ = Isp g₀     propellant ≈ J/vₑ
+F_avg = J/t_reset     E_electric = Jvₑ/(2η_thruster)
+P_solar = max(0,E_electric − E_store)/t_reset
+A_panel = P_solar/(solar flux × cell efficiency × sunlight fraction)
+N_seed = floor(m_drop/m_module)     span radius ≈ v_eject t
+h_start ≈ h_exit − L sin γ · (v_mean,Mars / v_mean,relative)
+Δv_carrier = −Σ(mⱼ Δvⱼ)/m_carrier</code>
+<p>Start-altitude estimate assumes a constant heading and swarm velocity. It is a local straight-line illustration, not an orbit solution. In the recoil equation ejection velocities are changes from the common pre-release inertial velocity. A symmetric burst cancels the vector sum. Free-flying modules need individual navigation, propulsion and an arrival epoch. Along-track reset removes velocity only. Position recovery and orbit insertion cost extra.</p>
+<p><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html">NASA Mars parameters</a> · <a href="https://www.jpl.nasa.gov/images/pia24285-perseverance-rovers-entry-descent-and-landing-profile">Perseverance flight heritage</a> · <a href="https://www.nasa.gov/mission/low-earth-orbit-flight-test-of-an-inflatable-decelerator-loftid/">LOFTID inflatable aeroshell</a></p></section></main>
+<script src="model.js"></script><script src="ui.js"></script></html>
