@@ -1,0 +1,20 @@
+#ft-reader-tools{color:#f3ebdf;font:500 15px/1.4 system-ui,sans-serif}
+#ft-reader-tools [hidden]{display:none!important}
+#ft-reader-tools button,#ft-reader-tools select{font:inherit;color:#f3ebdf;background:#22202b;border:1px solid #a8a1b4;border-radius:.55rem;min-height:44px;padding:.35rem .7rem;cursor:pointer}
+#ft-reader-tools button:focus-visible,#ft-reader-tools select:focus-visible,#ft-reader-tools input:focus-visible,#ft-reader-tools a:focus-visible{outline:3px solid #f1c984;outline-offset:3px}
+#ft-reader-tools .ft-joystick{position:fixed;z-index:14;bottom:calc(.65rem + env(safe-area-inset-bottom));right:calc(.65rem + env(safe-area-inset-right));width:46px;height:46px;padding:0;border-radius:50%;background:#1a1824;border-color:#bfa57c;font:20px system-ui}
+.ft-mode-menu,.ft-deck{position:fixed;z-index:14;border:1px solid #a494ad;border-radius:.9rem;background:#171520;box-shadow:0 .3rem 1.5rem #0009;padding:.55rem}
+.ft-mode-menu{bottom:calc(3.9rem + env(safe-area-inset-bottom));right:calc(.65rem + env(safe-area-inset-right));display:flex;gap:.4rem}
+.ft-deck{left:50%;bottom:calc(3.9rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 1.3rem);box-sizing:border-box}
+.ft-deck-line,.ft-rsvp-row,#ft-voice-panel{display:flex;align-items:center;justify-content:center;gap:.35rem;flex-wrap:wrap}
+#ft-voice-panel{border-top:1px solid #645b6d;margin-top:.45rem;padding-top:.4rem}
+#ft-voice-panel label,.ft-rsvp-dialog label{display:flex;align-items:center;gap:.4rem}
+#ft-voice-panel select{max-width:min(68vw,16rem)}
+#ft-voice-panel a{color:#f8d192}
+#ft-status:not(:empty){text-align:center;padding-top:.35rem}
+.ft-rsvp-dialog{background:#171520;color:#f3ebdf;border:1px solid #a494ad;border-radius:1rem;text-align:center;box-sizing:border-box;width:min(31rem,calc(100% - 1.25rem));max-height:90vh;font:500 15px/1.4 system-ui;padding:1rem}
+.ft-rsvp-dialog::backdrop{background:#0b0911e8}
+.ft-rsvp-dialog h2{font-size:1rem;margin:.3rem}
+#ft-word{font-weight:650;font-size:clamp(1.55rem,8vw,3.6rem);min-height:1.7em;display:grid;place-items:center;overflow-wrap:anywhere;padding:.3rem}
+#ft-progress{width:100%;accent-color:#efd09f}
+.ft-rsvp-dialog label{margin:.8rem auto .15rem;justify-content:center;flex-wrap:wrap}

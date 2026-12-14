@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FeistTech</title>
-<meta name="description" content="Writing, investigations, an orrery, art and small tools by MJF.">
+<meta name="description" content="A book, articles, tech guides and apps by MJF.">
 <meta property="og:title" content="FeistTech">
-<meta property="og:description" content="Writing, investigations, an orrery, art and small tools by MJF.">
+<meta property="og:description" content="A book, articles, tech guides and apps by MJF.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://feisttech.com/">
 <link rel="canonical" href="https://feisttech.com/">
@@ -35,7 +35,7 @@
   .spotlight .go { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
   .spotlight .go a { color: var(--gold); text-decoration: none; }
   .spotlight .go a:hover { text-decoration: underline; }
-  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+  .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
   .cols ul { list-style: none; margin: 0; padding: 0; }
   .cols li a { display: block; padding: 6px 0; text-decoration: none; font-size: 14px; }
   .cols li a:hover { color: var(--gold); }
@@ -47,7 +47,7 @@
   footer a { text-decoration: none; }
   footer a:hover { color: var(--gold); }
   @media (max-width: 900px) and (min-width: 641px) {
-    .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
     main { padding-top: 32px; }
@@ -60,60 +60,13 @@
 <main>
   <header class="ident">
     <h1>FeistTech</h1>
-    <p class="byline">Writing, investigations, an orrery, art and small tools by MJF.</p>
+    <p class="byline">A book, articles, tech guides and apps by MJF.</p>
   </header>
-  <section class="spotlight" aria-labelledby="spotlight-title">
-    <p class="label">Featured</p>
-    <h2 id="spotlight-title"><a href="/orrery/">The Scale Orrery</a></h2>
-    <p>The solar system at visible or true scale, with the Moon, Jupiter's moons, eclipse dates, and a view from Earth.</p>
-    <div class="go"><a href="/orrery/">Open the Scale Orrery →</a><a href="/orrery/about/">How it works →</a><a href="/mars-catcher/">Open Mars Catcher →</a></div>
-  </section>
   <div class="cols">
-    <section>
-      <h2 class="label">Writing</h2>
-      <ul>
-        <li><a href="/SmokeontheMediterranean/">Smoke on the Mediterranean<small>Book cover and chapters</small></a></li>
-        <li><a href="/reader/">Reading Room<small>Read or listen to the book and articles</small></a></li>
-        <li><a href="/articles/">Articles<small>All articles by date</small></a></li>
-      </ul>
-    </section>
-    <section>
-      <h2 class="label">Investigations</h2>
-      <ul>
-        <li><a href="/trends/">Market Trends<small>Category and geography trends</small></a></li>
-        <li><a href="/gaspi/">GASPI<small>Sixteen disputed territories</small></a></li>
-        <li><a href="/gaza/">Gaza Damage<small>Building damage over time</small></a></li>
-        <li><a href="/gaspi5/">GASPI 5.0<small>West Bank and Gaza prototype</small></a></li>
-        <li><a href="/demographic/">Demographic Ledgers<small>Population curves, intentional vs incidental, dual-use tech</small></a></li>
-      </ul>
-    </section>
-    <section>
-      <h2 class="label">Orrery</h2>
-      <ul>
-        <li><a href="/orrery/">Scale Orrery<small>The solar system to scale</small></a></li>
-        <li><a href="/sky/">Manifold Atlas<small>Globe, sky and eclipse dates</small></a></li>
-        <li><a href="/atlas/">The Atlas<small>Articles on a map</small></a></li>
-        <li><a href="/space/">Space<small>ʻOumuamua, satellites, Planet Nine</small></a></li>
-      </ul>
-    </section>
-    <section>
-      <h2 class="label">Art</h2>
-      <ul>
-        <li><a href="/kaleidoscope/">Kaleidoscope<small>Drawing and pattern apps</small></a></li>
-        <li><a href="/stitchweb/">Stitchweb<small>Multi-finger drawing, clothing preview, sound sand</small></a></li>
-        <li><a href="/gallery/">Gallery<small>Generative art</small></a></li>
-      </ul>
-    </section>
-    <section>
-      <h2 class="label">Tools</h2>
-      <ul>
-        <li><a href="/techhub/">Tech Hub<small>Build notes and how-tos</small></a></li>
-        <li><a href="/tools/">Build tools<small>Termux APK builds and Chrome extensions</small></a></li>
-        <li><a href="/natal/">Natal Chart<small>Planet positions for a birth date</small></a></li>
-        <li><a href="/eigenstate/">Eigenstate Roll<small>Dice and probability</small></a></li>
-        <li class="more"><a href="#" data-ft-search>Search the site →</a></li>
-      </ul>
-    </section>
+    <section class="spotlight"><h2>Book</h2><ul><li><a href="/SmokeontheMediterranean/">Smoke on the Mediterranean<small>Book cover and chapters</small></a></li><li><a href="/reader/">Reading Room<small>Read or listen</small></a></li></ul></section>
+    <section class="spotlight"><h2>Articles</h2><ul><li><a href="/veilofbabel">The Veil of Babel<small>Illustrated web edition</small></a></li><li><a href="/articles/">Article archive<small>Browse by historical date</small></a></li></ul></section>
+    <section class="spotlight"><h2>Tech Support</h2><ul><li><a href="/techhub/">Tech Support<small>Build notes and how-to guides</small></a></li></ul></section>
+    <section class="spotlight"><h2>Apps</h2><ul><li><a href="/omniscope/">Omniscope<small>Draw mirrored patterns with touch or mouse</small></a></li><li><a href="/apps/">Browse apps<small>Web apps, downloads and device requirements</small></a></li></ul></section>
   </div>
 </main>
 <footer>

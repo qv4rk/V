@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apps · FeistTech</title>
+<meta name="description" content="Drawing, reading and browser tools from FeistTech.">
+<meta property="og:title" content="Apps · FeistTech">
+<meta property="og:description" content="Drawing, reading and browser tools from FeistTech.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://feisttech.com/apps/">
+<link rel="canonical" href="https://feisttech.com/apps/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23050810'/%3E%3Ccircle cx='50' cy='50' r='36' fill='none' stroke='%23c9a84c' stroke-width='2'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%23c9a84c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/vendor/google-fonts/fonts.css">
+<style>
+  :root {
+    --bg: #0b0c10; --line: #23262f; --text: #e4e2dc; --muted: #8d9099; --gold: #c9a84c;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --mono: "Space Mono", ui-monospace, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 16px 40px; }
+  a { color: inherit; }
+  .ident { margin: 0 0 40px; max-width: 42rem; }
+  .ident h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 6vw, 52px); margin: 0 0 6px; line-height: 1.05; letter-spacing: -0.02em; }
+  .ident .byline { margin: 0; color: var(--muted); font-size: 16px; max-width: 40rem; }
+  .label { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 10px; font-weight: 400; }
+  .spotlight { border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 0 0 26px; background: linear-gradient(135deg, #10131b, #090b10); }
+  .spotlight h2 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin: 0; line-height: 1.15; }
+  .spotlight h2 a { text-decoration: none; }
+  .spotlight h2 a:hover { color: var(--gold); }
+  .spotlight p { color: var(--muted); margin: 8px 0 14px; max-width: 68ch; }
+  .spotlight .go { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+  .spotlight .go a { color: var(--gold); text-decoration: none; }
+  .spotlight .go a:hover { text-decoration: underline; }
+  .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+  .cols ul { list-style: none; margin: 0; padding: 0; }
+  .cols li a { display: block; padding: 6px 0; text-decoration: none; font-size: 14px; }
+  .cols li a:hover { color: var(--gold); }
+  .cols li a small { display: block; color: var(--muted); font-size: 12px; }
+  .cols li.more a { color: var(--muted); font-size: 13px; }
+  footer { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  footer nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  footer .privacy { flex-basis: 100%; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--gold); }
+  @media (max-width: 900px) and (min-width: 641px) {
+    .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    main { padding-top: 32px; }
+    .cols { grid-template-columns: 1fr; gap: 28px; }
+  }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="ident"><h1>Apps</h1><p class="byline">Drawing, reading and browser tools from FeistTech.</p></header>
+  <section class="spotlight"><h2>Omniscope</h2><p>Draw mirrored patterns with touch or mouse, replay strokes and export images.</p><div class="go"><a href="/omniscope/">Open Omniscope</a></div></section>
+  <section class="spotlight"><h2>Reading Room</h2><p>Read the FeistTech library or listen to uploaded documents in your browser.</p><div class="go"><a href="/reader/">Open Reading Room</a></div></section>
+  <section class="spotlight"><h2>Batch Image Collector</h2><p>Chromium extension for collecting images from web pages. The download contains the extension files.</p><div class="go"><a href="/tools/downloads/batch_image_extension_v3.zip" download>Download extension ZIP</a><a href="/tools/">Setup and source</a></div></section>
+</main>
+<footer><nav aria-label="Site"><a href="/">Home</a> · <a href="/contact/">Contact</a></nav></footer>
+</body>
+</html>

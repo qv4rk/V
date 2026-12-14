@@ -5,9 +5,9 @@
  *   <script src="/site.js" data-mode="attach" defer></script> the page's own [data-ft-menu]
  *                                                            element opens the menu
  *
- * Adds the directory menu (Writing / Investigations / Orrery / Art / Tools)
+ * Adds the directory menu (Book / Articles / Tech Support / Apps)
  * and a search palette
- * (⌘K, Ctrl+K or /) that covers every tool and every article.
+ * (⌘K, Ctrl+K or /) for public destinations and articles.
  */
 (function () {
   if (window.__ftShell) return;
@@ -17,47 +17,63 @@
   var mode = (script && script.dataset.mode) || 'bar';
 
   var SECTIONS = [
-    { title: 'Writing', items: [
-      ['Reading Room', '/reader/', 'Read or listen to the book and articles'],
-      ['Articles', '/articles/', 'All articles by date'],
-    ]},
-    { title: 'Investigations', items: [
-      ['Market Trends', '/trends/', 'Category and geography trends'],
-      ['GASPI', '/gaspi/', 'Sixteen disputed territories'],
-      ['Gaza Damage', '/gaza/', 'Building damage over time'],
-    ]},
-    { title: 'Orrery', items: [
-      ['Scale Orrery', '/orrery/', 'The solar system to scale'],
-      ['Manifold Atlas', '/sky/', 'Globe, sky and eclipse dates'],
-      ['The Atlas', '/atlas/', 'Articles on a map'],
-      ['Space', '/space/', 'ʻOumuamua, satellites, Planet Nine'],
-    ]},
-    { title: 'Art', items: [
-      ['Kaleidoscope', '/kaleidoscope/', 'All kaleidoscope apps and images'],
-      ['PrismStrata', '/apps/webapps/kalidascope/prismstrata.html', '3D layered drawing'],
-      ['Axial', '/axial/', 'Depth kaleidoscope'],
-      ['Omniscope', '/omniscope/', 'Multi-touch pattern drawing'],
-      ['Stitchweb', '/stitchweb/', 'Multi-finger drawing, clothing preview, sound sand'],
-      ['Gallery', '/gallery/', 'Generative art'],
-    ]},
-    { title: 'Tools', items: [
-      ['Tech Hub', '/techhub/', 'Build notes and how-tos'],
-      ['Build tools', '/tools/', 'Termux APK builds and Chrome extensions'],
-      ['Natal Chart', '/natal/', 'Planet positions for a birth date'],
-      ['Eigenstate Roll', '/eigenstate/', 'Dice and probability'],
-    ]},
-  ];
-
-  // In search only (the full list is on /kaleidoscope/).
+  {
+    "title": "Book",
+    "items": [
+      [
+        "Smoke on the Mediterranean",
+        "/SmokeontheMediterranean/",
+        "Book cover and chapters"
+      ],
+      [
+        "Reading Room",
+        "/reader/",
+        "Read or listen"
+      ]
+    ]
+  },
+  {
+    "title": "Articles",
+    "items": [
+      [
+        "The Veil of Babel",
+        "/veilofbabel",
+        "Illustrated web edition"
+      ],
+      [
+        "Article archive",
+        "/articles/",
+        "Browse by historical date"
+      ]
+    ]
+  },
+  {
+    "title": "Tech Support",
+    "items": [
+      [
+        "Tech Support",
+        "/techhub/",
+        "Build notes and how-to guides"
+      ]
+    ]
+  },
+  {
+    "title": "Apps",
+    "items": [
+      [
+        "Omniscope",
+        "/omniscope/",
+        "Draw mirrored patterns with touch or mouse"
+      ],
+      [
+        "Browse apps",
+        "/apps/",
+        "Web apps, downloads and device requirements"
+      ]
+    ]
+  }
+];
   var SEARCH_ONLY = [
-    ['LivingTendril', '/apps/webapps/kalidascope/livingtendril.html', 'Animated tendril drawing', 'Art'],
-    ['AetherDraw', '/apps/webapps/kalidascope/aetherdraw.html', 'Pattern drawing', 'Art'],
-    ['Hologram', '/apps/webapps/kalidascope/hologram.html', 'Holographic canvas', 'Art'],
-    ['Constellation Tracer', '/apps/webapps/kalidascope/constellation-tracer.html', 'Draw with the stars', 'Art'],
-    ['Font Forge 5', '/apps/webapps/kalidascope/fontforge5.html', 'Build a typeface', 'Art'],
-    ['Top Gun Forge', '/apps/webapps/kalidascope/klidascopetopgunforge.html', 'Pattern forge', 'Art'],
-    ['Vector Fonts', '/apps/webapps/kalidascope/vectorfontskalidascope.html', 'Kaleidoscope lettering', 'Art'],
-    ['Edgescope', '/apps/webapps/kalidascope/edgescopepatternspall3.html', 'Edge patterns', 'Art'],
     ['About', '/about/', 'What is on this site', 'Site'],
     ['Contact', '/contact/', 'Email and GitHub', 'Site'],
   ];
@@ -152,7 +168,7 @@
       '<a class="ft-brand" href="/">FEISTTECH</a>' +
       '<button class="ft-link" aria-controls="ft-menu" aria-expanded="false">Menu</button>' +
       '<a class="ft-link ft-sec" href="/reader/">Read</a>' +
-      '<a class="ft-link ft-sec" href="/orrery/">Orrery</a>' +
+      '<a class="ft-link ft-sec" href="/apps/">Apps</a>' +
       '<span class="ft-spacer"></span>' +
       '<button class="ft-searchbtn" data-ft-search aria-label="Search">⌕ <span class="ft-label">Search</span> <span class="ft-kbd">/</span></button>');
     document.body.insertBefore(bar, document.body.firstChild);
