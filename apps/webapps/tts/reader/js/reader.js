@@ -14,7 +14,7 @@ function parseTextWithSpkrs(text) {
 
     // Explicit tags are authoritative. They may occur at the start, end, or
     // inline; text between tags becomes a virtual TTS segment.
-    const tagRe = /\[(?:(?:SPKR|SPEAKER):\s*)?([^\]\n]+)\]/gi;
+    const tagRe = /\[(?:SPKR|SPEAKER):[ \t]*([^\]\n]+)\]/gi;
     let last = 0;
     let match;
 
@@ -178,7 +178,7 @@ function loadBrowserVoices() {
         const m = browserVoiceFor(cur);
         if(m) voiceMapping[k] = m.name; else if(voices.length) delete voiceMapping[k];
     });
-    if(!voiceMapping.narrator && voices.length) voiceMapping.narrator = voices[0].ShortName;
+    if(!voiceMapping.narrator) voiceMapping.narrator = voices.find(v => /^en(?:[-_]|$)/i.test(v.Locale))?.ShortName || null;
     renderVoiceMapping();
     if(readerVpSpeaker) renderReaderVoicePicker();
 }
@@ -498,7 +498,7 @@ async function playWithBrowserTTS(seg, generation) {
         const voiceName = voiceMapping[seg.spkr] || voiceMapping.narrator;
         const selectedVoice = browserVoiceFor(voiceName);
         if(selectedVoice) utterance.voice = selectedVoice;
-        else if(localeOfVoice(voiceName)) utterance.lang = localeOfVoice(voiceName);
+        else utterance.lang = localeOfVoice(voiceName) || 'en-US';
         utterance.rate = parseFloat(settings.speed);
         utterance.volume = parseFloat(settings.volume);
         const browserSegIndex = currentSegmentIndex;
@@ -557,9 +557,15 @@ async function play() {
         if(generation !== playbackGeneration) return;
         console.error('Playback error:', e);
         if(!settings.useBrowserTTS) {
-            settings.useBrowserTTS = true;
+            if (!window.speechSynthesis) { handlePlayError(e, generation); return; }
+            audioPlayer.onerror = null;
+            audioPlayer.onended = null;
+            audioPlayer.pause();
+            audioPlayer.removeAttribute('src');
+            audioPlayer.load();
+            if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
+            clearAudioCache();
             loadBrowserVoices();
-            renderVoiceMapping();
             showTTSStatus(isEdgeBrowser() ? '⚠ Edge voices unreachable — using this device\'s voices for now' : '⚠ Neural voices & MP3 export need the Microsoft Edge browser — using this device\'s voices', 6000);
             try { await playWithBrowserTTS(seg, generation); }
             catch(e2) { handlePlayError(e2, generation); }
@@ -599,6 +605,22 @@ function preloadAhead(currentIndex) {
     }
 }
 
+// Bound foreground playback even if a remote synthesizer never settles.
+// This is playback-only: browser speech does not produce an exportable MP3.
+async function edgePlaybackAudio(text, voice, opts, timeoutMs = 10000) {
+    let timer;
+    try {
+        return await Promise.race([
+            synthesizeSegmentAudio(text, voice, opts),
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('Edge playback timed out')), timeoutMs);
+            })
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 async function playWithEdgeTTS(seg, generation) {
     if(!seg || !String(seg.text || '').trim()) throw new Error('Segment text is empty');
 
@@ -607,7 +629,7 @@ async function playWithEdgeTTS(seg, generation) {
 
     if(!url) {
         const voice = voiceMapping[seg.spkr] || voiceMapping.narrator || voices[0]?.ShortName || 'en-US-AriaNeural';
-        const blob = await synthesizeSegmentAudio(seg.text, voice, edgeTTSOpts());
+        const blob = await edgePlaybackAudio(seg.text, voice, edgeTTSOpts());
         if(!blob) throw new Error('NoAudioReceived');
         url = URL.createObjectURL(blob);
     }
@@ -767,12 +789,16 @@ function getAvailableVoices() {
 }
 
 function autoAssignVoices() {
-    const available = getAvailableVoices();
-    if (!available.length) return;
-    const speakers = [...detectedSpkrs];
-    speakers.forEach((spkr, i) => {
-        if (!voiceMapping[spkr]) voiceMapping[spkr] = available[i % available.length].ShortName;
-    });
+    const available = getAvailableVoices().filter(v => /^en(?:[-_]|$)/i.test(v.Locale));
+    if (!available.length) return; // Let browser speech request English rather than assigning an unrelated voice.
+    const narrator = available.find(v => v.ShortName === voiceMapping.narrator);
+    const alternates = available.filter(v => v !== narrator);
+    let i = 0;
+    for (const spkr of detectedSpkrs) {
+        if (voiceMapping[spkr]) continue;
+        const pool = spkr !== 'narrator' && alternates.length ? alternates : available;
+        voiceMapping[spkr] = pool[i++ % pool.length].ShortName;
+    }
 }
 
 function setSpeakerVoice(spkr, voiceName) {
@@ -1419,8 +1445,14 @@ async function parseAndLoadPDF(arrayBuffer) {
         txt += tc.items.map(it => it.str).join(' ') + '\n\n';
     }
     hideTTSStatus();
-    detectSpkrs(txt);
-    const parsed = parseTextWithSpkrs(txt);
+    const parsed = parseTextWithSpkrs(txt).flatMap(seg => {
+        const words = seg.text.match(/\S+/g) || [];
+        const chunks = [];
+        for (let i = 0; i < words.length; i += 90) {
+            chunks.push({ ...seg, text: words.slice(i, i + 90).join(' ') });
+        }
+        return chunks;
+    });
     const html = renderParsedSegments(parsed);
     initReader(html);
 }
@@ -1773,10 +1805,12 @@ function initReader(html, isResume=false) {
 
 function processContent() {
     segments = [];
+    detectedSpkrs = new Set(['narrator']);
     document.querySelectorAll('#storyContainer p').forEach((p, i) => {
         const txt = p.getAttribute('data-text') || p.innerText.trim();
         if(!txt) return;
         const spkr = p.dataset.spkr || 'narrator';
+        detectedSpkrs.add(spkr);
         const ch = p.closest('article')?.dataset.chapter || '1';
         const index = segments.length;
         segments.push({ index, element: p, text: txt, chapter: ch, spkr });
