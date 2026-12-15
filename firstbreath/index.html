@@ -274,8 +274,8 @@ footer{margin:0 .2rem}
     }
     const a=Number(cues[from].dataset.fbScene), b=Number(cues[to].dataset.fbScene);
     const opacity=Array(scenes.length).fill(0);
-    // Keep the outgoing image underneath the incoming image until the dissolve ends.
-    opacity[a]=1; if (b!==a) opacity[b]=blend;
+    // Fade both masked images so the outgoing corner vanishes smoothly.
+    opacity[a]=b===a ? 1 : 1-blend; if (b!==a) opacity[b]=blend;
     for (let i=0;i<scenes.length;i++) {
       if (previous[i]!==opacity[i]) scenes[i].style.opacity=String(opacity[i]);
       scenes[i].style.zIndex=String(i===b?1:0);
