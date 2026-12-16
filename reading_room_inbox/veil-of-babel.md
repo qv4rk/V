@@ -47,6 +47,8 @@ In Bava Metzia the sages have a dispute over an oven. A voice from heaven sides 
 
 In 1839, Moses Montefiore recorded that a few Jewish residents of Safed still had interests in small farms they cultivated with Muslims a few hours outside town. They were short of money to work the land. The Jewish quarter had been plundered during the revolt five years earlier. After the looting, and after the earthquake that followed it, there were people trying to work a field together.
 
+Article 4 of the Mandate gave a Jewish Agency a formal role in advising and working with the British administration. The Mandate gave Palestinian Arabs no equivalent body. Britain governed both populations while giving them different ways to approach the government. Divide and rule took a form that could be filed as administrative procedure.
+
 In March 1922 Parliament was already asking which members of the Royal Irish Constabulary were eligible to join the Palestine Gendarmerie. Men who had policed the end of British rule in Ireland took jobs policing British rule in Palestine. During the Mandate, British authorities acquired emergency powers and imposed collective fines. British policing shaped what followed: communities organized under those rules, resisted them, and inherited the conflict after the authorities who enforced them had left.
 
 Israel’s defense ministry reported more than $14.7 billion in defense export agreements for 2024. Its own account credits wartime performance with helping to drive foreign demand. A manufacturer can sell the record of a product’s use in Gaza along with the product itself. The state gets export contracts. The people who live where it is used bear the cost of producing that evidence.
@@ -114,6 +116,7 @@ The passage widens its definition of enemy combatants to people it depicts as su
 - [Josephus, Jewish Antiquities, book 13](https://www.attalus.org/translate/aj_13b.html)
 - [Israel Antiquities Authority, Maresha IV](https://publications.iaa.org.il/iaareports/82/)
 - [Montefiore diaries, 24 May 1839](https://www.gutenberg.org/files/26170/26170-h/26170-h.htm)
+- [League of Nations, Mandate for Palestine, Article 4](https://www.un.org/unispal/en/document/auto-insert-201057)
 - [Hansard, Palestine Gendarmerie recruiting (1922)](https://api.parliament.uk/historic-hansard/written-answers/1922/mar/16/palestine-gendarmerie-recruiting)
 - [UN Special Committee on Palestine, account of Mandate emergency powers](https://digitallibrary.un.org/record/1639692/files/A_AC-13_3-EN.pdf#page=178)
 - [Genesis 27:22](https://www.sefaria.org/Genesis.27.22)
