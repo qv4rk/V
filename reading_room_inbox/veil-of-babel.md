@@ -19,13 +19,17 @@ At fertilization, chromosomes from an egg and a sperm come together in one cell.
 
 It is the moment when a no thing becomes a someone.
 
-> “We are fighting human animals.”
+> “There will be no electricity, no food, no fuel … We are fighting human animals.”
 
-> “… will also assume a decent attitude towards these human animals.”
+> “… will also assume a decent attitude towards these human animals. … it is a crime against our own blood to worry about them …”
 
 In 2020, Lily Agranat-Tamir and her colleagues compared DNA from ancient people buried across the Southern Levant with samples from living populations. They found substantial ancestry related to the ancient populations of the region among the Jewish and Arabic-speaking groups they studied. The bones tell part of the history of those populations. To trace a particular family through those centuries takes records the bones cannot supply.
 
 In 1918 David Ben-Gurion and Yitzhak Ben-Zvi argued that many Palestinian fellahin descended from farmers who had worked the same ground long before it was governed in Arabic. They put the farmers they knew inside the history of the land they were writing about.
+
+> “Total annihilation. … There are no half measures.”
+
+> “There must be no squeamish sentimentalism about it. The Jews have deserved the catastrophe that has now overtaken them.”
 
 Palestinian families have their own histories, carried in Arabic and in the names they give the places where they grew up. Jewish families carried names, prayers and customs through centuries in other countries and brought them back in the languages they had learned there. A common ancestor leaves room for what happened to each family afterward.
 
@@ -33,7 +37,7 @@ A deed in Nablus records a house, its boundaries and the people who owned it. A 
 
 > “They are our enemies.”
 
-> “All of them are enemy combatants …”
+> “… a parasite, an enemy, an evil-doer, a disseminator of diseases who must be destroyed in the interest of mankind.”
 
 Josephus says John Hyrcanus gave the Idumeans terms: take up Jewish law or leave the land. He tells a similar story about Aristobulus and the Itureans. At Maresha, the excavation comes up with cult niches, inscriptions and pottery. It gives a picture of a town with a religious life of its own. It takes Josephus to tell the story of a decree. His account gives no register of the people whose lives it changed.
 
@@ -45,11 +49,19 @@ By 2025, clinicians in Britain had reported eight births after mitochondrial don
 
 In Bava Metzia the sages have a dispute over an oven. A voice from heaven sides with the rabbi who stands alone. The other rabbis decide the case. לֹא בַּשָּׁמַיִם הִיא. The law is in human hands.
 
+> “Brothers of the apes, assassins of the prophets, bloodsuckers, warmongers. … Only Islam can break the Jews and destroy their dream.”
+
+> “They are all enemy combatants, and their blood shall be on all their heads. … Otherwise more little snakes will grow up there.”
+
 In 1839, Moses Montefiore recorded that a few Jewish residents of Safed still had interests in small farms they cultivated with Muslims a few hours outside town. They were short of money to work the land. The Jewish quarter had been plundered during the revolt five years earlier. After the looting, and after the earthquake that followed it, there were people trying to work a field together.
 
 Article 4 of the Mandate gave a Jewish Agency a formal role in advising and working with the British administration. The Mandate gave Palestinian Arabs no equivalent body. Britain governed both populations while giving them different ways to approach the government. Divide and rule took a form that could be filed as administrative procedure.
 
 In March 1922 Parliament was already asking which members of the Royal Irish Constabulary were eligible to join the Palestine Gendarmerie. Men who had policed the end of British rule in Ireland took jobs policing British rule in Palestine. During the Mandate, British authorities acquired emergency powers and imposed collective fines. British policing shaped what followed: communities organized under those rules, resisted them, and inherited the conflict after the authorities who enforced them had left.
+
+> “All of the places which Hamas is deployed, hiding and operating in, that wicked city, we will turn them into rubble.”
+
+> “I am referring here to the evacuation of the Jews, the extermination of the Jewish people.”
 
 Israel’s defense ministry reported more than $14.7 billion in defense export agreements for 2024. Its own account credits wartime performance with helping to drive foreign demand. A manufacturer can sell the record of a product’s use in Gaza along with the product itself. The state gets export contracts. The people who live where it is used bear the cost of producing that evidence.
 
@@ -57,9 +69,17 @@ It is the moment when a someone becomes a no thing.
 
 The targets are cousins. The ledger has no field for that.
 
+> “It is an entire nation out there that is responsible.”
+
+> “All Jews by virtue of their birth and their race are part of an international conspiracy against National Socialist Germany.”
+
 There will be people who make it home and spend years telling the story of a death the same way. Then a detail comes back, and the person who could say whether it happened that way is gone.
 
 The shamash does not get smaller when it lights the next wick.
+
+> “There is no such thing as a Palestinian people.”
+
+> “Judaism, being a religion, is not an independent nationality.”
 
 In the Sifrei, the spirit given to Moses passes to the elders like fire from a lamp to other lamps. The first lamp keeps burning.
 
@@ -68,39 +88,139 @@ In Genesis, Isaac is old and his eyes have gone dim. Jacob comes close enough fo
 הַקֹּל קוֹל יַעֲקֹב וְהַיָּדַיִם יְדֵי עֵשָׂו.
 The voice is Jacob’s voice, and the hands are Esau’s hands.
 
+> “We will eliminate everything.”
+
+> “… annihilation of the Jewish race in Europe.”
+
 ## The Voices
 
-### Yoav Gallant
+### Mirror 01 · Yoav Gallant
 
-Israel’s defense minister · 9 October 2023
+Israeli defense minister · 2023
 
-Gallant was announcing a siege of Gaza. The ICJ’s provisional-measures order records these words in its account of public statements.
+Gallant was announcing the siege of Gaza. These excerpts are recorded in the ICJ’s provisional-measures order.
 
 [ICJ order, paragraph 52](https://www.icj-cij.org/sites/default/files/case-related/192/192-20240126-ord-01-00-en.pdf#page=23)
 
-### Heinrich Himmler
+### Mirror 02 · Heinrich Himmler
 
-Reichsführer-SS · Posen · 4 October 1943
+SS leader · Posen speech, 1943
 
-Speaking to senior SS officers, Himmler was referring to Russians and Czechs in the surrounding passage.
+In the surrounding passage, Himmler spoke about Russians and Czechs. The wording is from the tribunal’s English transcript.
 
 [Nuremberg Military Tribunal transcript](https://nuremberg.law.harvard.edu/transcripts/8-transcript-for-nmt-5-flick-case?seq=3082)
 
-### Simcha Rothman
+### Mirror 03 · Bezalel Smotrich
 
-Israeli member of the Knesset · Channel 4 News · May 2025
+Israeli finance minister · Ofakim, 2024
 
-Lindsey Hilsum asked whether he meant the children of Gaza. Rothman gave this answer and continued with an argument about refugee rules. The exchange was replayed in a subsequent WBUR interview with him.
+Smotrich was speaking about Palestinian cities. The omitted passage invoked Amalek.
 
-[WBUR, original exchange and follow-up](https://www.wbur.org/onpoint/2025/06/05/the-israeli-governments-true-goal-in-gaza)
+[Haaretz, translated remarks](https://www.haaretz.com/israel-news/2024-04-30/ty-article/.premium/smotrich-calls-for-no-half-measures-in-the-total-annihilation-of-gaza/0000018f-2f4c-d9c3-abcf-7f7d25460000)
 
-### Uri Elitzur
+### Mirror 04 · Joseph Goebbels
 
-Text reposted by Knesset member Ayelet Shaked · July 2014
+Nazi propaganda minister · diary, 1942
 
-The passage widens its definition of enemy combatants to people it depicts as supporting attackers, then turns to their mothers. Elitzur wrote it; Shaked shared it.
+Goebbels’s diary records his response to Nazi persecution of Jews. English translation by Louis P. Lochner.
 
-[Mekomit, reproduced Hebrew text](https://web.archive.org/web/20140715050117/http://mekomit.co.il/%D7%90%D7%99%D7%99%D7%9C%D7%AA-%D7%A9%D7%A7%D7%93-%D7%9E%D7%A1%D7%99%D7%AA%D7%94-%D7%A9%D7%95%D7%91/)
+[Goebbels diary excerpt](https://www.jewishvirtuallibrary.org/nazi-statements)
+
+### Mirror 05 · Simcha Rothman
+
+Member of the Israeli Knesset · Channel 4 News, 2025
+
+Lindsey Hilsum asked whether Rothman meant the children of Gaza. He gave this answer and went on to argue about refugee rules.
+
+[WBUR, exchange and follow-up](https://www.wbur.org/onpoint/2025/06/05/the-israeli-governments-true-goal-in-gaza)
+
+### Mirror 06 · Der Stürmer
+
+Nazi newspaper · editorial, 1938
+
+The editorial described Jewish people. Its language was entered into the judgment at Nuremberg.
+
+[International Military Tribunal judgment](https://nuremberg.law.harvard.edu/transcripts/7-transcript-for-imt-trial-of-major-war-criminals?seq=17028)
+
+### Mirror 07 · Hamas
+
+Leaflet attributed to Hamas · January 1988
+
+Shaul Mishal and Avraham Sela reproduce the passage in English. The original Arabic leaflet was not available for this edition. The passage is from a leaflet, not the charter.
+
+[Mishal and Sela, The Palestinian Hamas, chapter 3](https://ciaotest.cc.columbia.edu/book/mishal/ch03.html)
+
+### Mirror 08 · Uri Elitzur
+
+Text reposted by Knesset member Ayelet Shaked · 2014
+
+Elitzur wrote the passage. Shaked shared it. It extends the label of combatant to people around attackers and goes on to speak of their mothers and homes. Translated from Hebrew.
+
+[Mekomit, reproduced Hebrew text](https://www.mekomit.co.il/ps/8091/)
+
+### Mirror 09 · Benjamin Netanyahu
+
+Israeli prime minister · televised address, 2023
+
+In the preceding words Netanyahu was referring to places where Hamas was operating or hiding.
+
+[Recorded address](https://www.youtube.com/watch?v=jeZJulgUuD8)
+
+### Mirror 10 · Heinrich Himmler
+
+SS leader · Posen speech, 1943
+
+Himmler names extermination outright in the translated archival transcript.
+
+[Yad Vashem, archival translation](https://wwv.yadvashem.org/odot_pdf/Microsoft%20Word%20-%204029.pdf#page=1)
+
+### Mirror 11 · Isaac Herzog
+
+Israeli president · 2023
+
+Herzog was speaking about Gaza. He also said in the exchange that there were innocent Palestinians, and he denied that civilians were legal targets.
+
+[ICJ order, paragraph 52](https://www.icj-cij.org/sites/default/files/case-related/192/192-20240126-ord-01-00-en.pdf#page=23)
+
+### Mirror 12 · Joseph Goebbels
+
+Nazi propaganda minister · public essay, 1941
+
+Goebbels assigned collective guilt in an essay titled The Jews Are to Blame.
+
+[German Propaganda Archive, English translation](https://research.calvin.edu/german-propaganda-archive/goeb1.htm)
+
+### Mirror 13 · Bezalel Smotrich
+
+Israeli finance minister · Paris speech, 2023
+
+Smotrich denied Palestinian peoplehood at a speech in Paris.
+
+[U.S. State Department report](https://2021-2025.state.gov/wp-content/uploads/2024/06/547499-WEST-BANK-AND-GAZA-2023-INTERNATIONAL-RELIGIOUS-FREEDOM-REPORT.pdf)
+
+### Mirror 14 · Palestine Liberation Organization
+
+Palestinian National Charter · Article 20, 1968
+
+Article 20 uses a distinction between religious identity and nationality to deny a claim to national identity.
+
+[Palestinian National Charter, Article 20](https://avalon.law.yale.edu/20th_century/plocov.asp)
+
+### Mirror 15 · Yoav Gallant
+
+Israeli defense minister · remarks to troops, 2023
+
+Gallant was speaking in a separate recorded statement. The linked filing reproduces the excerpt and identifies the recording.
+
+[Statement reproduced with source in CCR filing](https://ccrjustice.org/sites/default/files/attach/2025/02/Gallant%20HRSP%20letter.pdf#page=6)
+
+### Mirror 16 · Adolf Hitler
+
+Nazi leader · Reichstag address, 1939
+
+Hitler blamed Jews for the prospect of another world war and threatened annihilation in the speech.
+
+[U.S. Holocaust Memorial Museum film archive](https://encyclopedia.ushmm.org/content/en/film/hitler-speaks-before-the-reichstag-german-parliament)
 
 ## Sources
 
