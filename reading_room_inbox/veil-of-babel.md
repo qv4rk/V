@@ -11,13 +11,17 @@ excerpt: A Forensic Pathology Report on Muted Fratricide
 
 A Forensic Pathology Report on Muted Fratricide
 
-נֶפֶשׁ. نفس. ነፍስ.
+נֶפֶשׁ (Nefesh). نَفْس (Nafs). ነፍስ (Nafs).
 
-Nefesh. Nafs. Nafs. The same consonants turn up in Hebrew, Arabic and Ge’ez, in words for a living self.
+The same consonants turn up in Hebrew, Arabic and Ge’ez, in words for a living self.
+
+Language is a sort of cultural mind map. Etymology is a scaffold that the palace of understanding is built out from. In Semitic languages, the triconsonantal root N-F-S (or N-P-Š, נ-פ-ש / ن-ف-س) centers on the core concepts of breath, soul, self, and vital life force. It forms the basis for key words like the Hebrew נֶפֶשׁ (nefesh, soul/living being) and the Arabic نَفْس (nafs, soul/psyche/self) and نَفَس (nafas, breath). In Genesis it says He first formed humans from the clay, from earth’s mineral elements, and He extended His own life force, His breath imbued in mankind the very tether to divinity called a soil.
 
 At fertilization, chromosomes from an egg and a sperm come together in one cell. A particular pairing comes into being. The name comes later, and so does every law that will tell this person where they belong.
 
 It is the moment when a no thing becomes a someone.
+
+The singular explosion of zinc, witnessed as a burst of fluorescence in artificial insemination, is the exact moment the torch of divinity is given to the next generation. A fitting protective barrier to better begin the building blocks of a sequence the universe has never known before and once snuffed will never know again. Of all the possible variations in human DNA, most will never even reach the stage where their sequence emits that initial burst of zinc. Each and every someone began their existence in the same cocoon of minerals.
 
 > “There will be no electricity, no food, no fuel … We are fighting human animals.”
 
@@ -75,13 +79,15 @@ The targets are cousins. The ledger has no field for that.
 
 There will be people who make it home and spend years telling the story of a death the same way. Then a detail comes back, and the person who could say whether it happened that way is gone.
 
-The shamash does not get smaller when it lights the next wick.
-
 > “There is no such thing as a Palestinian people.”
 
 > “Judaism, being a religion, is not an independent nationality.”
 
-In the Sifrei, the spirit given to Moses passes to the elders like fire from a lamp to other lamps. The first lamp keeps burning.
+Shamash — a single flame that carries the light, to kindle every candle in the row throughout Hanukkah. Rav enumerates within tractate Shabbat, lighting lamp from lamp weakens the mitzvah. When Moses shared his spirit with the seventy elders, the Sifrei compared him to a lamp set on a menorah, from which many lamps are lit, and its light lacks nothing. When its flame touches a dying wick, both candles burn. The flame is no smaller as it lights the next wick. The wax reveals remaining wick either way.
+
+A hand that still has a flame can reach toward the one that is going out without losing anything it needs to keep. Some of the candles are already out. Some are only dying. The difference is whether anyone is willing to carry fire across while they still can. Becoming an active participant in someone else's healing, rather than a passive witness standing at a safe distance from someone else's grief — that is the entire reason any of this was written down in the first place. Not to document a tragedy from outside it. To hand someone a way to do something about it, with their own hand, without giving up the light they already have.
+
+There is grief for those who open their eyes tomorrow carrying the irreversible weight: they separated a cousin, extinguished a classmate, broke a brother, and there is no ceasefire line or border fence deep enough to stitch what that costs a person who has to keep living inside his own body afterward.
 
 In Genesis, Isaac is old and his eyes have gone dim. Jacob comes close enough for his father to touch him. Isaac hears one son and feels the hands of the other.
 
@@ -240,3 +246,4 @@ Hitler blamed Jews for the prospect of another world war and threatened annihila
 - [Hansard, Palestine Gendarmerie recruiting (1922)](https://api.parliament.uk/historic-hansard/written-answers/1922/mar/16/palestine-gendarmerie-recruiting)
 - [UN Special Committee on Palestine, account of Mandate emergency powers](https://digitallibrary.un.org/record/1639692/files/A_AC-13_3-EN.pdf#page=178)
 - [Genesis 27:22](https://www.sefaria.org/Genesis.27.22)
+- [Citations catalog](https://feisttech.com/veilofbabel/citations.html)
