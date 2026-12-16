@@ -31,7 +31,7 @@ In 2020, Lily Agranat-Tamir and her colleagues compared DNA from ancient people 
 
 In 1918 David Ben-Gurion and Yitzhak Ben-Zvi argued that many Palestinian fellahin descended from farmers who had worked the same ground long before it was governed in Arabic. They put the farmers they knew inside the history of the land they were writing about.
 
-> “Total annihilation. … There are no half measures.”
+> “There are no half measures.” … “Total annihilation.”
 
 > “There must be no squeamish sentimentalism about it. The Jews have deserved the catastrophe that has now overtaken them.”
 
@@ -71,21 +71,19 @@ Israel’s defense ministry reported more than $14.7 billion in defense export a
 
 It is the moment when a someone becomes a no thing.
 
-The targets are cousins. The ledger has no field for that.
-
 > “It is an entire nation out there that is responsible.”
 
 > “All Jews by virtue of their birth and their race are part of an international conspiracy against National Socialist Germany.”
 
 There will be people who make it home and spend years telling the story of a death the same way. Then a detail comes back, and the person who could say whether it happened that way is gone.
 
-> “There is no such thing as a Palestinian people.”
-
-> “Judaism, being a religion, is not an independent nationality.”
-
 Shamash — a single flame that carries the light, to kindle every candle in the row throughout Hanukkah. Rav enumerates within tractate Shabbat, lighting lamp from lamp weakens the mitzvah. When Moses shared his spirit with the seventy elders, the Sifrei compared him to a lamp set on a menorah, from which many lamps are lit, and its light lacks nothing. When its flame touches a dying wick, both candles burn. The flame is no smaller as it lights the next wick. The wax reveals remaining wick either way.
 
 A hand that still has a flame can reach toward the one that is going out without losing anything it needs to keep. Some of the candles are already out. Some are only dying. The difference is whether anyone is willing to carry fire across while they still can. Becoming an active participant in someone else's healing, rather than a passive witness standing at a safe distance from someone else's grief — that is the entire reason any of this was written down in the first place. Not to document a tragedy from outside it. To hand someone a way to do something about it, with their own hand, without giving up the light they already have.
+
+> “There is no such thing as a Palestinian people.”
+
+> “Judaism, being a religion, is not an independent nationality.”
 
 There is grief for those who open their eyes tomorrow carrying the irreversible weight: they separated a cousin, extinguished a classmate, broke a brother, and there is no ceasefire line or border fence deep enough to stitch what that costs a person who has to keep living inside his own body afterward.
 
