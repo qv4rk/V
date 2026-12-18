@@ -98,6 +98,17 @@ body{isolation:isolate}
  .tl-card h3,.tl-card .tl-date,.tl-gloss{color:#111;background:none}
 }
 
+/* Keep both sides of each illustration visible when the text fills the screen. */
+.essay-art{display:none}
+@media(max-width:70rem),(max-aspect-ratio:3/2){
+ .essay-art{display:block;margin:1.55rem 0;border:1px solid var(--edge);border-radius:.6rem;overflow:hidden}
+ .essay-art img{display:block;width:100%;height:auto}
+ .essay-art.will-fade{opacity:.4;transition:opacity 700ms ease}
+ .essay-art.is-revealed{opacity:1}
+ .plain .essay-art{display:none}
+}
+@media(prefers-reduced-motion:reduce){.essay-art.will-fade{opacity:1;transition:none}}
+@media print{.essay-art{display:none!important}}
 </style>
 </head>
 <body>
@@ -324,6 +335,32 @@ Hopou de aphesis toutōn, ouketi prosphora peri hamartias.<br>
 (() => {
   const markers = Array.from(document.querySelectorAll('[data-scene]'));
   const layers = Array.from(document.querySelectorAll('[data-art]'));
+  const inlineArt = [];
+  for (const marker of document.querySelectorAll('#essay [data-scene]')) {
+    const image = layers.find(layer => layer.dataset.art === marker.dataset.scene)?.querySelector('img');
+    if (!image) continue;
+    const art = document.createElement('figure');
+    art.className = 'essay-art';
+    art.setAttribute('aria-hidden', 'true');
+    art.dataset.inlineArt = marker.dataset.scene;
+    art.append(image.cloneNode());
+    marker.before(art);
+    inlineArt.push(art);
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-revealed');
+        observer.unobserve(entry.target);
+      }
+    }, {threshold: .22});
+    for (const art of inlineArt) {
+      art.classList.add('will-fade');
+      observer.observe(art);
+    }
+  }
+
   let previousScene = '';
   let scheduled = false;
 
