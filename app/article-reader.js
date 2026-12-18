@@ -26,6 +26,11 @@
     return result.concat({text: line, alternate});
   });
   if (!segments.length) return;
+  const recording = root.dataset.ftRecording;
+  const marksElement = root.querySelector('#ft-recording-marks');
+  let marks;
+  try { marks = JSON.parse(marksElement?.textContent || 'null'); } catch {}
+  const hasRecording = recording && Array.isArray(marks) && marks.length === segments.length + 1;
   const words = segments.flatMap(s => s.text.split(' '));
   const st = document.createElement('div');
   st.id = 'ft-reader-tools';
@@ -56,6 +61,8 @@ ${mp3Name ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
   try { shared = JSON.parse(localStorage.getItem('feist_settings')) || {}; saved = JSON.parse(localStorage.getItem(prefsKey)) || {}; } catch {}
   $('rate').value = saved.speed ?? shared.speed ?? 1;
   mode.value = saved.mode === 'dual' ? 'dual' : 'single';
+  if (hasRecording) engine.add(new Option('Recorded narration', 'recorded'));
+  if (hasRecording && saved.engine === 'recorded') engine.value = 'recorded';
   if (edge) engine.add(new Option('Edge neural (sends text to Microsoft)', 'edge'));
   if (edge && (saved.engine === 'edge' || (mp3Name && !saved.engine))) engine.value = 'edge';
   if (!mp3Name && /^[a-z0-9-]+$/.test(article)) {
@@ -79,6 +86,7 @@ ${mp3Name ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
   }
   speech?.addEventListener('voiceschanged', refresh);
   refresh();
+  if (hasRecording && !edge && !saved.engine && !browser.length) engine.value = 'recorded';
   function persist() {
     saved = {...saved, mode:mode.value, engine:engine.value, speed:Number($('rate').value), [engine.value]:[first.value, second.value]};
     try { localStorage.setItem(prefsKey, JSON.stringify(saved)); } catch {}
@@ -138,10 +146,40 @@ ${mp3Name ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
       if (player === playingAudio) { playingAudio = null; URL.revokeObjectURL(audioUrl); audioUrl = null; }
     }
   }
+  async function playRecording(token) {
+    const player = playingAudio = new Audio(recording);
+    player.playbackRate = Number($('rate').value);
+    player.currentTime = marks[i];
+    player.ontimeupdate = () => {
+      if (token !== generation) return;
+      while (i + 1 < segments.length && player.currentTime >= marks[i + 1]) i++;
+      display();
+    };
+    try {
+      await new Promise((resolve, reject) => {
+        settle = resolve;
+        player.onended = resolve;
+        player.onerror = reject;
+        player.play().catch(reject);
+      });
+    } finally {
+      if (player === playingAudio) playingAudio = null;
+    }
+    if (token !== generation) return;
+    stop();
+    status('End of article.');
+    i = 0;
+    display();
+  }
   async function start() {
     active = true;
     const token = ++generation;
     display();
+    if (hasRecording && engine.value === 'recorded') {
+      try { await playRecording(token); }
+      catch { if (token === generation) { stop(); status('Could not load recorded narration.'); } }
+      return;
+    }
     while (active && token === generation) {
       const s = segments[i], dual = mode.value === 'dual' && s.alternate;
       try {
@@ -154,7 +192,18 @@ ${mp3Name ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
             await device(s, dual);
           }
         } else await device(s, dual);
-      } catch { if (token === generation) { stop(); status('No usable speech voice. Try a device language voice or Reading Room.'); } return; }
+      } catch {
+        if (token !== generation) return;
+        if (hasRecording) {
+          status('Using recorded narration.');
+          try { await playRecording(token); }
+          catch { if (token === generation) { stop(); status('Could not load recorded narration.'); } }
+        } else {
+          stop();
+          status('No usable speech voice. Try a device language voice or Reading Room.');
+        }
+        return;
+      }
       if (token !== generation) return;
       settle = null;
       if (i + 1 === segments.length) { stop(); status('End of article.'); i=0; display(); return; }
