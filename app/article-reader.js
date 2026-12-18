@@ -3,8 +3,13 @@
   'use strict';
   const root = document.querySelector('[data-ft-reading]');
   if (!root || document.querySelector('#ft-reader-tools')) return;
-  const veilMP3=root.hasAttribute('data-ft-mp3')&&root.dataset.ftReading==='veil-of-babel', SONIA='en-GB-SoniaNeural';
-  const prefsKey=veilMP3?'ft_veil_reader_v1':'ft_article_reader_v1';
+  const article = root.dataset.ftReading;
+  const mp3Name = root.hasAttribute('data-ft-mp3')
+    ? root.dataset.ftMp3 || (article === 'veil-of-babel' ? 'The-Veil-of-Babel.mp3' : '')
+    : '';
+  const prefsKey = mp3Name
+    ? (article === 'veil-of-babel' ? 'ft_veil_reader_v1' : 'ft_article_reader_v1:' + article)
+    : 'ft_article_reader_v1';
   const docLang = (document.documentElement.lang || 'en').split('-')[0].toLowerCase();
   const items = Array.from(root.querySelectorAll('h1,h2,h3,p,blockquote')).filter(e =>
     !e.matches('.brand') && !e.closest('[aria-hidden="true"],footer,[data-ft-skip]') &&
@@ -32,7 +37,7 @@
 <label>Engine <select id="ft-engine"><option value="browser">Device voices</option></select></label>
 <label>Voice 1 <select id="ft-first"></select></label><label id="ft-second-wrap" hidden>Voice 2 <select id="ft-second"></select></label><label>Speed <input id="ft-rate" type="range" min=".7" max="1.6" step=".1" value="1"></label>
 <a id="ft-room" hidden>Open in Reading Room · MP3 tools</a></div>
-${veilMP3 ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="ft-save-mp3" title="Sends the essay to Microsoft to create audio">Save MP3</button><a id="ft-mp3-file" hidden>Download MP3</a></div>' : ''}
+${mp3Name ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="ft-save-mp3" title="Sends the essay to Microsoft to create audio">Save MP3</button><a id="ft-mp3-file" hidden>Download MP3</a></div>' : ''}
 <div id="ft-status" role="status"></div></section>
 <dialog class="ft-rsvp-dialog" id="ft-rsvp-dialog" aria-labelledby="ft-rsvp-title"><h2 id="ft-rsvp-title">RSVP</h2><div id="ft-word" aria-live="off"></div><progress id="ft-progress" value="0"></progress><div class="ft-rsvp-row">
 <button id="ft-back" type="button" aria-label="Back fifteen words">−15</button><button id="ft-run" type="button">Start</button><button id="ft-forward" type="button" aria-label="Forward fifteen words">+15</button><button id="ft-rsvp-close" type="button">Close</button></div>
@@ -43,14 +48,17 @@ ${veilMP3 ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
   const mode = $('mode'), engine = $('engine'), first = $('first'), second = $('second');
   const edge = /\bEdg(?:A|iOS)?\//i.test(navigator.userAgent);
   const edgeVoices = [['en-US-AndrewMultilingualNeural','Andrew'],['en-US-AvaMultilingualNeural','Ava'],['en-GB-SoniaNeural','Sonia · English (UK)'],['en-GB-RyanNeural','Ryan'],['en-US-AriaNeural','Aria']];
+  if (root.dataset.ftVoice === 'en-US-GuyNeural') edgeVoices.push(['en-US-GuyNeural', 'Guy · English (US)']);
+  const primaryVoice = edgeVoices.some(([id]) => id === root.dataset.ftVoice)
+    ? root.dataset.ftVoice : 'en-GB-SoniaNeural';
+  const secondaryVoice = 'en-GB-RyanNeural';
   let shared = {}, saved = {};
   try { shared = JSON.parse(localStorage.getItem('feist_settings')) || {}; saved = JSON.parse(localStorage.getItem(prefsKey)) || {}; } catch {}
   $('rate').value = saved.speed ?? shared.speed ?? 1;
   mode.value = saved.mode === 'dual' ? 'dual' : 'single';
   if (edge) engine.add(new Option('Edge neural (sends text to Microsoft)', 'edge'));
-  if (edge && (saved.engine === 'edge' || (veilMP3 && !saved.engine))) engine.value = 'edge';
-  const article = root.dataset.ftReading;
-  if (!veilMP3 && /^[a-z0-9-]+$/.test(article)) {
+  if (edge && (saved.engine === 'edge' || (mp3Name && !saved.engine))) engine.value = 'edge';
+  if (!mp3Name && /^[a-z0-9-]+$/.test(article)) {
     $('room').href = '/reader/?article=' + encodeURIComponent(article);
     $('room').hidden = false;
   }
@@ -62,7 +70,7 @@ ${veilMP3 ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
     const old = [first.value, second.value];
     const opts = engine.value === 'edge' ? edgeVoices : browser.map(v => [voiceKey(v), v.name + ' · ' + v.lang]);
     [first, second].forEach((el, j) => {
-      const proposed = [old[j],saved[engine.value]?.[j],(veilMP3&&engine.value==='edge'?(j?'en-GB-RyanNeural':SONIA):'')].find(k=>opts.some(o=>o[0]===k));
+      const proposed = [old[j],saved[engine.value]?.[j],(mp3Name&&engine.value==='edge'?(j?secondaryVoice:primaryVoice):'')].find(k=>opts.some(o=>o[0]===k));
       el.replaceChildren(new Option(j ? 'Default second voice' : 'Default narrator', ''));
       for (const [val, name] of opts) el.add(new Option(name, val));
       el.value = opts.some(o => o[0] === proposed) ? proposed : '';
@@ -116,7 +124,7 @@ ${veilMP3 ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
   async function neural(s, secondRole, token) {
     await loadEdge();
     if (token !== generation) return;
-    const current = (secondRole ? second.value : first.value) || (veilMP3 ? (secondRole ? 'en-GB-RyanNeural' : SONIA) : edgeVoices[secondRole ? 1 : 0][0]);
+    const current = (secondRole ? second.value : first.value) || (mp3Name ? (secondRole ? secondaryVoice : primaryVoice) : edgeVoices[secondRole ? 1 : 0][0]);
     const {audio} = await new window.EdgeTTS(s.text, current, {
       timeoutMs: 8500, rate: `${$('rate').value >= 1 ? '+' : ''}${Math.round(($('rate').value - 1) * 100)}%`
     }).synthesize();
@@ -163,7 +171,7 @@ ${veilMP3 ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
     if (link.dataset.url) { URL.revokeObjectURL(link.dataset.url); delete link.dataset.url; link.hidden=true; link.removeAttribute('href'); }
     const pct=Math.round((Number($('rate').value)-1)*100), rate=(pct>=0?'+':'')+pct+'%';
     const a=engine.value==='edge'?first.value:saved.edge?.[0], b=engine.value==='edge'?second.value:saved.edge?.[1];
-    const v1=edgeVoices.some(([id])=>id===a)?a:SONIA, v2=edgeVoices.some(([id])=>id===b)?b:'en-GB-RyanNeural';
+    const v1=edgeVoices.some(([id])=>id===a)?a:primaryVoice, v2=edgeVoices.some(([id])=>id===b)?b:secondaryVoice;
     const dual=mode.value==='dual', jobs=[];
     for(const seg of segments){
       const voice=dual&&seg.alternate?v2:v1,last=jobs.at(-1);
@@ -183,12 +191,12 @@ ${veilMP3 ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
         blobs.push(audio);
       }
       const url=URL.createObjectURL(new Blob(blobs,{type:'audio/mpeg'}));
-      link.dataset.url=url;link.href=url;link.download='The-Veil-of-Babel.mp3';link.hidden=false;link.click();
+      link.dataset.url=url;link.href=url;link.download=mp3Name;link.hidden=false;link.click();
       status('MP3 ready. Tap Download MP3 if it did not save automatically.');
     }catch{status('Couldn’t create the MP3. Try again in Edge. Play can still use device voices.');}
     finally{btn.disabled=false;}
   }
-  if (veilMP3) $('save-mp3').onclick=saveArticleMp3;
+  if (mp3Name) $('save-mp3').onclick=saveArticleMp3;
 
   const setMenu = open => { menu.hidden = !open; joystick.setAttribute('aria-expanded',String(open)); };
   joystick.onclick = () => setMenu(menu.hidden);
@@ -226,5 +234,5 @@ ${veilMP3 ? '<div class="ft-deck-line ft-veil-export"><button type="button" id="
   $('forward').onclick = () => shiftWord(15);
   $('wpm').oninput = () => { $('wpm-value').textContent = $('wpm').value; };
   document.addEventListener('keydown', e => { if (e.key==='Escape' && !menu.hidden) { setMenu(false); joystick.focus(); } });
-  window.addEventListener('pagehide', () => { stop(); pauseWords(); const url=veilMP3&&$('mp3-file').dataset.url;if(url)URL.revokeObjectURL(url); });
+  window.addEventListener('pagehide', () => { stop(); pauseWords(); const url=mp3Name&&$('mp3-file').dataset.url;if(url)URL.revokeObjectURL(url); });
 })();

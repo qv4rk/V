@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="An essay on the Passion story, the Temple, and the modern state.">
+<meta property="og:title" content="Den of Thieves | FeistTech">
+<meta property="og:description" content="An essay on the Passion story, the Temple, and the modern state.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://feisttech.com/denofthieves/">
+<link rel="canonical" href="https://feisttech.com/denofthieves/">
+<title>Den of Thieves | FeistTech</title>
+<link rel="stylesheet" href="/app/article-reader.css?v=1">
+<script defer src="/app/article-reader.js?v=den-of-thieves-1"></script>
+<style>
+:root{color-scheme:dark;--night:#100d16;--ink:#f1e8dc;--ash:#cbbfd2;--gold:#e9ba77;--edge:#5b435f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+a{color:var(--gold);text-underline-offset:.22em}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.stage{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 22% 33%,#483023,transparent 55%),radial-gradient(ellipse at 85% 82%,#3b254b,transparent 54%),var(--night)}
+.utility{position:fixed;z-index:4;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:.7rem clamp(.65rem,3vw,2.2rem);background:linear-gradient(#100d16f5,#100d167e 65%,transparent);font:600 .82rem system-ui}
+.utility button{color:var(--ink);border:1px solid #856d8e;background:#1c1526;border-radius:100px;padding:.48rem .74rem;font:inherit;cursor:pointer}
+.skip{position:fixed;z-index:9;top:.6rem;left:1rem;padding:.5rem;background:var(--night);transform:translateY(-200%)}
+.skip:focus{transform:none}
+main{padding:0 clamp(.65rem,4vw,3rem) 4.5rem}
+.hero{min-height:92svh;display:grid;align-content:center;justify-items:center;text-align:center;padding:10vh 0 6vh}
+.halo{max-width:100%;padding:clamp(.65rem,4vw,2.75rem);background:radial-gradient(ellipse,#151019c9,transparent 76%)}
+.hero h1{margin:.3rem 0 .6rem;line-height:.95;font-size:clamp(3rem,12vw,10rem);font-weight:400;letter-spacing:-.068em;text-shadow:0 6px 40px #0a0711;text-wrap:balance}
+.brand,.byline{color:#ecdac3;font:600 .76rem system-ui;letter-spacing:.18em;text-transform:uppercase}
+.ornament{height:1px;width:min(62vw,18rem);background:linear-gradient(90deg,transparent,#b1809c,#edc489,transparent);margin:1.6rem auto 1rem}
+.panel,.sources{width:min(100%,47rem);margin-inline:auto;border:1px solid var(--edge);border-radius:1rem;padding:clamp(1rem,4.7vw,3.4rem)}
+.panel{background:#140f19e5;box-shadow:0 1rem 3rem #070509a8;backdrop-filter:blur(9px);scroll-margin-top:4rem}
+.panel p{font-size:clamp(1.12rem,2.1vw,1.36rem);line-height:1.62;margin:0 0 1em}
+.panel p:last-child{margin-bottom:0}
+.panel [lang="he"],.panel [lang="el"]{unicode-bidi:isolate}
+.sources{margin-top:2.5rem;background:#18131ef5;color:var(--ash);line-height:1.6;overflow-wrap:anywhere}
+.sources h2{margin:0;color:var(--ink);font-size:clamp(1.5rem,4vw,2.1rem);font-weight:400}
+.sources ul{margin-bottom:0;padding-left:1.25em}
+.sources li+li{margin-top:.65rem}
+footer{margin:2.5rem auto 0;text-align:center;font:600 .85rem system-ui}
+.plain .stage{display:none}
+.plain .hero{min-height:0;padding:7rem 0 3.5rem}
+.plain .panel{backdrop-filter:none;box-shadow:none}
+@media print{
+  :root{color-scheme:light}
+  body{background:white;color:#111}
+  .stage,.utility,.skip,#ft-reader-tools,footer{display:none!important}
+  main{padding:0}
+  .hero,.plain .hero,.panel,.sources{min-height:0;margin:.5rem auto;padding:.5rem;border:0;box-shadow:none;background:transparent;color:#111;backdrop-filter:none}
+  .halo{background:none}
+  .hero h1{font-size:3rem;text-shadow:none}
+  .hero p,.sources h2,.sources a{color:#111}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#essay">Skip to essay</a>
+<nav class="utility" aria-label="Article navigation">
+  <a href="/articles/">FeistTech articles</a>
+  <button type="button" id="mode" aria-pressed="false" hidden>Reading mode</button>
+</nav>
+<div class="stage" aria-hidden="true"></div>
+<main data-ft-reading="den-of-thieves" data-ft-mp3="Den-of-Thieves.mp3" data-ft-voice="en-US-GuyNeural">
+  <header class="hero">
+    <div class="halo">
+      <p class="brand">FeistTech</p>
+      <h1>Den of Thieves</h1>
+      <div class="ornament" aria-hidden="true"></div>
+      <p class="byline">FeistTech / Tsiefekim</p>
+    </div>
+  </header>
+  <article class="panel" id="essay" tabindex="-1" aria-label="Den of Thieves">
+<p>On May 18, 1905, Cincinnati’s <em>American Israelite</em> reprinted a piece from the <em>Jewish Voice</em> under the headline “At the Old Stand.” It took aim at a Good Friday sermon by Bishop Matz of Denver. In the bishop’s telling, the Jews took a vote to decide how many blows Jesus should suffer. The <em>Jewish Voice</em> asked what the blood of one man could signify beside the blood spilled by centuries of hatred stirred up in his name. On the same page, a separate item headed “Eastertide Massacres” warned that the way the crucifixion was told could inflame a mob.</p>
+<p>In the Christian story of salvation, Jesus dies for humanity’s sins, rises again, and opens the way to eternal life. Remove Calvary, and the story collapses before Sunday morning. Yet centuries of preachers turned “Jews killed Jesus” into an indictment and a cudgel, cursing people for a death those same preachers thanked God for every Easter. Anyone yelling that phrase as a slur has lost track of their own religion’s plumbing.</p>
+<p>Exodus 12 prescribes a lamb or kid for each household, shared with neighbors if the household is too small. The animal is killed at twilight, its blood brushed across doorposts, its flesh roasted and its bones left intact. By the first century, pilgrims brought their Passover animals to the Jerusalem Temple for slaughter. Priests passed the blood hand to hand toward the altar.</p>
+<p>Matthew, Mark, and Luke present the Last Supper as a Passover meal. Mark mentions the slaughter of the Passover lamb when the disciples ask where to prepare it. Still, none of the four Gospels describes a lamb on the table. John places the supper before Passover and has Pilate hand Jesus over on the day of preparation.</p>
+<p>In John’s opening chapter, John the Baptist calls Jesus “the Lamb of God” (1:29). At Golgotha, the Gospel brings the Passover rule back into view. “A bone of him shall not be broken” (19:36).</p>
+<p>Jesus lifts bread. My body. Jesus lifts a cup. My blood.</p>
+<p>In John, Jesus says he lays down his life of his own accord (10:18). The death he accepts is an execution carried out by Rome. Someone has to hand him over.</p>
+<p>At supper Jesus dips a morsel, hands it to Judas, and tells him, “That thou doest, do quickly” (John 13:27). Judas goes out into the night. Later he leads the arresting party to Jesus. The act that Christian memory made synonymous with betrayal sets in motion the death that Easter preaching calls the way to salvation.</p>
+<p>Sunday school and cinema often frame the Temple table-flipping around crooked exchange rates, shady bankers gouging pilgrims in sacred space.</p>
+<p>Mark 11:17 puts Isaiah and Jeremiah in the same breath. “Is it not written, My house shall be called of all nations the house of prayer? but ye have made it a den of thieves.” That second clause quotes Jeremiah 7:11. Hebrew reads <span lang="he" dir="rtl">מְעָרַת פָּרִצִים</span> (<em>me’arat paritzim</em>), a cave of violent men. The Greek phrase Mark shares with the Septuagint is <span lang="el" dir="ltr">σπήλαιον λῃστῶν</span> (<em>spēlaion lēstōn</em>), a bandits’ den. John 18:40 uses <em>lēstēs</em> for Barabbas. Mark 15:27 puts two <em>lēstai</em> on crosses flanking Jesus. The word can carry the violence of a roadside raid.</p>
+<p>Jeremiah stands at a Temple gate and tallies what worshipers do before walking inside to announce “we are delivered.” They oppress strangers, orphans, and widows, shed innocent blood, steal, murder, commit adultery, and swear falsely (7:6–11). A few verses down, God says, “I spake not unto your fathers, nor commanded them in the day that I brought them out of the land of Egypt, concerning burnt offerings or sacrifices” (7:22).</p>
+<p>Hosea 6:6 lands twice in Matthew’s Gospel. “For I desired mercy, and not sacrifice.” Hebrew sets <span lang="he" dir="rtl">חֶסֶד</span> (<em>chesed</em>), mercy and steadfast loyalty, against <span lang="he" dir="rtl">זֶבַח</span> (<em>zevach</em>), a slaughtered offering. Hosea puts the obligation to others ahead of what gets laid on an altar.</p>
+<p>Jesus overturns the dove sellers’ benches. Mark 11:16 adds that he “would not suffer that any man should carry any vessel through the temple.” Days later, in Mark’s account, the man who interrupted the traffic is handed over to Rome.</p>
+<p>Two trades shared that courtyard. Money changers handled coin. Animals were sold for sacrifice. Payment and slaughter operated side by side on one paved floor.</p>
+<p>Modern states house both functions under one roof. Revenue bureaus collect the money. Defense ministries decide where it buys the power to kill.</p>
+<p>Weapons manufacturers can collect cash sales alongside field data. A weapon used in combat can return to the catalog with a new selling point. “Battle-tested.” “Combat-proven.” Antony Loewenstein’s <em>The Palestine Laboratory</em> traces how weapons and surveillance technology used in the occupied Palestinian territories acquired a record that Israeli firms could market abroad.</p>
+<p>Taxpayers fund procurement up front. Manufacturers can draw on battlefield use to refine hardware and pitch it to the next buyer. A person on the receiving end of a weapon disappears from the sales brochure. The claim that the weapon worked stays.</p>
+<p>The Passover meal recalled deliverance from Egypt. Other offerings, such as the purification offerings in Leviticus 4, were tied to atonement and forgiveness. At the supper table Jesus gives his disciples bread and wine and names what he is handing over. His own body. His own blood.</p>
+<p>In the procurement cycle, a tax dollar leaves a paycheck, becomes part of a weapons contract, and pays for hardware whose performance can help sell the next order. Next year’s budget request arrives. The dead have no seat at that table.</p>
+<p>Bandits rob travelers on open roads, then haul plunder into a cave to count away from witnesses.</p>
+<p>States route violence through procurement paperwork. An R&amp;D line item, a foreign military financing package, a statement invoking self-defense, a legal memo affirming compliance with international humanitarian law. Documents emerge stamped and signed.</p>
+<p>Jeremiah’s bandits commit mayhem outdoors, oppressing widows and strangers and spilling blood, before stepping inside Temple walls as though stone masonry vouched for clean hands. Quoting Jeremiah mid-courtyard, Jesus calls out the use of God’s house as a hideout after a raid.</p>
+<p>A press release can advertise that a weapon is “battle-tested” and leave the buyer to ask whose bodies earned the stamp. Sanctuary walls declare everyone inside spotless. Critics standing outside get treated as lunatics.</p>
+<p>Luke 23:34 gives the crucified Jesus these words. “Father, forgive them; for they know not what they do.”</p>
+<p>In Genesis 4:10, Abel’s blood “crieth unto me from the ground.” The cry brings his killer before God. Hebrews 12:24 hears another voice in the blood of Jesus. Hanging on wood, a victim asks for pardon. Revenge keeps a killing cycle running, one corpse summoning another. The prayer refuses to summon the next one.</p>
+<p>Matthew 27:24 shows a Roman governor rinsing his hands before a crowd. “I am innocent of the blood of this just person: see ye to it.” Crowd voices answer in 27:25. “His blood be on us, and on our children.” Later preachers made those voices stand for Jews across centuries. Pilate still gave the order, and Rome’s soldiers still carried it out. Jews paid for the sermons in blood. Passion preaching handed empire a clean room to stand in.</p>
+<p>Hardware updated. Spokesmen stand at podiums, brief reporters on proportionality, sign export licenses, and announce humanitarian corridors during weeks when fresh shipments clear customs. Power still builds sanctuaries to wash its hands.</p>
+<p>Sanctuary walls now enclose a slaughterhouse, and tax bills collect every tithe.</p>
+  </article>
+  <section class="sources" id="sources" aria-labelledby="sources-title" data-ft-skip>
+    <h2 id="sources-title">Sources and textual notes</h2>
+<ul>
+<li>“At the Old Stand” appears under that headline on page 3 of the May 18, 1905 <em>American Israelite</em> and is credited to the <em>Jewish Voice</em> at the end. The same page carries “Holy Week and the Jews” and “Eastertide Massacres.” <a href="https://www.newspapers.com/image/530390645/">Newspaper scan</a> · <a href="https://doi.org/10.1093/acprof:oso/9780195399738.003.0004">Susan C. Karant-Nunn on Passion sermons</a> · <a href="https://www.ajc.org/OberammergauPassionPlay/History">American Jewish Committee on Holy Week violence</a>.</li>
+<li>Passover and the Passion chronology. <a href="https://www.sefaria.org/Exodus.12?lang=bi">Exodus 12</a> · <a href="https://www.sefaria.org/Mishnah_Pesachim.5?lang=bi">Mishnah Pesachim 5</a> · <a href="https://lexundria.com/j_bj/6.423/wst">Josephus, <em>The Jewish War</em> 6.423</a> · <a href="https://bible.usccb.org/bible/mark/14">Mark 14</a> · <a href="https://bible.usccb.org/bible/john/1">John 1</a> · <a href="https://www.biblegateway.com/passage/?search=John%2010%3A18&amp;version=KJV">John 10:18</a> · <a href="https://bible.usccb.org/bible/john/13">John 13</a> · <a href="https://bible.usccb.org/bible/john/18">John 18</a> · <a href="https://bible.usccb.org/bible/john/19">John 19</a>.</li>
+<li>The Temple, the prophets, and offerings. <a href="https://www.sefaria.org/Jeremiah.7?lang=bi">Jeremiah 7</a> · <a href="https://www.sefaria.org/Hosea.6?lang=bi">Hosea 6</a> · <a href="https://bible.usccb.org/bible/matthew/9">Matthew 9</a> · <a href="https://bible.usccb.org/bible/matthew/12">Matthew 12</a> · <a href="https://bible.usccb.org/bible/mark/11">Mark 11</a> · <a href="https://bible.usccb.org/bible/mark/15">Mark 15</a> · <a href="https://bible.usccb.org/bible/leviticus/4">Leviticus 4</a>.</li>
+<li>The first part of Luke 23:34, containing the prayer for forgiveness, is absent from several early witnesses. Hebrews 12:24 explicitly brings the blood of Jesus and the blood of Abel into the same verse. <a href="https://bible.usccb.org/bible/luke/23">Luke 23 and manuscript note</a> · <a href="https://www.biblegateway.com/passage/?search=Genesis%204%3A10%3B%20Hebrews%2012%3A24&amp;version=KJV">Genesis 4:10 and Hebrews 12:24</a>.</li>
+<li>Pilate’s handwashing and the crowd’s answer are in Matthew. The Second Vatican Council rejected collective Jewish guilt for the crucifixion in 1965. <a href="https://bible.usccb.org/bible/matthew/27">Matthew 27</a> · <a href="https://www.vatican.va/archive/hist_councils/ii_vatican_council/documents/vat-ii_decl_19651028_nostra-aetate_en.html"><em>Nostra aetate</em>, §4</a>.</li>
+<li>Antony Loewenstein, <a href="https://www.versobooks.com/products/2684-the-palestine-laboratory"><em>The Palestine Laboratory</em></a>.</li>
+</ul>
+  </section>
+  <footer><a href="/">FeistTech</a></footer>
+</main>
+<script>
+const readingMode = document.querySelector('#mode');
+readingMode.hidden = false;
+readingMode.addEventListener('click', () => {
+  readingMode.setAttribute('aria-pressed', String(document.body.classList.toggle('plain')));
+});
+</script>
+</body>
+</html>

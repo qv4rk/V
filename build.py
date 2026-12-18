@@ -736,6 +736,10 @@ def write_article_index(all_events):
                if in_reading_room(e["id"]) else '')
             + f'<a class="go" href="/sky/#node-{e["id"]}" title="Globe, date dial and sky from this place" aria-label="Globe and sky">🌍</a></li>'
         )
+    items.append(
+        '<li><a class="row" href="/denofthieves/"><time>2026</time>'
+        '<span><b>Den of Thieves</b><small>The Passion story, the Temple, and the modern state</small></span></a></li>'
+    )
     with open(os.path.join(ARTICLES_DIR, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(ARTICLE_INDEX_TMPL.replace('__ITEMS__', '\n'.join(items)))
 
@@ -890,7 +894,7 @@ def build():
     # Always include the main app pages
     # Hoffect and Methionine are direct-link only and stay out of the sitemap.
     static_urls = [SITE_URL + path for path in (
-        '/', '/about/', '/contact/', '/reader/', '/articles/', '/curriculum/',
+        '/', '/about/', '/contact/', '/reader/', '/articles/', '/curriculum/', '/denofthieves/',
         '/trends/', '/gaspi/', '/gaza/',
         '/orrery/', '/sky/', '/atlas/',
         '/kaleidoscope/', '/gallery/',
