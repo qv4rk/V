@@ -890,7 +890,7 @@ def build():
     # Always include the main app pages
     # Hoffect and Methionine are direct-link only and stay out of the sitemap.
     static_urls = [SITE_URL + path for path in (
-        '/', '/about/', '/contact/', '/reader/', '/articles/',
+        '/', '/about/', '/contact/', '/reader/', '/articles/', '/curriculum/',
         '/trends/', '/gaspi/', '/gaza/',
         '/orrery/', '/sky/', '/atlas/',
         '/kaleidoscope/', '/gallery/',
