@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/css/styles.css" />
   <style>
     #place-results button, #place-events button { display:block; width:100%; margin:.4rem 0; text-align:left; white-space:normal; }
+    #timeline { box-sizing:border-box; }
+    #timeline button { min-height:34px; padding:4px 10px; }
+    #offset { display:inline-block; min-width:110px; }
+    @media (max-width:760px) { #timeline { top:5.2rem !important; } }
     .panel-orrery { left: 1rem; bottom: 1rem; max-height: calc(100dvh - 5rem); overflow-y: auto; }
     .row { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; align-items: center; }
     .row > * { flex: 1; }
@@ -39,6 +43,7 @@
   </script>
 </head>
 <body>
+  <canvas id="sky" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#050810"></canvas>
   <canvas id="globe-canvas" aria-label="Orrery canvas"></canvas>
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
@@ -60,6 +65,7 @@
         <button type="button" id="play" class="ghost">Play</button>
         <select id="speed" aria-label="Days per second">
           <option value="0.0006944444444444445">1 minute/s</option>
+          <option value="0.004166666666666667">6 minutes/s</option>
           <option value="1">1 day/s</option>
           <option value="10" selected>10 days/s</option>
           <option value="100">100 days/s</option>
@@ -75,7 +81,7 @@
       <div class="row">
         <select id="eclipse" aria-label="Eclipse presets"><option value="">Eclipse presets…</option></select>
       </div>
-      <div class="row"><button type="button" id="replay-eclipse" class="ghost" disabled>Replay eclipse across Earth</button></div>
+      <div class="row"><button type="button" id="replay-eclipse" class="ghost" disabled>Replay eclipse</button></div>
       <p id="shadow-status" class="note" role="status"></p>
       <details id="place-browser" data-geocoder="https://photon.komoot.io/api/">
         <summary>Find eclipses at your city</summary>
@@ -97,6 +103,17 @@
         <p id="catalog-status" class="note" role="status">Loading eclipse catalog…</p>
         <p id="catalog-detail" class="note"></p>
       </details>
+      <div class="row">
+        <select id="figures" aria-label="Constellation tradition">
+          <option value="">Stars only</option>
+          <option value="west" selected>Western</option>
+          <option value="stellarium-chinese">Chinese</option>
+          <option value="indian">Indian</option>
+          <option value="arabic">Arabic</option>
+          <option value="maori">Māori</option>
+        </select>
+        <label><input type="checkbox" id="names" style="width:auto" checked> Names</label>
+      </div>
       <p id="preset-note" class="note"></p>
       <div class="row">
         <select id="focus" aria-label="Focus on body">
@@ -126,6 +143,12 @@
     </div>
   </aside>
 
+  <div id="timeline" hidden style="position:fixed;z-index:24;top:12%;left:50%;transform:translateX(-50%);width:min(86vw,350px);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:12px;text-align:center;font:13px var(--font-mono)">
+    <button id="toggle-replay" class="ghost" type="button">Play</button>
+    <output id="offset"></output>
+    <button id="peak" class="ghost" type="button">Peak</button>
+    <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
+  </div>
   <script type="module">
     import { createSmallBodies } from './small-bodies.mjs';
     import { createEarthShadow } from './earth-shadow.mjs';
@@ -138,27 +161,23 @@
     import { inValidRange } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/proposals/scale-orrery/elements.js';
     import { eclipseGeometry } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/proposals/scale-orrery/moon.js';
     import { dateToJulianDay, jdToCalendar } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/js/ephemeris.js';
-    import { MAPS } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/js/textures.js';
+    import { mountSky } from './catalog-sky.mjs';
 
     const $ = (id) => document.getElementById(id);
     const pad = (n, w = 2) => String(n).padStart(w, '0');
 
     try {
       const canvas = $('globe-canvas');
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, logarithmicDepthBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x050810);
-      new THREE.TextureLoader().load(MAPS.nightSky, (tex) => {
-        tex.mapping = THREE.EquirectangularReflectionMapping;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        scene.background = tex;
-      });
+      canvas.style.background = 'transparent';
 
       // Near plane small enough for Earth at true scale (0.00064 units).
       const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1e-6, 20000);
+      const drawSky = mountSky(camera, $('sky'), $('figures'), $('names'));
       const controls = new OrbitControls(camera, canvas);
       controls.enableDamping = true;
 
@@ -176,6 +195,20 @@
       let jd = dateToJulianDay(1882, 12, 6, 17, 6);
       let playing = false;
       let selectedPlace = null, eclipsePeak = null, replayEnd = null;
+      let lunarEvent = false;
+      function pauseReplay() {
+        replayEnd = null;
+        playing = false;
+        $('play').textContent = 'Play';
+      }
+      function syncTimeline() {
+        const minutes = (jd - eclipsePeak) * 1440;
+        $('timeline').hidden = eclipsePeak === null || Math.abs(minutes) > 210.01 || focus !== (lunarEvent ? 'moon' : 'earth');
+        if ($('timeline').hidden) return;
+        $('scrub').value = minutes;
+        $('offset').textContent = new Date((jd - 2440587.5)*86400000).toISOString().split('T')[1].slice(0,8) + ' UT';
+        $('toggle-replay').textContent = playing ? 'Pause' : 'Play';
+      }
       let focus = '';
       let mode = 'visible';
       const lastFocusPos = new THREE.Vector3();
@@ -208,7 +241,7 @@
         const local = selectedPlace ? atPoint(state, observer(state, selectedPlace.lat, selectedPlace.lon)) : null;
         $('shadow-status').textContent = local
           ? `${selectedPlace.name}: ${local.kind} · ${(local.obscuration * 100).toFixed(1)}% covered`
-          : 'Eclipse shadows follow the Moon on this Earth in both scale settings.';
+          : 'Solar shadows cross Earth. Lunar shadows cross the Moon.';
       }
       function setJd(next) {
         if (!Number.isFinite(next)) return;
@@ -217,6 +250,7 @@
         smallBodies.update(jd);
         showDate();
         updateShadow();
+        syncTimeline();
       }
 
       function setFov(deg) {
@@ -225,6 +259,7 @@
       }
 
       function frameFocus() {
+        syncTimeline();
         setFov(45);
         if (!focus) {
           controls.target.set(0, 0, 0);
@@ -246,6 +281,7 @@
       function earthTowardSun() {
         if (mode !== 'true') $('scale').click();
         focus = '';
+        syncTimeline();
         $('focus').value = '';
         const e = orrery.bodyPosition('earth');
         camera.position.copy(e);
@@ -268,13 +304,15 @@
         replayEnd = null;
         playing = !playing;
         $('play').textContent = playing ? 'Pause' : 'Play';
+        syncTimeline();
       });
       $('scale').addEventListener('click', () => {
         mode = mode === 'visible' ? 'true' : 'visible';
         $('mode-label').textContent = orrery.setScaleMode(mode);
         updateShadow();
         $('scale').textContent = mode === 'visible' ? 'Show true scale' : 'Show visible scale';
-        frameFocus();
+        if (eclipsePeak !== null && !$('timeline').hidden) frameEclipse();
+        else frameFocus();
       });
       $('focus').addEventListener('change', (ev) => {
         focus = ev.target.value;
@@ -301,14 +339,18 @@
         }
       }).catch(() => { $('preset-note').textContent = 'Historical presets unavailable. Reload to retry.'; });
       function frameEclipse() {
-        focus = 'earth'; $('focus').value = focus; frameFocus();
-        const center = earthShadow.center();
-        const site = selectedPlace || center;
-        if (site) {
-          camera.position.copy(orrery.bodyPosition('earth')).add(earthShadow.direction(site.lat,site.lon).multiplyScalar(orrery.bodyRadius('earth') * 4));
-        }
+        focus = lunarEvent ? 'moon' : 'earth';
+        $('focus').value = focus;
+        frameFocus();
+        if (lunarEvent) return;
+        const site = selectedPlace || earthShadow.center();
+        const view = site ? earthShadow.direction(site.lat,site.lon) : earthShadow.partialDirection();
+        const distance = orrery.bodyRadius('earth') * Math.max(3.4, 2.85 / camera.aspect);
+        camera.position.copy(orrery.bodyPosition('earth')).addScaledVector(view,distance);
       }
-      function chooseEclipse(next) {
+      function chooseEclipse(next, body) {
+        lunarEvent = body ? body === 'L' : eclipseGeometry(next).lunarSep < 3;
+        if (innerWidth < 760) $('panel-orrery').classList.add('collapsed');
         eclipsePeak = next; replayEnd = null;
         $('replay-eclipse').disabled = false;
         $('speed').value = '0.0006944444444444445';
@@ -325,20 +367,39 @@
         $('preset-note').textContent = ev.target.selectedOptions[0].dataset.note;
         chooseEclipse(Number(ev.target.value));
       });
-      mountCatalog($('catalog-browser'), next => {
+      mountCatalog($('catalog-browser'), (next, body) => {
         selectedPlace = null;
         $('eclipse').value = '';
         $('preset-note').textContent = '';
-        chooseEclipse(next);
+        chooseEclipse(next, body);
       });
-      $('replay-eclipse').addEventListener('click', () => {
-        if (eclipsePeak === null) return;
-        setJd(eclipsePeak); frameEclipse();
-        setJd(eclipsePeak - 90 / 1440);
-        replayEnd = eclipsePeak + 90 / 1440;
-        $('speed').value = '0.0006944444444444445';
-        playing = true; $('play').textContent = 'Pause';
-      });
+      function runReplay() {
+        replayEnd = eclipsePeak + 210 / 1440;
+        $('speed').value = String(6 / 1440);
+        playing = true;
+        $('play').textContent = 'Pause';
+        syncTimeline();
+      }
+      function seek(minutes) {
+        pauseReplay();
+        setJd(eclipsePeak + minutes / 1440);
+      }
+      $('scrub').oninput = () => seek(Number($('scrub').value));
+      $('peak').onclick = () => seek(0);
+      $('toggle-replay').onclick = () => {
+        if (playing) pauseReplay();
+        else {
+          if (jd >= eclipsePeak + 209.99 / 1440) seek(-210);
+          runReplay();
+        }
+        syncTimeline();
+      };
+      $('replay-eclipse').onclick = () => {
+        seek(0);
+        frameEclipse();
+        seek(-210);
+        runReplay();
+      };
       $('collapse').addEventListener('click', () => $('panel-orrery').classList.toggle('collapsed'));
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -348,6 +409,10 @@
 
       // Deep links: ?focus=earth&mode=true&view=sun
       const q = new URLSearchParams(location.search);
+      if (q.get('eclipse')) {
+        const time = Date.parse(q.get('eclipse'));
+        if (Number.isFinite(time)) chooseEclipse(time/86400000 + 2440587.5);
+      }
       if (q.get('jd')) setJd(Number(q.get('jd')));
       if (q.get('mode') === 'true') $('scale').click();
       if (q.get('focus')) { $('focus').value = q.get('focus'); focus = q.get('focus'); frameFocus(); }
@@ -358,8 +423,8 @@
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
         if (playing) {
-          setJd(jd + dt * Number($('speed').value));
-          if (replayEnd !== null && jd >= replayEnd) { playing = false; replayEnd = null; $('play').textContent = 'Play'; }
+          setJd(Math.min(replayEnd ?? Infinity, jd + dt * Number($('speed').value)));
+          if (replayEnd !== null && jd >= replayEnd) { pauseReplay(); syncTimeline(); }
         }
         if (focus) {
           // Carry the camera along with the focused body.
@@ -370,6 +435,7 @@
           lastFocusPos.copy(p);
         }
         controls.update();
+        drawSky();
         renderer.render(scene, camera);
       });
     } catch (err) {

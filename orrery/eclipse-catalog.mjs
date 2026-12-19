@@ -44,7 +44,7 @@ export async function mountCatalog(root, onSelect) {
       if (!event.target.value) return;
       const e = events.find(e => e.jd === Number(event.target.value));
       $('catalog-detail').textContent = `${eventLabel(e)} · ${e.iso.split('T')[1].replace('Z', ' UT')} · Gregorian catalog date. Scene uses Julian dates before 1582-10-15. Global event; local visibility is not calculated.`;
-      onSelect(e.jd);
+      onSelect(e.jd, e.body);
     });
     render();
   } catch (error) {

@@ -3,7 +3,7 @@ import { Astronomy, AU, EARTH_A, EARTH_B, SUN_RADIUS, MOON_RADIUS, ephemeris, sh
 
 // The Atlas disk-overlap model applied to the ORIGINAL Earth material.
 // Physical geometry is independent of the display's enlarged body radii.
-export const shadowGLSL = `
+const diskGLSL = `
 uniform vec3 uEclipseSun, uEclipseMoon;
 uniform float uEarthGAST;
 varying vec2 vEclipseUV;
@@ -14,7 +14,18 @@ float eclipseOverlap(float a,float b,float d) {
   float y=acos(clamp((d*d+b*b-a*a)/(2.0*d*b),-1.0,1.0));
   return clamp((a*a*(x-sin(x)*cos(x))+b*b*(y-sin(y)*cos(y)))/(3.14159265359*a*a),0.0,1.0);
 }
-float earthEclipse() {
+// Evaluate the two apparent disks at the surface fragment. Keep the
+// penumbra continuous and reserve full extinction for actual totality.
+float coverage(vec3 s, vec3 m, float radius) {
+  vec3 sn=normalize(s), mn=normalize(m);
+  if(dot(sn,mn)<0.99) return 0.0;
+  float a=asin(${SUN_RADIUS/EARTH_A}/length(s));
+  float b=asin(radius/length(m));
+  return eclipseOverlap(a,b,atan(length(cross(sn,mn)),dot(sn,mn)));
+}
+`;
+export const shadowGLSL = diskGLSL + `
+vec3 solarLight() {
   float latitude=(vEclipseUV.y-0.5)*3.14159265359;
   float longitude=(vEclipseUV.x-0.5)*6.28318530718+uEarthGAST;
   float f=${(EARTH_B/EARTH_A).toPrecision(16)};
@@ -22,11 +33,24 @@ float earthEclipse() {
   vec3 p=vec3(n*cos(latitude)*cos(longitude),n*f*f*sin(latitude),-n*cos(latitude)*sin(longitude));
   vec3 s=uEclipseSun-p,m=uEclipseMoon-p;
   vec3 normal=normalize(vec3(p.x,p.y/(f*f),p.z));
-  if(dot(normal,s)<=0.0) return 0.0;
-  float a=asin(${SUN_RADIUS/EARTH_A}/length(s));
-  float b=asin(${MOON_RADIUS/EARTH_A}/length(m));
-  vec3 sn=normalize(s),mn=normalize(m);
-  return eclipseOverlap(a,b,atan(length(cross(sn,mn)),dot(sn,mn)));
+  float day=smoothstep(0.0,0.25,dot(normal,normalize(s)));
+  float blocked=coverage(s,m,${MOON_RADIUS/EARTH_A});
+  // Warm daylight fades into cool skylight as the photosphere disappears.
+  vec3 daylight=vec3(1.0)+day*vec3(0.34,0.29,0.22);
+  vec3 twilight=vec3(0.006,0.011,0.023);
+  float dimming=blocked*(1.0+0.45*(1.0-blocked));
+  return mix(daylight,twilight,dimming*day);
+}`;
+
+const lunarGLSL = diskGLSL + `
+varying vec3 vMoonSurface;
+vec3 lunarLight() {
+  vec3 p=uEclipseMoon+normalize(vMoonSurface)*${MOON_RADIUS/EARTH_A};
+  float blocked=coverage(uEclipseSun-p,-p,1.0);
+  // Stylized refracted sunlight deepens toward the shadow axis.
+  float offset=length(cross(p,normalize(uEclipseSun)));
+  vec3 copper=vec3(0.38,0.064,0.021)*mix(0.3,1.0,smoothstep(0.0,0.85,offset));
+  return vec3(1.0-blocked)+copper*blocked*blocked;
 }`;
 
 export function createEarthShadow(orrery) {
@@ -37,10 +61,21 @@ export function createEarthShadow(orrery) {
     shader.vertexShader='varying vec2 vEclipseUV;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvEclipseUV=uv;');
     shader.fragmentShader=shadowGLSL+'\n'+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.985 * earthEclipse();');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb *= solarLight();');
   };
-  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v1';
+  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v2';
   earth.material.needsUpdate=true;
+  const lunar=orrery.bodies.moon.mesh.material;
+  const lunarUniforms={uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()}};
+  lunar.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,lunarUniforms);
+    shader.vertexShader='varying vec3 vMoonSurface;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nvMoonSurface=mat3(modelMatrix)*position;');
+    shader.fragmentShader=lunarGLSL+'\n'+shader.fragmentShader.replace(
+      '#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= lunarLight();');
+  };
+  lunar.customProgramCacheKey=()=> 'physical-lunar-eclipse-v1';
+  lunar.needsUpdate=true;
   let state;
   function update(jd) {
     state=ephemeris(new Date((jd-2440587.5)*86400000));
@@ -59,6 +94,8 @@ export function createEarthShadow(orrery) {
     const earthPosition=convert(state.sun).multiplyScalar(-15/AU);
     orrery.bodies.earth.holder.position.copy(earthPosition);
     const moon=convert(state.moon),distance=moon.length();
+    lunarUniforms.uEclipseMoon.value.copy(moon).divideScalar(EARTH_A);
+    lunarUniforms.uEclipseSun.value.copy(earthPosition).multiplyScalar(-AU/(15*EARTH_A));
     const moonDistance=orrery.mode==='true'?distance*15/AU:orrery.bodyRadius('earth')*Math.cbrt(distance/EARTH_A);
     orrery.bodies.moon.holder.position.copy(earthPosition).add(moon.normalize().multiplyScalar(moonDistance));
     const axis=Astronomy.RotationAxis('Moon',state.time);
@@ -71,5 +108,14 @@ export function createEarthShadow(orrery) {
     const p=lat*Math.PI/180,l=lon*Math.PI/180;
     return new THREE.Vector3(Math.cos(p)*Math.cos(l),Math.sin(p),-Math.cos(p)*Math.sin(l)).applyQuaternion(earth.quaternion).normalize();
   }
-  return {update,direction,center:()=>shadowCenter(state),get state(){return state;},uniforms};
+  function partialDirection() {
+    // When the shadow axis misses Earth, look toward the closest limb
+    // with enough sunward tilt to show the crescent of partial coverage.
+    const sun=uniforms.uEclipseSun.value.clone().normalize();
+    const limb=uniforms.uEclipseMoon.value.clone().projectOnPlane(sun);
+    return limb.normalize().addScaledVector(sun,0.6).normalize().applyAxisAngle(
+      new THREE.Vector3(0,1,0),-uniforms.uEarthGAST.value
+    ).applyQuaternion(earth.quaternion);
+  }
+  return {update,direction,partialDirection,center:()=>shadowCenter(state),get state(){return state;},uniforms};
 }
