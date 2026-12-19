@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit sculptor · FeistTech Orrery</title>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b14;color:#eeeaf7;font:14px system-ui;--gold:#f9cb86;--edge:#363849;--muted:#b5b6ce}
+main{height:100dvh;display:grid;grid-template-columns:1fr 324px;grid-template-rows:1fr auto;overflow:hidden}
+section{position:relative;min-height:0;min-width:0;background:radial-gradient(ellipse at 50% 55%,#191934,transparent 70%)}
+canvas{position:absolute;width:100%;height:100%;touch-action:none}
+header,.tools{position:absolute;left:14px;right:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{top:14px;justify-content:space-between;pointer-events:none}
+header a{pointer-events:auto}a{color:var(--gold)}.tools{bottom:12px;justify-content:center}
+button,select{border:1px solid var(--edge);background:#161928;color:inherit;border-radius:9px;font:inherit;min-height:38px;padding:6px 11px;cursor:pointer}
+button[aria-pressed=true],#play{background:#efc48b;color:#24192c}
+aside,footer{background:#101321;border:1px solid #272c40;padding:16px}
+aside{grid-area:1/2/3/3;overflow:auto}
+footer{padding:12px 18px}
+h1{font:500 25px Georgia;margin:0 0 12px}label,.line{display:flex;justify-content:space-between;align-items:center;gap:6px}
+output,#date{color:var(--gold);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:26px;accent-color:#baabff;margin:0}
+small,p,summary{font-size:13px;color:var(--muted);line-height:1.45}summary{cursor:pointer}p{margin:8px 0}
+#info{border-left:2px solid #b9a2fa;padding-left:10px;margin:12px 0;line-height:1.55;min-height:46px}
+#status{display:block;min-height:19px}
+#date{font-size:16px}.line{flex-wrap:wrap}#stats{font-size:13px;line-height:1.7;font-variant-numeric:tabular-nums}
+#stats div{display:flex;justify-content:space-between}#stats span{color:#c8bbff}
+@media(max-width:800px){main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto 34dvh}aside{grid-area:3/1;padding:12px 16px}footer{padding:8px 12px}h1{display:none}button,select{font-size:13px;padding:5px 8px}.tools{bottom:6px;left:2px;right:2px}#date{font-size:14px}#info{margin:6px 0}header{top:8px}#stats{columns:2;column-gap:20px}}
+</style></head>
+<body><main>
+<section><canvas aria-label="Orbit diagram. Drag to tilt and turn the orbit, or select Camera to rotate the view."></canvas>
+<header><a href="../">‹ Orrery</a><strong>Orbit sculptor</strong><small id="scale"></small></header>
+<div class="tools"><button id="turn" aria-pressed="true">Tilt orbit</button><button id="camera">Camera</button>
+<select id="view" aria-label="Frame"><option>Inner planets</option><option>All planets</option><option>Full orbit</option><option>Follow visitor</option><option>Earth</option></select></div>
+</section>
+<footer><div class="line"><button id="play">Play</button><output id="date"></output>
+<select id="rate" aria-label="Years per second"><option value=".03">11 days/s</option><option value="1">1 yr/s</option><option value="100">100 yr/s</option><option value="500" selected>500 yr/s</option></select></div>
+<input type="range" id="time" min="0" max="12900" step="any" value="0" aria-label="Years elapsed from 12900 years ago">
+<div class="line"><button id="first">12,900 yr ago</button><button id="nearest">Passage</button><button id="last">Today</button></div>
+<small id="status" role="status">Preparing paired simulations…</small></footer>
+<aside><h1>Orbit sculptor</h1>
+<div class="line"><strong>Hypothetical visitor</strong><button id="reset">Reset</button></div>
+<div id="info"></div>
+<div id="params"></div>
+<p id="shape"></p>
+<strong>Separation from control</strong><div id="stats"></div>
+<details><summary>How to read this experiment</summary>
+<p>Drag up or down to tilt and sideways to turn the ascending node. In Camera mode drag to orbit and pinch to zoom. Thin gray rings mark approximate orbital radii. The amber ellipse is the starting orbit. The gold dot follows the simulated path. Hollow circles show positions without the visitor.</p>
+<p>The visitor is introduced at the start of the slider. Both runs start from the same eight planetary system barycenters. The model integrates JPL J2000 positions backward to JD −2252455, then forward with Newtonian gravity and a two-day fourth-order symmetric step. Visitor elements are relative to the system barycenter at initialization. Passage sets the nominal perihelion date. Encounters can change the actual path.</p>
+<p>Distances compare simultaneous Sun-relative positions. Phase drift alone can separate two markers. Marker sizes are enlarged. Ancient positions are illustrative. Close passages, lunar motion, Earth rotation, tides, climate and relativity require finer models. A numerical stop protects against unresolved close approaches.</p>
+<a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a> · <a href="./vendor/LICENSE">Three.js license</a></details>
+</aside></main><script type="module" src="./app.mjs"></script></body></html>
