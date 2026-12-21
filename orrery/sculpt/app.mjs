@@ -29,8 +29,13 @@ for(const [key,title,min,max,step,value] of fields){
   $('params').insertAdjacentHTML('beforeend','<label for="'+key+'">'+title+'<output id="'+key+'Out"></output></label><input type="range" id="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">');
   $(key).oninput=edit;
 }
-const worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
+let worker;
+const targets=[];
+function startWorker(){
+worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
 worker.onerror=()=>{$('status').textContent='Simulation unavailable. Reload to retry.'};
+worker.onmessage=receive;
+}
 function pause(){
   playing=false;
   $('sim-play').textContent='Play';
@@ -84,7 +89,7 @@ function relative(s,i){
 function format(d){
   return d<.01?Math.round(d*149597870.7).toLocaleString('en-US')+' km':d.toFixed(4)+' AU';
 }
-worker.onmessage=({data})=>{
+function receive({data}){
   if(data.id!==revision) return;
   if(data.error){stopped=true;pause()}
   if(data.through!==undefined){
@@ -120,6 +125,8 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
   if(!drag || e.pointerId!==drag.id) return;
+  if(!drag.moving && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+  drag.moving=true;
   $('tilt').value=drag.tilt+(drag.y-e.clientY)*180/height;
   $('node').value=((drag.node+(e.clientX-drag.x)*360/width)%360+360)%360;
   edit();
@@ -186,13 +193,14 @@ function draw(){
   ctx.lineWidth=1.6;
   curve(t=>vec(model.point(t)),900,'#efba74');
   ctx.lineWidth=1;
-  const occupied=[];
+  const occupied=[];targets.length=0;
   ctx.font='13px system-ui';
   function marker(v,i,hollow=false){
     const p=project(v);
     if(!p) return;
     const [x,y]=p;
     if(x<0||y<0||x>width||y>height) return;
+    targets.push({x,y,name:names[i]+(hollow?" · control":"")});
     ctx.strokeStyle=ctx.fillStyle=colors[i];
     ctx.beginPath();
     ctx.arc(x,y,hollow?7:i===0?8:i===9?6:4,0,Math.PI*2);
@@ -207,10 +215,18 @@ function draw(){
   marker(new T.Vector3(),0);
   if(frame) for(const i of [3,1,2,4,5,6,7,8]) marker(relative(frame.actual,i),i);
 }
-edit();readout();
 return {
+  pick(x,y){
+    let best=18,hit;
+    for(const p of targets){
+      const distance=Math.hypot(x-p.x,y-p.y);
+      if(distance<=best){best=distance;hit=p.name}
+    }
+    return hit;
+  },
   enter(){
     active=true;
+    startWorker();edit();readout();
     controls.enableDamping=false;
     controls.enablePan=false;
     controls.minDistance=.03;
@@ -221,6 +237,7 @@ return {
   },
   leave(){
     active=false;
+    clearTimeout(changing);worker.terminate();targets.length=0;
     drag=null;
     pause();
   },

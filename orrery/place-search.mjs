@@ -42,7 +42,8 @@ export function mountPlaceSearch(root, onSelect) {
             worker = new Worker(new URL('./eclipse-worker.mjs', import.meta.url), {type: 'module'});
             worker.onerror = () => { status.textContent = 'Eclipse calculation failed. Select the place again to retry.'; worker.terminate(); };
             worker.onmessage = ({data}) => {
-              worker.terminate();
+              if(ticket!==version)return;
+              worker.terminate();worker=null;
               if (ticket !== version) return;
               if (data.error) { status.textContent = data.error; return; }
               status.textContent = `${place.name} · predictions at ${place.lat.toFixed(4)}, ${place.lon.toFixed(4)} (sea level).`;
@@ -62,4 +63,10 @@ export function mountPlaceSearch(root, onSelect) {
       }
     } catch (error) { if (ticket === version) status.textContent = `Could not search places. ${error.name === 'AbortError' ? 'Request timed out; retry.' : error.message}`; }
   });
+  return () => {
+    if(worker || controller){
+      version++;controller?.abort();worker?.terminate();worker=null;controller=null;
+      if(status.textContent.includes('Calculating')||status.textContent.includes('Finding places'))status.textContent='Search paused. Search again to resume.';
+    }
+  };
 }

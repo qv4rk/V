@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Scale Orrery | FeistTech</title>
   <meta name="description" content="Explore the solar system in visible and true scale, with lunar geometry, eclipse dates, and an Earth-to-Sun view." />
-  <link rel="stylesheet" href="https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/css/styles.css" />
+  <link rel="stylesheet" href="../orrery-lab/src/atlas-cosmogram/css/styles.css" />
   <style>
     #place-results button, #place-events button { display:block; width:100%; margin:.4rem 0; text-align:left; white-space:normal; }
     #timeline { box-sizing:border-box; }
@@ -46,12 +46,42 @@
     #experiment small {display:block;font-size:13px;color:#c9c4eb}
     #experiment summary {cursor:pointer}
     @media(max-width:760px){.panel-orrery{max-height:49dvh;width:auto;right:.6rem}}
+    .panel-head {gap:3px;padding:6px;flex-wrap:wrap}
+    .panel-head button {padding:5px 6px;font-size:12px}
+    #birth {font:14px/1.45 system-ui;color:#e4dfed}
+    #birth label,#birth p,#birth details {display:block;margin:7px 0}
+    #birth summary {cursor:pointer;color:#ead1a5}
+    #birth input:not([type=checkbox]),#birth select,#birth button {box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:6px;border:1px solid #615578;border-radius:6px;background:#171525;color:#eeeaf9;font:14px system-ui;color-scheme:dark}
+    #birth input[type=checkbox]{accent-color:#ceb2fa}
+    #birth button {cursor:pointer}
+    #birth button:hover,#birth button:focus-visible {border-color:#f7d7aa}
+    #birth .primary {background:#eed19c;color:#17121c;font-weight:600}
+    #birth-matches {max-height:170px;overflow:auto}
+    #birth-matches button {text-align:left}
+    #birth-error {color:#ffb599}
+    #birth-utc,#birth-place,#birth-why {color:#ecd5af}
+    #birth-layers,.birth-tools {display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
+    #birth-layers label {margin:0;padding:6px 0}
+    #birth .birth-tools:last-of-type {grid-template-columns:repeat(3,1fr)}
+    #birth-overlay {position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+    #birth-overlay svg {width:100%;height:100%}
+    #birth [hidden] {display:none!important}
+    @media(max-width:760px){.panel-orrery.birth-open{max-height:44dvh}}
+    #body-ident {position:fixed;top:12%;left:50%;transform:translateX(-50%);color:#fff1cf;background:#100f1df5;border:1px solid #c3a473;padding:8px 18px;border-radius:24px;z-index:31;font:600 16px system-ui;pointer-events:none}
+    [hidden] {display:none!important}
+    .panel-head {flex-wrap:nowrap}
+    #panel-orrery .panel-head button {letter-spacing:0;white-space:nowrap}
+    @media(max-width:355px){#panel-orrery .panel-head button{font-size:11px;padding:4px}}
+    #panel-orrery .panel-head button {padding:5px 4px}
+    #panel-orrery .panel-head {gap:2px;padding:5px}
+    @media(max-width:340px){#panel-orrery .panel-head button{font-size:10px;padding:2px}}
+    #birth-local {max-width:100%}
   </style>
   <script type="importmap">
   {
     "imports": {
-      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      "three": "./vendor/three.min.js",
+      "three/addons/controls/OrbitControls.js": "./sculpt/vendor/OrbitControls.js"
     }
   }
   </script>
@@ -59,6 +89,8 @@
 <body>
   <canvas id="sky" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#050810"></canvas>
   <canvas id="globe-canvas" aria-label="Orrery canvas"></canvas>
+  <output id="body-ident" hidden aria-live="polite"></output>
+  <div id="birth-overlay" aria-hidden="true"></div>
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
   </header>
@@ -68,7 +100,9 @@
   <aside id="panel-orrery" class="panel panel-orrery">
     <div class="panel-head">
       <button id="observe" aria-pressed="true">Orrery</button>
-      <button id="sculpt" aria-pressed="false">Orbit Sculptor</button>
+      <button id="events-mode" aria-pressed="false">Eclipses</button>
+      <button id="birth-open" aria-pressed="false">Birth chart</button>
+      <button id="sculpt" aria-pressed="false" aria-label="Orbit Sculptor">Sculpt</button>
       <button type="button" class="icon-btn" id="collapse" aria-label="Collapse panel">▾</button>
     </div>
     <div class="panel-body">
@@ -83,6 +117,45 @@
         </select>
         <label><input type="checkbox" id="names" style="width:auto" checked> Names</label>
       </div>
+      <section id="birth" hidden>
+        <form id="birth-form" autocomplete="off">
+          <small>Choose a city to see its pin. The date and time stay in your browser.</small>
+          <label for="birth-city">Birth city</label>
+          <input type="search" id="birth-city" placeholder="Start typing a city…" required aria-controls="birth-matches" aria-autocomplete="list">
+          <div id="birth-matches"></div>
+          <div id="birth-place" role="status"></div>
+          <label for="birth-local">Local birth date and time</label>
+          <input id="birth-local" type="datetime-local" step="1" required>
+          <details><summary id="birth-zone-label">Time zone from birthplace</summary>
+            <label for="birth-zone">Time zone · edit if needed</label>
+            <input id="birth-zone" placeholder="America/New_York">
+          </details>
+          <select id="birth-fold" aria-label="Which occurrence of the local time?" hidden></select>
+          <p id="birth-utc" role="status"></p>
+          <button class="primary" type="submit">Show birth chart</button>
+        </form>
+        <div id="birth-error" role="alert"></div>
+        <div id="birth-result" hidden>
+          <p id="birth-summary"></p>
+          <div class="birth-tools"><button id="birth-edit">Edit birth</button><button id="birth-home">Birthplace</button><button id="birth-fit">All bodies</button><button id="birth-top">Face on</button></div>
+          <label for="birth-pick">Highlight a placement</label>
+          <select id="birth-pick"></select>
+          <p id="birth-why"></p>
+          <button id="birth-trace" type="button" hidden></button>
+          <div id="birth-layers">
+            <label><input type="checkbox" checked id="bc-pin"> Birthplace</label>
+            <label><input type="checkbox" checked id="bc-rays"> Sightlines</label>
+            <label><input type="checkbox" checked id="bc-sign"> Zodiac</label>
+            <label><input type="checkbox" checked id="bc-house"> Houses</label>
+            <label><input type="checkbox" checked id="bc-aspect"> Aspects</label>
+            <label><input type="checkbox" checked id="bc-guide"> Projections</label>
+          </div>
+          <details><summary>Read the lines</summary><p>Gold runs from the city to each body. Dotted guides connect bodies to their geocentric tropical longitudes on the chart ring. House numbers sit between Placidus cusps. The ring surrounds the outermost body. Dots and labels are enlarged. Rotate by dragging and pinch to zoom.</p><p>Violet shows trines and sextiles, rose shows squares and oppositions, and amber shows conjunctions. These angles use zodiac longitude. Geometric lines can pass through Earth for bodies below the horizon.</p></details>
+          <details><summary>Angles and aspects</summary><div id="birth-aspects"></div></details>
+          <div class="birth-tools"><button id="bc-svg">SVG</button><button id="bc-png">PNG</button><button id="bc-json">JSON</button></div>
+          <small>Transparent line art from this angle. JSON includes the city, times, chart data and Omniscope strokes.</small>
+        </div>
+      </section>
       <section id="experiment" hidden>
       <small>Hypothetical orbit · <span id="sim-scale"></span></small>
       <div class="tools"><button id="turn" aria-pressed="true">Tilt orbit</button><button id="camera">Camera</button>
@@ -127,6 +200,7 @@
       <div class="row">
         <button type="button" id="sunview" class="ghost">From Earth, look at the Sun</button>
       </div>
+      <section id="events-panel" hidden>
       <div class="row">
         <select id="eclipse" aria-label="Eclipse presets"><option value="">Eclipse presets…</option></select>
       </div>
@@ -153,6 +227,7 @@
         <p id="catalog-detail" class="note"></p>
       </details>
       <p id="preset-note" class="note"></p>
+      </section>
       <div class="row">
         <select id="focus" aria-label="Focus on body">
           <option value="">Whole system</option>
@@ -177,7 +252,7 @@
       <p id="moon-label" class="note"></p>
       <p id="mode-label" class="note"></p>
       <p id="range-label" class="note"></p>
-      <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Select a solar eclipse to focus Earth, then replay its moving shadow. All bodies share this scene and clock. Drag to orbit, scroll to zoom. Times are UT.</p>
+      <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Tap any body to identify it. In Eclipses, select an event to focus Earth, then replay its moving shadow. All bodies share this scene and clock. Drag to orbit, scroll to zoom. Times are UT.</p>
       </section>
     </div>
   </aside>
@@ -192,14 +267,17 @@
     import { createSmallBodies } from './small-bodies.mjs';
     import { createEarthShadow } from './earth-shadow.mjs';
     import { observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
-    import { mountPlaceSearch } from './place-search.mjs';
+    import { mountPlaceSearch } from './place-search.mjs?modes=1';
     import { mountCatalog } from './eclipse-catalog.mjs';
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { ScaleOrrery } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/proposals/scale-orrery/orrery.js';
-    import { inValidRange } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/proposals/scale-orrery/elements.js';
-    import { eclipseGeometry } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/proposals/scale-orrery/moon.js';
-    import { dateToJulianDay, jdToCalendar } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/js/ephemeris.js';
+    import { MAPS } from '../orrery-lab/src/atlas-cosmogram/js/textures.js';
+    MAPS.earthBlueMarble = './vendor/earth.jpg';
+    MAPS.lunarSurface = './vendor/moon.jpg';
+    import { ScaleOrrery } from '../orrery-lab/src/atlas-cosmogram/proposals/scale-orrery/orrery.js';
+    import { inValidRange } from '../orrery-lab/src/atlas-cosmogram/proposals/scale-orrery/elements.js';
+    import { eclipseGeometry } from '../orrery-lab/src/atlas-cosmogram/proposals/scale-orrery/moon.js';
+    import { dateToJulianDay, jdToCalendar } from '../orrery-lab/src/atlas-cosmogram/js/ephemeris.js';
     import { mountSky } from './catalog-sky.mjs?overlay=1';
 
     const $ = (id) => document.getElementById(id);
@@ -242,7 +320,7 @@
       }
       function syncTimeline() {
         const minutes = (jd - eclipsePeak) * 1440;
-        $('timeline').hidden = eclipsePeak === null || Math.abs(minutes) > 210.01 || focus !== (lunarEvent ? 'moon' : 'earth');
+        $('timeline').hidden = $('events-panel').hidden || !$('birth').hidden || eclipsePeak === null || Math.abs(minutes) > 210.01 || focus !== (lunarEvent ? 'moon' : 'earth');
         if ($('timeline').hidden) return;
         $('scrub').value = minutes;
         $('offset').textContent = new Date((jd - 2440587.5)*86400000).toISOString().split('T')[1].slice(0,8) + ' UT';
@@ -359,7 +437,7 @@
         frameFocus();
       });
       $('sunview').addEventListener('click', earthTowardSun);
-      mountPlaceSearch($('place-browser'), event => {
+      const stopSearch=mountPlaceSearch($('place-browser'), event => {
         selectedPlace = event;
         $('eclipse').value = ''; $('catalog-event').value = '';
         $('preset-note').textContent = ''; $('catalog-detail').textContent = '';
@@ -367,7 +445,16 @@
         $('speed').value = '0.0006944444444444445';
         frameEclipse();
       });
-      fetch('../orrery-lab/src/atlas-cosmogram/data/eclipses.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((list) => {
+      let loadedEvents=false;
+      function eventsMode(on){
+        $('events-panel').hidden=!on;
+        $('events-mode').setAttribute('aria-pressed',on);
+        $('observe').setAttribute('aria-pressed',!on);
+        if(!on)stopSearch();
+        syncTimeline();
+        if(!on||loadedEvents)return;
+        loadedEvents=true;
+        fetch('../orrery-lab/src/atlas-cosmogram/data/eclipses.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((list) => {
         for (const e of list) {
           const o = document.createElement('option');
           o.value = String(e.jd);
@@ -377,6 +464,7 @@
           $('eclipse').appendChild(o);
         }
       }).catch(() => { $('preset-note').textContent = 'Historical presets unavailable. Reload to retry.'; });
+      }
       function frameEclipse() {
         focus = lunarEvent ? 'moon' : 'earth';
         $('focus').value = focus;
@@ -388,6 +476,7 @@
         camera.position.copy(orrery.bodyPosition('earth')).addScaledVector(view,distance);
       }
       function chooseEclipse(next, body) {
+        eventsMode(true);
         lunarEvent = body ? body === 'L' : eclipseGeometry(next).lunarSep < 3;
         if (innerWidth < 760) $('panel-orrery').classList.add('collapsed');
         eclipsePeak = next; replayEnd = null;
@@ -406,12 +495,12 @@
         $('preset-note').textContent = ev.target.selectedOptions[0].dataset.note;
         chooseEclipse(Number(ev.target.value));
       });
-      mountCatalog($('catalog-browser'), (next, body) => {
+      $('catalog-browser').addEventListener('toggle',()=>mountCatalog($('catalog-browser'), (next, body) => {
         selectedPlace = null;
         $('eclipse').value = '';
         $('preset-note').textContent = '';
         chooseEclipse(next, body);
-      });
+      }),{once:true});
       function runReplay() {
         replayEnd = eclipsePeak + 210 / 1440;
         $('speed').value = String(6 / 1440);
@@ -460,7 +549,108 @@
 
       const panel = $('panel-orrery');
       let experiment, active = false, saved;
+      let birth, birthState, request=0;
+      let press,hideTimer;
+      const identifier=$('body-ident');
+      const raycaster=new THREE.Raycaster();
+      function pickBody(x,y) {
+        const w=innerWidth,h=innerHeight;
+        raycaster.setFromCamera({x:2*x/w-1,y:1-2*y/h},camera);
+        const bodies=Object.values(orrery.bodies);
+        const hit=raycaster.intersectObjects(bodies.map(b=>b.mesh),false)[0];
+        const title=k=>k==='oumuamua'?'ʻOumuamua':k.charAt(0).toUpperCase()+k.slice(1);
+        if(hit)return title(hit.object.name);
+        let best=17,name;
+        for(const k of [...Object.keys(orrery.bodies),'oumuamua']){
+          const v=bodyPosition(k).clone().project(camera);
+          if(v.z< -1||v.z>1)continue;
+          const d=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
+          if(d<best){best=d;name=title(k)}
+        }
+        return name;
+      }
+      canvas.addEventListener('pointerdown',e=>{
+        press=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+      });
+      canvas.addEventListener('pointermove',e=>{
+        if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>7)press=null;
+      });
+      canvas.addEventListener('pointercancel',()=>press=null);
+      canvas.addEventListener('pointerup',e=>{
+        if(press?.id!==e.pointerId)return;
+        press=null;
+        const x=e.clientX,y=e.clientY;
+        let name=active?experiment.pick(x,y):pickBody(x,y);
+        if(birthState)name=birth.select(x,y,name);
+        identifier.hidden=!name;
+        if(!name)return;
+        identifier.textContent=name;
+        clearTimeout(hideTimer);
+        hideTimer=setTimeout(()=>identifier.hidden=true,3400);
+      });
+      function linkMode(name){
+        const url=new URL(location.href);
+        if(name) url.searchParams.set('tool',name);
+        else url.searchParams.delete('tool');
+        history.replaceState(null,'',url);
+      }
+      function closeBirth() {
+        if (!birthState) return;
+        birth.hide();
+        const prev=birthState;
+        birthState=null;
+        camera.clearViewOffset();
+        mode=prev.mode;
+        orrery.setScaleMode(mode);
+        setJd(prev.jd);
+        setFov(prev.fov);
+        camera.position.copy(prev.position);
+        controls.target.copy(prev.target);
+        controls.update();
+        panel.classList.remove('birth-open');
+        $('birth').hidden=true;
+        $('observations').hidden=false;
+        $('birth-open').setAttribute('aria-pressed',false);
+        $('observe').setAttribute('aria-pressed',true);
+        panel.scrollTop=0;
+        syncTimeline();
+      }
+      $('birth-open').onclick=async()=>{
+        if (birthState) {panel.classList.remove('collapsed');return;}
+        if(active) await switchMode(false);
+        const token=++request;
+        $('birth-open').disabled=true;
+        $('birth-open').textContent='Loading…';
+        try {
+          if(!birth){
+            const {mountBirth}=await import('./birth.mjs');
+            birth=await mountBirth({camera,controls,orrery,earthShadow,setJd,panel});
+          }
+          if(active||token!==request)return;
+          eventsMode(false);identifier.hidden=true;
+          $('boot-error').hidden=true;
+          birthState={mode,jd,fov:camera.fov,position:camera.position.clone(),target:controls.target.clone()};
+          pauseReplay();
+          mode='true';orrery.setScaleMode(mode);updateShadow();
+          setFov(45);
+          $('timeline').hidden=true;
+          panel.classList.remove('collapsed');panel.classList.add('birth-open');
+          $('observations').hidden=true;
+          $('birth').hidden=false;
+          $('observe').setAttribute('aria-pressed',false);
+          $('birth-open').setAttribute('aria-pressed',true);
+          panel.scrollTop=0;
+          birth.show();linkMode('birth');
+        }catch(e){
+          closeBirth();
+          $('boot-error').textContent='Birth chart unavailable. '+e.message;
+          $('boot-error').hidden=false;
+        }finally{$('birth-open').disabled=false;$('birth-open').textContent='Birth chart'}
+      };
       async function switchMode(next) {
+        const token=++request;
+        identifier.hidden=true;
+        closeBirth();
         panel.classList.remove('collapsed');
         panel.scrollTop = 0;
         if (active === next) return;
@@ -468,7 +658,7 @@
           if (!experiment) {
             $('sculpt').disabled = true;
             try {
-              const { mountSculptor } = await import('./sculpt/app.mjs?embedded=1');
+              const { mountSculptor } = await import('./sculpt/app.mjs?embedded=2');
               experiment = mountSculptor({camera, controls, canvas, drawSky, sky:$('sky')});
             } catch (error) {
               $('boot-error').textContent = 'Orbit Sculptor unavailable. ' + error.message;
@@ -476,6 +666,8 @@
               return;
             } finally { $('sculpt').disabled = false; }
           }
+          if(token!==request)return;
+          pauseReplay();eventsMode(false);
           saved = {position:camera.position.clone(), target:controls.target.clone(),
             fov:camera.fov, pan:controls.enablePan, min:controls.minDistance, max:controls.maxDistance,
             damping:controls.enableDamping, enabled:controls.enabled};
@@ -502,24 +694,26 @@
         $('observations').hidden = active;
         $('observe').setAttribute('aria-pressed', !active);
         $('sculpt').setAttribute('aria-pressed', active);
-        const url = new URL(location.href);
-        if (active) url.searchParams.set('tool','sculpt');
-        else url.searchParams.delete('tool');
-        history.replaceState(null,'',url);
+        linkMode(active?'sculpt':'');
       }
-      $('observe').onclick = () => switchMode(false);
+      $('observe').onclick = () => {switchMode(false);if(!$('events-panel').hidden)pauseReplay();eventsMode(false);linkMode('')};
+      $('events-mode').onclick=()=>{switchMode(false);eventsMode(true);linkMode('eclipses')};
       $('sculpt').onclick = () => switchMode(true);
+      if (q.get('tool') === 'eclipses') eventsMode(true);
+      if (q.get('tool') === 'birth') $('birth-open').click();
       if (q.get('tool') === 'sculpt') switchMode(true);
 
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReplay()});
       const clock = new THREE.Clock();
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
+        if(document.hidden)return;
         if (active) return experiment.tick(dt);
         if (playing) {
           setJd(Math.min(replayEnd ?? Infinity, jd + dt * Number($('speed').value)));
           if (replayEnd !== null && jd >= replayEnd) { pauseReplay(); syncTimeline(); }
         }
-        if (focus) {
+        if (!birthState && focus) {
           // Carry the camera along with the focused body.
           const p = bodyPosition(focus);
           const delta = p.clone().sub(lastFocusPos);
@@ -528,6 +722,7 @@
           lastFocusPos.copy(p);
         }
         controls.update();
+        if(birthState) birth.draw();
         drawSky();
         renderer.render(scene, camera);
       });
