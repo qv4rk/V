@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Astronomy as A} from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
 import './chart-core.js';
-import {renderChart,exportChart} from './birth-art.mjs';
+import {renderChart,exportChart} from './birth-art.mjs?v=scene3';
 
 const $=id=>document.getElementById(id);
 const core=globalThis.createNatalEngine(A);
@@ -44,16 +44,17 @@ export function calculate(date,lat,lon){
   return {...chart,site,radial,jd:time.ut+2451545};
 }
 
-export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel}){
+export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel,travel,capture}){
   await Promise.all(['cities','atlas-places','tz-lookup','atlas-time'].map(local));
   const city=$('birth-city'),matches=$('birth-matches'),zone=$('birth-zone'),fold=$('birth-fold');
   const pick=$('birth-pick'),error=$('birth-error'),overlay=$('birth-overlay');
-  let selected,chart,info,art,view='city',key='',timer,version=0,visible=false;
+  let selected,chart,info,art,view='scene',key='',timer,version=0,visible=false;
   const earth=()=>orrery.bodyPosition('earth');
   const point=()=>earthShadow.direction(selected[3],selected[4]);
   const invalidate=()=>{version++};
   function frame(next){
     view=next;
+    travel('earth',next==='city'?'pin':'chart');
     const center=earth(),aspect=camera.aspect;
     if(chart && next!=='city'){
       const target=chart.planets.find(p=>p.key===pick.value);
@@ -75,8 +76,8 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
   function resetForm(){
     $('birth-form').hidden=false;$('birth-result').hidden=true;
     panel.scrollTop=0;
-    chart=art=null;view='city';invalidate();
-    if(selected)frame('city');
+    chart=art=null;view='scene';invalidate();
+    $('visit-pin').hidden=!selected;
   }
   function resolve(){
     const parts=$('birth-local').value.split(/[-T:]/).map(Number);
@@ -105,10 +106,10 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
     zone.value=tzlookup(row[3],row[4]);
     $('birth-zone-label').textContent=zone.value+' · edit time zone';
     $('birth-place').textContent='City center pinned · '+city.value;
-    frame('city');preview();
+    $('visit-pin').hidden=false;invalidate();preview();
   }
   city.oninput=()=>{
-    clearTimeout(timer);selected=null;zone.value='';matches.replaceChildren();invalidate();
+    $('visit-pin').hidden=true;clearTimeout(timer);selected=null;zone.value='';matches.replaceChildren();invalidate();
     $('birth-place').textContent='';$('birth-zone-label').textContent='Time zone from birthplace';preview();
     if(city.value.trim().length<2)return;
     timer=setTimeout(()=>{
@@ -133,7 +134,7 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
     const fmt=n=>n.toFixed(2)+'°';
     $('birth-trace').hidden=!planet;
     if(planet)$('birth-trace').textContent='Zoom to '+planet.key+' and its house';
-    if(view==='trace')frame(planet?'trace':'all');
+
     $('birth-why').textContent=planet?
       planet.name+' at '+fmt(planet.lon)+' lies in house '+planet.house+', between '+fmt(houses[planet.house-1])+' and '+fmt(houses[planet.house%12])+' in zodiac order.':
       'Ascendant '+core.formatLongitude(asc)+' · Midheaven '+core.formatLongitude(mc)+'. Tap a planet or symbol to trace its house.';
@@ -148,15 +149,12 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
     invalidate();
   }
   function align(){
-    // Use the host's Earth and clock. Keep the actual apparent body positions
-    // in AU, with the projected zodiac on its own clearly labelled guide.
+    // The host alone updates the clock, planet positions, scale and Moon.
     setJd(chart.jd);
-    const center=earth();
-    for(const p of chart.planets){
-      const body=orrery.bodies[p.key.toLowerCase()];
-      if(body)body.holder.position.copy(center).add(p.xyz);
-    }
+    invalidate();
   }
+  $('visit-pin').onclick=()=>{if(selected)frame('city')};
+  $('show-lines').onchange=invalidate;
   $('birth-form').onsubmit=e=>{
     e.preventDefault();
     try{
@@ -170,7 +168,7 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
       $('birth-summary').textContent=info.city+' · '+info.local.replace('T',' ')+' '+info.zone+' · '+info.utc.replace('T',' ').replace('.000Z',' UTC')+' · Tropical / Placidus';
       pick.replaceChildren(new Option('All placements',''),...chart.planets.map(p=>new Option(p.symbol+' '+p.key+' · '+p.longitudeText+' · H'+p.house+(p.retro?' ℞':''),p.key)));
       $('birth-form').hidden=true;$('birth-result').hidden=false;
-      explain();frame('all');panel.scrollTop=0;
+      view='scene';explain();panel.scrollTop=0;
     }catch(err){error.textContent=err.message||String(err)}
   };
   $('birth-edit').onclick=resetForm;
@@ -183,33 +181,35 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
   function draw(){
     if(!visible)return;
     const w=innerWidth,h=innerHeight,small=w<=760,collapsed=panel.classList.contains('collapsed');
-    const stamp=[w,h,collapsed,version,...camera.position.toArray(),...camera.quaternion.toArray()].map(v=>typeof v==='number'?v.toFixed(10):v).join();
+    const stamp=[w,h,collapsed,version,orrery.mode,camera.fov,...camera.position.toArray(),...camera.quaternion.toArray()].map(v=>typeof v==='number'?v.toFixed(10):v).join();
     if(stamp===key)return;
-    key=stamp;
-    camera.setViewOffset(w,h,!small&&!collapsed?-166:0,small&&!collapsed?h*.184:0,w,h);
-    camera.updateMatrixWorld();
-    art=renderChart({camera,w,h,center:earth(),chart,selected:pick.value,layers:layers(),city:view==='city',
-      pin:selected?earth().addScaledVector(point(),orrery.bodyRadius('earth')*1.002):null});
+    key=stamp;camera.updateMatrixWorld();
+    const center=earth(),radius=orrery.bodyRadius('earth');
+    const pin=selected?center.clone().addScaledVector(point(),radius*1.002):null;
+    const visibleChart=chart&&$('show-lines').checked;
+    if(visibleChart&&view==='scene'){
+      chart.radius=Math.min(1.13*Math.max(...chart.planets.map(p=>p.xyz.length())),
+        Math.max(radius*3,camera.position.distanceTo(center)*.26*Math.min(camera.aspect,1)));
+    }
+    const displayed=p=>orrery.bodies[p.key.toLowerCase()]?orrery.bodyPosition(p.key.toLowerCase()):center.clone().add(p.xyz);
+    const close=camera.position.distanceTo(controls.target)<Math.max(4*radius,8);
+    art=renderChart({camera,w,h,center,chart:visibleChart?chart:null,selected:pick.value,layers:layers(),
+      city:!visibleChart,displayed,pin:!chart||visibleChart?pin:null,close});
     overlay.innerHTML=art.svg;
   }
-  for(const ext of ['svg','png','json'])$('bc-'+ext).onclick=async()=>{
+  for(const ext of ['svg','png','json','scene'])$('bc-'+ext).onclick=async()=>{
     try{
       error.textContent='';draw();
-      if(view==='city')throw Error('Choose All bodies or Face on to export the complete diagram.');
-      await exportChart(ext,art,chart,info,layers(),pick.value,camera);
+      if(ext!=='scene'&&!$('show-lines').checked)throw Error('Turn on the chart overlay for line art and data.');
+      await exportChart(ext,art,chart,info,layers(),pick.value,camera,capture);
     }catch(e){error.textContent=e.message}
   };
   return {
-    show(){visible=true;
-      for(const body of Object.values(orrery.bodies||{}))if(body.orbit)body.orbit.material.opacity=.09;
-      const ambient=orrery.group?.children.find(o=>o.isAmbientLight);
-      if(ambient)ambient.intensity=.5;
-      key='';if(chart)align();if(selected)frame(view)},
-    hide(){visible=false;
-      for(const body of Object.values(orrery.bodies||{}))if(body.orbit)body.orbit.material.opacity=.35;
-      const ambient=orrery.group?.children.find(o=>o.isAmbientLight);
-      if(ambient)ambient.intensity=.06;
-      overlay.replaceChildren();key=''},
+    show(){visible=true;key='';if(chart)align()},
+    hide(){visible=false;overlay.replaceChildren();key=''},
+    visit(){frame('city')},
+    reframe(){frame(view)},
+    normal(){view='scene';invalidate()},
     draw,
     select(x,y,body){
       const hit=art?.hits.filter(p=>Math.hypot(p.x-x,p.y-y)<15)

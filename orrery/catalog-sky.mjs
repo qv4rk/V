@@ -57,7 +57,8 @@ export function mountSky(camera, canvas, menu, names) {
   let previous;
   return function draw(force=false) {
     const w=innerWidth, h=innerHeight, scale=Math.min(devicePixelRatio,2);
-    const key=[w,h,scale,camera.fov,menu.value,names.checked].join('/');
+    const ox=camera.view?.enabled?camera.view.offsetX:0,oy=camera.view?.enabled?camera.view.offsetY:0;
+    const key=[w,h,ox,oy,scale,camera.fov,menu.value,names.checked].join('/');
     if (!force && !dirty && previous===key && last.angleTo(camera.quaternion)<1e-6) return;
     dirty=false;
     previous=key;
@@ -73,7 +74,7 @@ export function mountSky(camera, canvas, menu, names) {
     function project(point) {
       view.copy(point).applyQuaternion(inverse);
       if (view.z>=-0.01) return null;
-      return [w/2-focal*view.x/view.z,h/2+focal*view.y/view.z];
+      return [w/2-ox-focal*view.x/view.z,h/2-oy+focal*view.y/view.z];
     }
     const region=groups[menu.value] || [];
     ctx.strokeStyle='rgba(158,173,226,.32)';

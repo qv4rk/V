@@ -2,7 +2,7 @@ import * as T from 'three';
 const gold='#ffce79',violet='#c0a4ff',rose='#ff91a6',ink='#fff2d4';
 const zodiac=Array.from('♈♉♊♋♌♍♎♏♐♑♒♓');
 const round=n=>Math.round(n*100)/100;
-export function renderChart({camera,w,h,center,chart,selected,layers,city,pin}){
+export function renderChart({camera,w,h,center,chart,selected,layers,city,pin,displayed,close}){
   const hits=[],paths=[],marks=[],texts=[],strokes=[];
   function project(v){
     const p=v.clone().project(camera);
@@ -11,6 +11,7 @@ export function renderChart({camera,w,h,center,chart,selected,layers,city,pin}){
   }
   function line(points,color,opacity,width=1,dash=false){
     if(points.some(p=>!p))return;
+    if(close)opacity*=.29;
     paths.push('<polyline points="'+points.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-opacity="'+opacity+'"'+(dash?' stroke-dasharray="3 5"':'')+'/>');
     strokes.push({points,color,width});
   }
@@ -22,7 +23,7 @@ export function renderChart({camera,w,h,center,chart,selected,layers,city,pin}){
   }
   function hit(p,name){if(p)hits.push({x:p[0],y:p[1],name})}
   const earth=project(center);
-  if(city){
+  if(city||displayed){
     if(pin&&(!chart||layers.pin)&&pin.clone().sub(center).dot(camera.position.clone().sub(pin))>0){
       const p=project(pin);
       if(p){
@@ -32,14 +33,15 @@ export function renderChart({camera,w,h,center,chart,selected,layers,city,pin}){
         hit(p,'Earth');
       }
     }
-  }else if(chart){
-    const site=project(center.clone().add(chart.site));
+  }
+  if(!city&&chart){
+    const site=project(pin||center.clone().add(chart.site));
     const radius=chart.radius;
     const ring=(angle,r)=>project(center.clone().addScaledVector(chart.radial(angle),radius*r));
     const arc=(a,b,r,color,opacity,width=1)=>line(Array.from({length:Math.ceil((b-a)/3)+1},(_,i)=>ring(Math.min(b,a+i*3),r)),color,opacity,width);
     const chosen=chart.planets.find(p=>p.key===selected);
     const angular=p=>ring(p.lon,.77);
-    const body=p=>project(center.clone().add(p.xyz));
+    const body=p=>project(displayed?displayed(p):center.clone().add(p.xyz));
     const strong=p=>!chosen||p===chosen;
     if(layers.sign){
       arc(0,360,1.08,violet,.32);arc(0,360,.965,violet,.28);
@@ -72,7 +74,7 @@ export function renderChart({camera,w,h,center,chart,selected,layers,city,pin}){
       const actual=body(p),projected=angular(p),on=strong(p);
       if(layers.rays)line([site,actual],gold,on?(chosen?.95:.42):.08,on&&chosen?1.7:1);
       if(layers.guide)line([actual,projected],ink,on?(chosen?.82:.34):.08,1,true);
-      dot(actual,p===chosen?5:p.key==='Sun'?4:2.8,p===chosen?gold:ink,on?1:.55);
+      if(!displayed||p.key==='Pluto')dot(actual,p===chosen?5:p.key==='Sun'?4:2.8,p===chosen?gold:ink,on?1:.55);
       hit(actual,p.key);
       if(!projected)continue;
       dot(projected,2.3,gold,on?1:.4);hit(projected,p.key);
@@ -86,7 +88,7 @@ export function renderChart({camera,w,h,center,chart,selected,layers,city,pin}){
       label(tag,p.symbol+'︎',on?gold:ink,p===chosen?21:16,on?1:.52);
       if(p===chosen&&actual)label([actual[0],actual[1]-17],p.key,ink,14);
     }
-    if(layers.pin){dot(site,5,gold,.82);dot(site,2,'#382546');hit(site,'Earth')}
+    if(!displayed&&layers.pin){dot(site,5,gold,.82);dot(site,2,'#382546');hit(site,'Earth')}
   }
   const inner=paths.join('')+marks.join('')+'<g font-family="DejaVu Sans, Arial Unicode MS, sans-serif" text-anchor="middle" dominant-baseline="central" stroke="#0d1021" stroke-width="2.4" paint-order="stroke">'+texts.join('')+'</g>';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+inner+'</svg>';
@@ -109,21 +111,22 @@ export function record(art,chart,info,layers,selected,camera){
     aspects:chart.aspects.map(({a,b,aspect,orb,exact})=>({from:a.key,to:b.key,type:aspect.name,target:aspect.angle,allowedOrb:aspect.orb,orb,separation:exact})),
     view:{layers,selected,ringRadiusAU:chart.radius/15,cameraPosition:camera.position.toArray(),orientation:camera.quaternion.toArray(),projection:camera.projectionMatrix.toArray()},svg:art.svg}};
 }
-export async function exportChart(ext,art,chart,info,layers,selected,camera){
+export async function exportChart(ext,art,chart,info,layers,selected,camera,capture){
   let blob=new Blob([art.svg],{type:'image/svg+xml;charset=utf-8'});
   if(ext==='json')blob=new Blob([JSON.stringify(record(art,chart,info,layers,selected,camera))],{type:'application/json'});
-  if(ext==='png'){
+  if(ext==='png'||ext==='scene'){
+    const scene=ext==='scene'?capture():null;
     const img=new Image(),url=URL.createObjectURL(blob);
     try{
       img.src=url;await img.decode();
-      const canvas=document.createElement('canvas'),scale=3072/Math.max(art.w,art.h);
-      canvas.width=Math.round(art.w*scale);canvas.height=Math.round(art.h*scale);
+      const canvas=scene||document.createElement('canvas'),scale=3072/Math.max(art.w,art.h);
+      if(!scene){canvas.width=Math.round(art.w*scale);canvas.height=Math.round(art.h*scale)}
       canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
       blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
       if(!blob)throw Error('PNG encoding failed.');
     }finally{URL.revokeObjectURL(url)}
   }
   const a=document.createElement('a');
-  a.download='FeistTech-Birth-Chart.'+ext;a.href=URL.createObjectURL(blob);
+  a.download=ext==='scene'?'FeistTech-Orrery.png':'FeistTech-Birth-Chart.'+ext;a.href=URL.createObjectURL(blob);
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }

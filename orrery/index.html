@@ -76,6 +76,22 @@
     #panel-orrery .panel-head {gap:2px;padding:5px}
     @media(max-width:340px){#panel-orrery .panel-head button{font-size:10px;padding:2px}}
     #birth-local {max-width:100%}
+    #navigation {font:13px/1.5 system-ui;color:#e4d8b9}
+    #navigation button,#navigation select {background:#131823;border:1px solid #595068;color:#f8eddc;min-height:36px;padding:6px;border-radius:6px;font:14px system-ui;cursor:pointer}
+    #navigation label {min-width:0}
+    #earth-layers label {display:flex;align-items:center;gap:8px;color:#eee9ff;min-height:36px;letter-spacing:normal;font:14px system-ui;text-transform:none}
+    #earth-layers input[type=checkbox]{width:18px;height:18px;accent-color:#c7b0fa}
+    #earth-layers input[type=file]{max-width:100%}
+    #earth-layers output {display:block;color:#ffdba7}
+    #navigation summary {cursor:pointer;padding:5px 0}
+    #navigation details {margin:5px 0}
+    #look-note {display:block}
+    #navigation .note {font-size:12px}
+    #navigation #scale {min-height:30px;font-size:12px}
+    #birth .birth-tools:last-of-type {grid-template-columns:1fr 1fr}
+    #birth-summary {font-size:13px}
+    #birth input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
+    @media(max-width:760px){#panel-orrery {max-height:44dvh}}
   </style>
   <script type="importmap">
   {
@@ -106,6 +122,50 @@
       <button type="button" class="icon-btn" id="collapse" aria-label="Collapse panel">▾</button>
     </div>
     <div class="panel-body">
+      <section id="navigation">
+      <label for="focus">Camera</label>
+      <div class="row">
+        <select id="focus" aria-label="Focus on body">
+          <option value="">Solar system</option><option value="inner">Inner solar system</option><option value="pair">Earth and Moon</option>
+          <option value="sun">Sun</option>
+          <option value="mercury">Mercury</option>
+          <option value="venus">Venus</option>
+          <option value="earth">Earth</option>
+          <option value="moon">Moon</option>
+          <option value="mars">Mars</option>
+          <option value="jupiter">Jupiter</option>
+          <option value="io">Io</option>
+          <option value="europa">Europa</option>
+          <option value="ganymede">Ganymede</option>
+          <option value="callisto">Callisto</option>
+          <option value="saturn">Saturn</option>
+          <option value="uranus">Uranus</option>
+          <option value="neptune">Neptune</option>
+          <option value="oumuamua">ʻOumuamua</option>
+        </select>
+      </div>
+      <p id="body-note" class="note"></p>
+      <details id="earth-layers"><summary>Earth layers</summary>
+        <p>Choose Earth under Camera for a close view. Drag to see the night side.</p>
+        <label><input type="checkbox" id="night">City lights at night</label>
+        <label><input type="checkbox" id="clouds">Cloud cover · illustration</label>
+        <label><input type="checkbox" id="satellites">Orbiting objects · 22 Feb 2022</label>
+        <output id="sat-clock"></output>
+        <label><input type="checkbox" id="wind">Wind arrows · 20 Nov 2016</label>
+        <p class="note">Satellite replay at 60× and wind snapshot use their own dates. City lights show modern geography.</p>
+        <label><input type="checkbox" id="orbs">Colored markers</label>
+        <label for="orb-file">Load marker JSON or GeoJSON</label>
+        <input type="file" id="orb-file" accept=".json,.geojson">
+        <p class="note">Try [{"lat":39.95,"lng":-75.16,"color":"#ffbf67"}]. Files stay on this device.</p>
+        <output aria-live="polite" id="layer-status"></output>
+      </details>
+      <details><summary>Camera gestures</summary>
+      <p>Drag to orbit. Pinch around a body to zoom toward it. Drag three fingers to pan or twist three to roll. Lift all fingers before changing gestures. Tap to identify a body. Double-tap to center it.</p>
+      <button id="level-camera">Level camera</button></details>
+      <div class="row">
+        <button type="button" id="scale" class="primary">Show true scale</button>
+      </div>
+      </section>
       <div class="row">
         <select id="figures" aria-label="Constellation tradition">
           <option value="">Stars only</option>
@@ -119,11 +179,11 @@
       </div>
       <section id="birth" hidden>
         <form id="birth-form" autocomplete="off">
-          <small>Choose a city to see its pin. The date and time stay in your browser.</small>
+          <small>Choose a city. Use View pin to visit it. The date and time stay in your browser.</small>
           <label for="birth-city">Birth city</label>
           <input type="search" id="birth-city" placeholder="Start typing a city…" required aria-controls="birth-matches" aria-autocomplete="list">
           <div id="birth-matches"></div>
-          <div id="birth-place" role="status"></div>
+          <div id="birth-place" role="status"></div><button type="button" id="visit-pin" hidden>View pin on Earth</button>
           <label for="birth-local">Local birth date and time</label>
           <input id="birth-local" type="datetime-local" step="1" required>
           <details><summary id="birth-zone-label">Time zone from birthplace</summary>
@@ -132,17 +192,17 @@
           </details>
           <select id="birth-fold" aria-label="Which occurrence of the local time?" hidden></select>
           <p id="birth-utc" role="status"></p>
-          <button class="primary" type="submit">Show birth chart</button>
+          <button class="primary" type="submit">Apply birth time and lines</button>
         </form>
         <div id="birth-error" role="alert"></div>
         <div id="birth-result" hidden>
           <p id="birth-summary"></p>
-          <div class="birth-tools"><button id="birth-edit">Edit birth</button><button id="birth-home">Birthplace</button><button id="birth-fit">All bodies</button><button id="birth-top">Face on</button></div>
+          <div class="birth-tools"><button id="birth-edit">Edit birth</button><button id="birth-home">Birthplace</button><button id="birth-fit">Outer chart</button><button id="birth-top">Face-on chart</button></div>
           <label for="birth-pick">Highlight a placement</label>
           <select id="birth-pick"></select>
           <p id="birth-why"></p>
           <button id="birth-trace" type="button" hidden></button>
-          <div id="birth-layers">
+          <label><input id="show-lines" type="checkbox" checked> Show chart overlay</label><div id="birth-layers">
             <label><input type="checkbox" checked id="bc-pin"> Birthplace</label>
             <label><input type="checkbox" checked id="bc-rays"> Sightlines</label>
             <label><input type="checkbox" checked id="bc-sign"> Zodiac</label>
@@ -150,10 +210,10 @@
             <label><input type="checkbox" checked id="bc-aspect"> Aspects</label>
             <label><input type="checkbox" checked id="bc-guide"> Projections</label>
           </div>
-          <details><summary>Read the lines</summary><p>Gold runs from the city to each body. Dotted guides connect bodies to their geocentric tropical longitudes on the chart ring. House numbers sit between Placidus cusps. The ring surrounds the outermost body. Dots and labels are enlarged. Rotate by dragging and pinch to zoom.</p><p>Violet shows trines and sextiles, rose shows squares and oppositions, and amber shows conjunctions. These angles use zodiac longitude. Geometric lines can pass through Earth for bodies below the horizon.</p></details>
+          <details><summary>Read the lines</summary><p>Gold runs from the city to each body. Dotted guides connect bodies to their geocentric tropical longitudes on the chart ring. House numbers sit between Placidus cusps. The zodiac ring is a reference guide. Outer chart fits the full system. Dots and labels are enlarged. Rotate by dragging and pinch to zoom.</p><p>Violet shows trines and sextiles, rose shows squares and oppositions, and amber shows conjunctions. These angles use zodiac longitude. Geometric lines can pass through Earth for bodies below the horizon.</p></details>
           <details><summary>Angles and aspects</summary><div id="birth-aspects"></div></details>
-          <div class="birth-tools"><button id="bc-svg">SVG</button><button id="bc-png">PNG</button><button id="bc-json">JSON</button></div>
-          <small>Transparent line art from this angle. JSON includes the city, times, chart data and Omniscope strokes.</small>
+          <div class="birth-tools"><button id="bc-scene">3D view PNG</button><button id="bc-svg">SVG</button><button id="bc-png">Line art PNG</button><button id="bc-json">JSON</button></div>
+          <small>3D view saves the sky and planets. SVG and line art PNG save the guides. JSON includes the city, times, chart data and Omniscope strokes.</small>
         </div>
       </section>
       <section id="experiment" hidden>
@@ -195,9 +255,6 @@
         </select>
       </div>
       <div class="row">
-        <button type="button" id="scale" class="primary">Show true scale</button>
-      </div>
-      <div class="row">
         <button type="button" id="sunview" class="ghost">From Earth, look at the Sun</button>
       </div>
       <section id="events-panel" hidden>
@@ -228,27 +285,6 @@
       </details>
       <p id="preset-note" class="note"></p>
       </section>
-      <div class="row">
-        <select id="focus" aria-label="Focus on body">
-          <option value="">Whole system</option>
-          <option value="sun">Sun</option>
-          <option value="mercury">Mercury</option>
-          <option value="venus">Venus</option>
-          <option value="earth">Earth</option>
-          <option value="moon">Moon</option>
-          <option value="mars">Mars</option>
-          <option value="jupiter">Jupiter</option>
-          <option value="io">Io</option>
-          <option value="europa">Europa</option>
-          <option value="ganymede">Ganymede</option>
-          <option value="callisto">Callisto</option>
-          <option value="saturn">Saturn</option>
-          <option value="uranus">Uranus</option>
-          <option value="neptune">Neptune</option>
-          <option value="oumuamua">ʻOumuamua</option>
-        </select>
-      </div>
-      <p id="body-note" class="note"></p>
       <p id="moon-label" class="note"></p>
       <p id="mode-label" class="note"></p>
       <p id="range-label" class="note"></p>
@@ -264,8 +300,9 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
+    import { bindCameraTouch } from './camera-touch.mjs';
     import { createSmallBodies } from './small-bodies.mjs';
-    import { createEarthShadow } from './earth-shadow.mjs';
+    import { createEarthShadow } from './earth-shadow.mjs?v=lights1';
     import { observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
     import { mountPlaceSearch } from './place-search.mjs?modes=1';
     import { mountCatalog } from './eclipse-catalog.mjs';
@@ -278,7 +315,7 @@
     import { inValidRange } from '../orrery-lab/src/atlas-cosmogram/proposals/scale-orrery/elements.js';
     import { eclipseGeometry } from '../orrery-lab/src/atlas-cosmogram/proposals/scale-orrery/moon.js';
     import { dateToJulianDay, jdToCalendar } from '../orrery-lab/src/atlas-cosmogram/js/ephemeris.js';
-    import { mountSky } from './catalog-sky.mjs?overlay=1';
+    import { mountSky } from './catalog-sky.mjs?overlay=2';
 
     const $ = (id) => document.getElementById(id);
     const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -326,7 +363,7 @@
         $('offset').textContent = new Date((jd - 2440587.5)*86400000).toISOString().split('T')[1].slice(0,8) + ' UT';
         $('toggle-replay').textContent = playing ? 'Pause' : 'Play';
       }
-      let focus = '';
+      let focus = '', framing='orbit';
       let mode = 'visible';
       const lastFocusPos = new THREE.Vector3();
 
@@ -388,7 +425,7 @@
         // Look from the Sun's side for planets so the lit face shows.
         const dir = focus === 'sun' ? new THREE.Vector3(0, 0.4, 1) : p.clone().normalize().negate().add(new THREE.Vector3(0, 0.25, 0));
         controls.target.copy(p);
-        camera.position.copy(p).add(dir.normalize().multiplyScalar(r * 6));
+        camera.position.copy(p).add(dir.normalize().multiplyScalar(r * Math.max(5,3.2/camera.aspect)));
         lastFocusPos.copy(p);
       }
 
@@ -396,6 +433,7 @@
       // globe's faces point outward, so from inside it draws nothing. The
       // centre matters: two Earth radii up moves the Moon by about 2 degrees.
       function earthTowardSun() {
+        framing='orbit';
         if (mode !== 'true') $('scale').click();
         focus = '';
         syncTimeline();
@@ -415,7 +453,7 @@
         if (!m) return;
         replayEnd = null;
         setJd(dateToJulianDay(+m[1], +m[2], +m[3], +m[4], +m[5]));
-        if (focus) frameFocus();
+        if(framing==='pair')pair();else if (focus) frameFocus();
       });
       $('play').addEventListener('click', () => {
         replayEnd = null;
@@ -428,14 +466,54 @@
         $('mode-label').textContent = orrery.setScaleMode(mode);
         updateShadow();
         $('scale').textContent = mode === 'visible' ? 'Show true scale' : 'Show visible scale';
+        if (framing==='pair') return pair();
+
+        if (framing==='pin' && birthState) return birth.visit();
+        if (framing==='chart' && birthState) return birth.reframe();
+        if (framing==='inner') return inner();
         if (eclipsePeak !== null && !$('timeline').hidden) frameEclipse();
         else frameFocus();
       });
       $('focus').addEventListener('change', (ev) => {
+        birth?.normal();
+        framing='orbit';
+
+        if(ev.target.value==='pair')return pair();
+        if(ev.target.value==='inner')return inner();
         focus = ev.target.value;
         $('body-note').textContent = smallBodies.has(focus) ? smallBodies.description : '';
         frameFocus();
       });
+      function travel(id,kind){
+        framing=kind;
+        focus=id;
+        $('focus').value=['pair','inner'].includes(kind)?kind:id;
+
+        $('body-note').textContent='';
+        if(id)lastFocusPos.copy(bodyPosition(id));
+        setFov(45);
+        syncTimeline();
+      }
+      function inner(){
+        travel('','inner');
+        controls.target.set(0,0,0);
+        camera.position.set(0,1,.65).normalize().multiplyScalar(72/Math.min(1,camera.aspect));
+        controls.update();
+      }
+      function pair(){
+        travel('earth','pair');
+        const e=bodyPosition('earth'),m=bodyPosition('moon');
+        const axis=m.clone().sub(e).normalize();
+        const dir=e.clone().negate().normalize();
+        dir.addScaledVector(axis,-dir.dot(axis));
+        if(dir.length()<.2) dir.crossVectors(axis,new THREE.Vector3(0,1,0));
+        const r=bodyRadius('earth'),rm=bodyRadius('moon');
+        const span=e.distanceTo(m)+r+rm;
+        controls.target.copy(e).lerp(m,.5).addScaledVector(axis,(rm-r)/2);
+        camera.position.copy(controls.target).addScaledVector(dir.normalize(),span*1.65/Math.min(1,camera.aspect));
+        controls.update();
+      }
+      $('level-camera').onclick=()=>{camera.up.set(0,1,0);controls.update()};
       $('sunview').addEventListener('click', earthTowardSun);
       const stopSearch=mountPlaceSearch($('place-browser'), event => {
         selectedPlace = event;
@@ -466,6 +544,7 @@
       }).catch(() => { $('preset-note').textContent = 'Historical presets unavailable. Reload to retry.'; });
       }
       function frameEclipse() {
+        framing='orbit';
         focus = lunarEvent ? 'moon' : 'earth';
         $('focus').value = focus;
         frameFocus();
@@ -543,13 +622,46 @@
       }
       if (q.get('jd')) setJd(Number(q.get('jd')));
       if (q.get('mode') === 'true') $('scale').click();
-      if (q.get('focus')) { $('focus').value = q.get('focus'); focus = q.get('focus'); frameFocus(); }
+      if (orrery.bodies[q.get('focus')]||smallBodies.has(q.get('focus'))) { $('focus').value = q.get('focus'); focus = q.get('focus'); frameFocus(); }
+      if (q.get('view') === 'pair') pair();
+      if (q.get('view') === 'inner') inner();
       if (q.get('view') === 'sun') earthTowardSun();
       window.__orrery = { orrery, camera, controls, setJd, frameFocus, earthTowardSun };
 
       const panel = $('panel-orrery');
       let experiment, active = false, saved;
       let birth, birthState, request=0;
+      let earthLayers, layerModule;
+      const layerNames=['night','clouds','satellites','wind','orbs'];
+      async function changeLayer(name,file){
+        const input=$(name), status=$('layer-status');
+        status.textContent='Loading…';
+        try {
+          layerModule??=import('./earth-layers.mjs');
+          const mod=await layerModule;
+          earthLayers??=mod.mount(orrery.bodies.earth.mesh,earthShadow.uniforms,$('sat-clock'));
+          await earthLayers.change(name,input,file);
+          status.textContent='';
+        } catch(e){
+          console.error(e);
+          if(!file)input.checked=false;
+          status.textContent=file?'Use a JSON list with lat and lng or GeoJSON points.':'Could not load '+name+'. Try again.';
+        }
+      }
+      for(const name of layerNames){
+        $(name).onchange=()=>changeLayer(name);
+        if(q.get('layers')?.split(',').includes(name)){
+          $('earth-layers').open=true;
+          $(name).checked=true;
+          changeLayer(name);
+        }
+      }
+      $('orb-file').onchange=e=>{const file=e.target.files[0];if(file)changeLayer('orbs',file)};
+      if(q.get('view')==='night'&&focus==='earth'){
+        const p=bodyPosition('earth');
+        camera.position.sub(p).applyAxisAngle(new THREE.Vector3(0,1,0),2.15).add(p);
+        controls.update();
+      }
       let press,hideTimer;
       const identifier=$('body-ident');
       const raycaster=new THREE.Raycaster();
@@ -579,15 +691,50 @@
       canvas.addEventListener('pointerup',e=>{
         if(press?.id!==e.pointerId)return;
         press=null;
-        const x=e.clientX,y=e.clientY;
+        identify(e.clientX,e.clientY);
+      });
+      let lastTap;
+      function identify(x,y){
         let name=active?experiment.pick(x,y):pickBody(x,y);
         if(birthState)name=birth.select(x,y,name);
         identifier.hidden=!name;
-        if(!name)return;
+        if(!name){lastTap=null;return}
+        const now=performance.now();
+        const id=name==='ʻOumuamua'?'oumuamua':name.toLowerCase();
+        if(!active && lastTap?.name===name && now-lastTap.at<400 && Math.hypot(x-lastTap.x,y-lastTap.y)<32 && (orrery.bodies[id]||smallBodies.has(id))){
+          travel(id,'orbit');
+          frameFocus();controls.update();lastTap=null;
+        }else lastTap={name,x,y,at:now};
         identifier.textContent=name;
         clearTimeout(hideTimer);
         hideTimer=setTimeout(()=>identifier.hidden=true,3400);
-      });
+      }
+      function zoomAnchor(x,y){
+        if(active)return null;
+        let hit,nearest=32;
+        if(x!==null){
+          const w=innerWidth,h=innerHeight;
+          const picked=pickBody(x,y);
+          for(const id of [...Object.keys(orrery.bodies),'oumuamua']){
+            const position=bodyPosition(id),v=position.clone().project(camera);
+            if(v.z< -1||v.z>1)continue;
+            const dist=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
+            const direct=picked && (picked.toLowerCase()===id || (id==='oumuamua'&&picked==='ʻOumuamua'));
+            if(direct||dist<nearest){
+              hit={id,position,radius:bodyRadius(id)};nearest=dist;
+              if(direct)break;
+            }
+          }
+        }
+        focus=hit?.id||'';
+        framing='orbit';
+        $('focus').value=focus;
+        if(hit)lastFocusPos.copy(hit.position);
+        syncTimeline();
+        return hit;
+      }
+      bindCameraTouch(canvas,camera,controls,identify,zoomAnchor,
+        ()=>!active&&focus&&framing==='orbit'?bodyPosition(focus):null);
       function linkMode(name){
         const url=new URL(location.href);
         if(name) url.searchParams.set('tool',name);
@@ -597,16 +744,8 @@
       function closeBirth() {
         if (!birthState) return;
         birth.hide();
-        const prev=birthState;
         birthState=null;
-        camera.clearViewOffset();
-        mode=prev.mode;
-        orrery.setScaleMode(mode);
-        setJd(prev.jd);
-        setFov(prev.fov);
-        camera.position.copy(prev.position);
-        controls.target.copy(prev.target);
-        controls.update();
+        if(framing==='chart'||framing==='pin') framing='orbit';
         panel.classList.remove('birth-open');
         $('birth').hidden=true;
         $('observations').hidden=false;
@@ -623,16 +762,32 @@
         $('birth-open').textContent='Loading…';
         try {
           if(!birth){
-            const {mountBirth}=await import('./birth.mjs');
-            birth=await mountBirth({camera,controls,orrery,earthShadow,setJd,panel});
+            const {mountBirth}=await import('./birth.mjs?v=scene3');
+            birth=await mountBirth({camera,controls,orrery,earthShadow,panel,travel,
+              setJd(next){
+                setJd(next);
+                if(framing==='pair')pair();
+
+              },
+              capture(){
+                const output=document.createElement('canvas');
+                output.width=canvas.width;output.height=canvas.height;
+                const ctx=output.getContext('2d');
+                ctx.fillStyle='#050810';ctx.fillRect(0,0,output.width,output.height);
+                drawSky(true);
+                ctx.drawImage($('sky'),0,0,output.width,output.height);
+                renderer.render(scene,camera);
+                ctx.drawImage(canvas,0,0);
+                return output;
+              }
+            });
           }
           if(active||token!==request)return;
           eventsMode(false);identifier.hidden=true;
           $('boot-error').hidden=true;
-          birthState={mode,jd,fov:camera.fov,position:camera.position.clone(),target:controls.target.clone()};
+          birthState=true;
           pauseReplay();
-          mode='true';orrery.setScaleMode(mode);updateShadow();
-          setFov(45);
+
           $('timeline').hidden=true;
           panel.classList.remove('collapsed');panel.classList.add('birth-open');
           $('observations').hidden=true;
@@ -668,10 +823,11 @@
           }
           if(token!==request)return;
           pauseReplay();eventsMode(false);
-          saved = {position:camera.position.clone(), target:controls.target.clone(),
+          saved = {up:camera.up.clone(),position:camera.position.clone(), target:controls.target.clone(),
             fov:camera.fov, pan:controls.enablePan, min:controls.minDistance, max:controls.maxDistance,
             damping:controls.enableDamping, enabled:controls.enabled};
           $('timeline').hidden = true;
+          camera.up.set(0,1,0);camera.clearViewOffset();
           renderer.clear();
           setFov(48);
           experiment.enter();
@@ -683,13 +839,14 @@
           controls.enableDamping = saved.damping;
           controls.enabled = saved.enabled;
           controls.target.copy(saved.target);
-          camera.position.copy(saved.position);
+          camera.up.copy(saved.up);camera.position.copy(saved.position);
           setFov(saved.fov);
           controls.update();
           drawSky(true);
           syncTimeline();
         }
         active = next;
+        $('navigation').hidden=active;
         $('experiment').hidden = !active;
         $('observations').hidden = active;
         $('observe').setAttribute('aria-pressed', !active);
@@ -713,7 +870,7 @@
           setJd(Math.min(replayEnd ?? Infinity, jd + dt * Number($('speed').value)));
           if (replayEnd !== null && jd >= replayEnd) { pauseReplay(); syncTimeline(); }
         }
-        if (!birthState && focus) {
+        if (focus) {
           // Carry the camera along with the focused body.
           const p = bodyPosition(focus);
           const delta = p.clone().sub(lastFocusPos);
@@ -722,8 +879,13 @@
           lastFocusPos.copy(p);
         }
         controls.update();
+        const small=innerWidth<=760,closed=panel.classList.contains('collapsed');
+        const offsetX=!small&&!closed?-165:0,offsetY=small&&!closed?Math.round(innerHeight*.19):0;
+        if(!camera.view?.enabled||camera.view.offsetX!==offsetX||camera.view.offsetY!==offsetY||camera.view.fullWidth!==innerWidth||camera.view.fullHeight!==innerHeight)
+          camera.setViewOffset(innerWidth,innerHeight,offsetX,offsetY,innerWidth,innerHeight);
         if(birthState) birth.draw();
         drawSky();
+        earthLayers?.tick(dt,camera);
         renderer.render(scene, camera);
       });
     } catch (err) {
