@@ -58,6 +58,11 @@ body{isolation:isolate}
 .scene{position:absolute;inset:0;opacity:0;transition:opacity 900ms ease}
 .scene.is-visible{opacity:1}
 .scene img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-aspect-ratio:4/5){
+  /* The center of each diptych is the dark gap between the paintings. */
+  .scene img{object-position:12% center}
+  .scene[data-art="supper"] img{object-position:88% center}
+}
 .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#100d1688,transparent 28%,transparent 70%,#100d1688)}
 .utility a{color:#f0d4a8;text-decoration:none}
 .utility a:nth-of-type(2){margin-inline-start:auto;margin-inline-end:1rem}
@@ -151,7 +156,7 @@ body{isolation:isolate}
 <p>Hardware updated; that washbasin is now a briefing podium. Spokesmen brief reporters on proportionality and announce humanitarian corridors during weeks when export licenses and fresh shipments clear customs.</p>
   </div>
 </article>
-  <section class="sources" id="sources" data-scene="none" aria-labelledby="sources-title">
+  <section class="sources" id="sources" aria-labelledby="sources-title">
 <h2 id="sources-title">Timeline, glosses, and sources</h2>
 <p class="sources-intro">Dates are approximate. The Passover sequence follows the conventional days of the week and gives the Gospel differences alongside them.</p>
 <nav class="timeline-nav" aria-label="Jump to a timeline period" data-ft-skip>
