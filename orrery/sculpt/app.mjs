@@ -1,15 +1,10 @@
 import * as T from 'three';
-import {OrbitControls} from './vendor/OrbitControls.js';
 import {orbit,year} from './dynamics.mjs';
 
+export function mountSculptor({camera, controls, canvas, sky, drawSky}) {
 const $=id=>document.getElementById(id);
-const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
-const camera=new T.PerspectiveCamera(48,1,.0001,50000);
-const controls=new OrbitControls(camera,canvas);
-controls.enablePan=false;
-controls.enabled=false;
-controls.minDistance=.03;
-controls.maxDistance=12000;
+const ctx=sky.getContext('2d');
+let active=false, tiltMode=true;
 const end=Date.now()/86400000+2440587.5;
 const ancient=new Date((end-2440587.5)*86400000);
 ancient.setUTCFullYear(ancient.getUTCFullYear()-12900);
@@ -34,11 +29,11 @@ for(const [key,title,min,max,step,value] of fields){
   $('params').insertAdjacentHTML('beforeend','<label for="'+key+'">'+title+'<output id="'+key+'Out"></output></label><input type="range" id="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">');
   $(key).oninput=edit;
 }
-const worker=new Worker('./worker.mjs',{type:'module'});
+const worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
 worker.onerror=()=>{$('status').textContent='Simulation unavailable. Reload to retry.'};
 function pause(){
   playing=false;
-  $('play').textContent='Play';
+  $('sim-play').textContent='Play';
 }
 function edit(){
   pause();
@@ -110,6 +105,7 @@ worker.onmessage=({data})=>{
   }
 };
 function mode(tilt){
+  tiltMode=tilt;
   controls.enabled=!tilt;
   $('turn').setAttribute('aria-pressed',tilt);
   $('camera').setAttribute('aria-pressed',!tilt);
@@ -118,7 +114,7 @@ $('turn').onclick=()=>mode(true);
 $('camera').onclick=()=>mode(false);
 let drag;
 canvas.onpointerdown=e=>{
-  if(controls.enabled || !e.isPrimary) return;
+  if(!active || controls.enabled || !e.isPrimary) return;
   canvas.setPointerCapture(e.pointerId);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,tilt:params.tilt,node:params.node};
 };
@@ -133,11 +129,11 @@ $('time').oninput=()=>{pause();seek(start+Number($('time').value)*calendarYear)}
 $('first').onclick=()=>{pause();seek(start)};
 $('nearest').onclick=()=>{pause();seek(params.pass)};
 $('last').onclick=()=>{pause();seek(end)};
-$('play').onclick=()=>{
+$('sim-play').onclick=()=>{
   if(playing) return pause();
   if(jd>=end) seek(start);
   playing=true;
-  $('play').textContent='Pause';
+  $('sim-play').textContent='Pause';
 };
 function frameView(){
   const distance=[5.6,85,model.a*2.85,5,.7][$('view').selectedIndex];
@@ -181,13 +177,8 @@ function draw(){
   controls.target.copy(target);
   camera.lookAt(target);
   camera.updateMatrixWorld();
-  ctx.clearRect(0,0,width,height);
-  for(let j=1;j<350;j++){
-    ctx.fillStyle=j%5?'#ffffff43':'#e4dafa95';
-    ctx.fillRect(((Math.sin(j*33.5)*43758.5453%1+1)%1*100)*width/100,((Math.sin(j*84.1)*12345.6%1+1)%1*100)*height/100,1.2,1.2);
-  }
   const span=camera.position.distanceTo(target)*2*Math.tan(camera.fov*Math.PI/360);
-  $('scale').textContent=span.toPrecision(3)+' AU high';
+  $('sim-scale').textContent=span.toPrecision(3)+' AU high';
   for(const r of axes.slice(1)){
     if(r<span/300) continue;
     curve(t=>new T.Vector3(r*Math.cos(t),0,-r*Math.sin(t)),180,'#989aca48');
@@ -216,24 +207,38 @@ function draw(){
   marker(new T.Vector3(),0);
   if(frame) for(const i of [3,1,2,4,5,6,7,8]) marker(relative(frame.actual,i),i);
 }
-new ResizeObserver(()=>{
-  width=canvas.clientWidth;height=canvas.clientHeight;
-  const ratio=Math.min(devicePixelRatio,2);
-  canvas.width=width*ratio;canvas.height=height*ratio;
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  camera.aspect=width/height;
-  camera.updateProjectionMatrix();
-  frameView();
-}).observe(canvas);
 edit();readout();
-let last=performance.now();
-function animate(now){
-  if(playing && frame && frame.jd===jd && through>jd){
-    seek(Math.min(through,jd+Math.min(.1,(now-last)/1000)*Number($('rate').value)*year));
-    if(jd>=end) pause();
+return {
+  enter(){
+    active=true;
+    controls.enableDamping=false;
+    controls.enablePan=false;
+    controls.minDistance=.03;
+    controls.maxDistance=12000;
+    controls.update();
+    mode(tiltMode);
+    frameView();
+  },
+  leave(){
+    active=false;
+    drag=null;
+    pause();
+  },
+  tick(dt){
+    if(playing && frame && frame.jd===jd && through>jd){
+      seek(Math.min(through,jd+dt*Number($('rate').value)*year));
+      if(jd>=end) pause();
+    }
+    width=canvas.clientWidth;
+    height=canvas.clientHeight;
+    if(!width || !height) return;
+    controls.update();
+    if(drawSky(dirty)){
+      ctx.save();
+      draw();
+      ctx.restore();
+      dirty=false;
+    }
   }
-  last=now;
-  if(dirty && width){draw();dirty=false}
-  requestAnimationFrame(animate);
+};
 }
-requestAnimationFrame(animate);

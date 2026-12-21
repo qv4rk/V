@@ -55,10 +55,10 @@ export function mountSky(camera, canvas, menu, names) {
   const last = new THREE.Quaternion(), inverse = new THREE.Quaternion();
   const view = new THREE.Vector3();
   let previous;
-  return function draw() {
+  return function draw(force=false) {
     const w=innerWidth, h=innerHeight, scale=Math.min(devicePixelRatio,2);
     const key=[w,h,scale,camera.fov,menu.value,names.checked].join('/');
-    if (!dirty && previous===key && last.angleTo(camera.quaternion)<1e-6) return;
+    if (!force && !dirty && previous===key && last.angleTo(camera.quaternion)<1e-6) return;
     dirty=false;
     previous=key;
     last.copy(camera.quaternion);
@@ -120,5 +120,6 @@ export function mountSky(camera, canvas, menu, names) {
       const xy=project(figure.center);
       if (xy) label(figure.name,xy[0]-ctx.measureText(figure.name).width/2,xy[1]+14,'#d9bc90');
     }
+    return true;
   };
 }

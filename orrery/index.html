@@ -32,6 +32,20 @@
     }
     .stage-tag a { color: var(--gold-hi); text-decoration:none; background:var(--panel); padding:0.35rem 0.5rem; border:1px solid var(--border); border-radius:3px; }
     .stage-tag a:hover { color:var(--cyan); }
+    .panel-head { position:sticky;top:0;background:#0c101c;z-index:2;gap:6px }
+    .panel-head button,#experiment button,#experiment select { min-height:36px;border:1px solid #726649;border-radius:5px;background:#111828;color:#f1e9de;padding:5px 8px;cursor:pointer;font:13px system-ui }
+    .panel-head [aria-pressed=true],#experiment [aria-pressed=true] {background:#eac584;color:#141522}
+    #collapse {width:36px;margin-left:auto}
+    #experiment {font:14px/1.5 system-ui;color:#dde3f2}
+    #experiment :is(.tools,.line),#experiment label,#stats div {display:flex;align-items:center;justify-content:space-between;gap:4px;margin:6px 0}
+    #experiment .tools {flex-wrap:wrap}
+    #view {flex:1;min-width:110px}
+    #experiment input {width:100%;accent-color:#eac584;height:28px}
+    #experiment output,#experiment a,#experiment summary {color:#ffdb9e}
+    #experiment p,#info,#stats {margin:10px 0}
+    #experiment small {display:block;font-size:13px;color:#c9c4eb}
+    #experiment summary {cursor:pointer}
+    @media(max-width:760px){.panel-orrery{max-height:49dvh;width:auto;right:.6rem}}
   </style>
   <script type="importmap">
   {
@@ -53,11 +67,45 @@
 
   <aside id="panel-orrery" class="panel panel-orrery">
     <div class="panel-head">
-      <h2>Orrery</h2>
+      <button id="observe" aria-pressed="true">Orrery</button>
+      <button id="sculpt" aria-pressed="false">Orbit Sculptor</button>
       <button type="button" class="icon-btn" id="collapse" aria-label="Collapse panel">▾</button>
     </div>
     <div class="panel-body">
-      <div class="row"><a href="./sculpt/" style="display:block;text-align:center;border:1px solid var(--border);padding:10px;color:var(--gold-hi);border-radius:6px">Orbit sculptor · 12,900 years ↗</a></div>
+      <div class="row">
+        <select id="figures" aria-label="Constellation tradition">
+          <option value="">Stars only</option>
+          <option value="west" selected>Western</option>
+          <option value="stellarium-chinese">Chinese</option>
+          <option value="indian">Indian</option>
+          <option value="arabic">Arabic</option>
+          <option value="maori">Māori</option>
+        </select>
+        <label><input type="checkbox" id="names" style="width:auto" checked> Names</label>
+      </div>
+      <section id="experiment" hidden>
+      <small>Hypothetical orbit · <span id="sim-scale"></span></small>
+      <div class="tools"><button id="turn" aria-pressed="true">Tilt orbit</button><button id="camera">Camera</button>
+<select id="view" aria-label="Frame"><option>Inner planets</option><option>All planets</option><option>Full orbit</option><option>Follow visitor</option><option>Earth</option></select></div>
+<small>Drag vertically to tilt or sideways to turn. Choose Camera to zoom.</small>
+<div class="line"><button id="sim-play">Play</button><output id="date"></output>
+<select id="rate" aria-label="Years per second"><option value=".03">11 days/s</option><option value="1">1 yr/s</option><option value="100">100 yr/s</option><option value="500" selected>500 yr/s</option></select></div>
+<input type="range" id="time" min="0" max="12900" step="any" value="0" aria-label="Years elapsed from 12900 years ago">
+<div class="line"><button id="first">12,900 yr ago</button><button id="nearest">Passage</button><button id="last">Today</button></div>
+<small id="status" role="status">Preparing paired simulations…</small>
+
+<div class="line"><strong>Hypothetical visitor</strong><button id="reset">Reset</button></div>
+<div id="info"></div>
+<div id="params"></div>
+<p id="shape"></p>
+<strong>Separation from control</strong><div id="stats"></div>
+<details><summary>How to read this experiment</summary>
+<p>Drag up or down to tilt and sideways to turn the ascending node. In Camera mode drag to orbit and pinch to zoom. Thin gray rings mark approximate orbital radii. The amber ellipse is the starting orbit. The gold dot follows the simulated path. Hollow circles show positions without the visitor.</p>
+<p>The visitor is introduced at the start of the slider. Both runs start from the same eight planetary system barycenters. The model integrates JPL J2000 positions backward to JD −2252455, then forward with Newtonian gravity and a two-day fourth-order symmetric step. Visitor elements are relative to the system barycenter at initialization. Passage sets the nominal perihelion date. Encounters can change the actual path.</p>
+<p>Distances compare simultaneous Sun-relative positions. Phase drift alone can separate two markers. Marker sizes are enlarged. Ancient positions are illustrative. Close passages, lunar motion, Earth rotation, tides, climate and relativity require finer models. A numerical stop protects against unresolved close approaches.</p>
+<a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a> · <a href="./sculpt/vendor/LICENSE">Three.js license</a></details>
+</section>
+      <section id="observations">
       <p id="date-label" class="dial-date">—</p>
       <div class="row">
         <input id="when" type="datetime-local" step="60" aria-label="Date and time (UT)" />
@@ -104,17 +152,6 @@
         <p id="catalog-status" class="note" role="status">Loading eclipse catalog…</p>
         <p id="catalog-detail" class="note"></p>
       </details>
-      <div class="row">
-        <select id="figures" aria-label="Constellation tradition">
-          <option value="">Stars only</option>
-          <option value="west" selected>Western</option>
-          <option value="stellarium-chinese">Chinese</option>
-          <option value="indian">Indian</option>
-          <option value="arabic">Arabic</option>
-          <option value="maori">Māori</option>
-        </select>
-        <label><input type="checkbox" id="names" style="width:auto" checked> Names</label>
-      </div>
       <p id="preset-note" class="note"></p>
       <div class="row">
         <select id="focus" aria-label="Focus on body">
@@ -141,6 +178,7 @@
       <p id="mode-label" class="note"></p>
       <p id="range-label" class="note"></p>
       <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Select a solar eclipse to focus Earth, then replay its moving shadow. All bodies share this scene and clock. Drag to orbit, scroll to zoom. Times are UT.</p>
+      </section>
     </div>
   </aside>
 
@@ -162,7 +200,7 @@
     import { inValidRange } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/proposals/scale-orrery/elements.js';
     import { eclipseGeometry } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/proposals/scale-orrery/moon.js';
     import { dateToJulianDay, jdToCalendar } from 'https://qv4rk.github.io/GrokBotPlayground/atlas-cosmogram/js/ephemeris.js';
-    import { mountSky } from './catalog-sky.mjs';
+    import { mountSky } from './catalog-sky.mjs?overlay=1';
 
     const $ = (id) => document.getElementById(id);
     const pad = (n, w = 2) => String(n).padStart(w, '0');
@@ -420,9 +458,63 @@
       if (q.get('view') === 'sun') earthTowardSun();
       window.__orrery = { orrery, camera, controls, setJd, frameFocus, earthTowardSun };
 
+      const panel = $('panel-orrery');
+      let experiment, active = false, saved;
+      async function switchMode(next) {
+        panel.classList.remove('collapsed');
+        panel.scrollTop = 0;
+        if (active === next) return;
+        if (next) {
+          if (!experiment) {
+            $('sculpt').disabled = true;
+            try {
+              const { mountSculptor } = await import('./sculpt/app.mjs?embedded=1');
+              experiment = mountSculptor({camera, controls, canvas, drawSky, sky:$('sky')});
+            } catch (error) {
+              $('boot-error').textContent = 'Orbit Sculptor unavailable. ' + error.message;
+              $('boot-error').hidden = false;
+              return;
+            } finally { $('sculpt').disabled = false; }
+          }
+          saved = {position:camera.position.clone(), target:controls.target.clone(),
+            fov:camera.fov, pan:controls.enablePan, min:controls.minDistance, max:controls.maxDistance,
+            damping:controls.enableDamping, enabled:controls.enabled};
+          $('timeline').hidden = true;
+          renderer.clear();
+          setFov(48);
+          experiment.enter();
+        } else {
+          experiment.leave();
+          controls.enablePan = saved.pan;
+          controls.minDistance = saved.min;
+          controls.maxDistance = saved.max;
+          controls.enableDamping = saved.damping;
+          controls.enabled = saved.enabled;
+          controls.target.copy(saved.target);
+          camera.position.copy(saved.position);
+          setFov(saved.fov);
+          controls.update();
+          drawSky(true);
+          syncTimeline();
+        }
+        active = next;
+        $('experiment').hidden = !active;
+        $('observations').hidden = active;
+        $('observe').setAttribute('aria-pressed', !active);
+        $('sculpt').setAttribute('aria-pressed', active);
+        const url = new URL(location.href);
+        if (active) url.searchParams.set('tool','sculpt');
+        else url.searchParams.delete('tool');
+        history.replaceState(null,'',url);
+      }
+      $('observe').onclick = () => switchMode(false);
+      $('sculpt').onclick = () => switchMode(true);
+      if (q.get('tool') === 'sculpt') switchMode(true);
+
       const clock = new THREE.Clock();
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
+        if (active) return experiment.tick(dt);
         if (playing) {
           setJd(Math.min(replayEnd ?? Infinity, jd + dt * Number($('speed').value)));
           if (replayEnd !== null && jd >= replayEnd) { pauseReplay(); syncTimeline(); }
