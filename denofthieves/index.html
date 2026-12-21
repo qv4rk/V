@@ -80,12 +80,7 @@ body{isolation:isolate}
 .tl-links{margin-top:auto;padding-top:.5rem;border-top:1px solid var(--edge);font:500 .9rem/1.55 system-ui}
 .tl-track.is-stacked,.plain .tl-track{display:grid;overflow:visible;scroll-snap-type:none}
 .plain .tl-controls button:not(#tl-layout),.plain #tl-layout{display:none}
-@media(min-aspect-ratio:2/1){.scene img{object-fit:fill}}
-@media(max-aspect-ratio:3/2){
- .scene img{height:auto;min-height:34svh;object-fit:fill}
- .scene::after{background:linear-gradient(180deg,#100d1645,transparent 25%,#100d16 56%)}
- .panel{background:#140f19e3}
-}
+
 @media(max-width:360px){
  .utility{font-size:.76rem}
  .utility a:nth-of-type(2){margin-inline-end:.5rem}
@@ -99,16 +94,10 @@ body{isolation:isolate}
 }
 
 /* Keep both sides of each illustration visible when the text fills the screen. */
-.essay-art{display:none}
-@media(max-width:70rem),(max-aspect-ratio:3/2){
- .essay-art{display:block;margin:1.55rem 0;border:1px solid var(--edge);border-radius:.6rem;overflow:hidden}
- .essay-art img{display:block;width:100%;height:auto}
- .essay-art.will-fade{opacity:.4;transition:opacity 700ms ease}
- .essay-art.is-revealed{opacity:1}
- .plain .essay-art{display:none}
-}
-@media(prefers-reduced-motion:reduce){.essay-art.will-fade{opacity:1;transition:none}}
-@media print{.essay-art{display:none!important}}
+#essay{display:grid;gap:clamp(5rem,24svh,18rem)}
+.essay-section{width:100%;background:#140f19c9}
+.plain #essay{gap:1em}
+@media print{#essay{gap:0}.essay-section{background:transparent}}
 </style>
 </head>
 <body>
@@ -132,20 +121,27 @@ body{isolation:isolate}
       <p class="byline">FeistTech / Tsiefekim</p>
     </div>
   </header>
-  <article class="panel" id="essay" tabindex="-1" aria-label="Den of Thieves">
+  <article id="essay" tabindex="-1" aria-label="Den of Thieves">
+<div class="panel essay-section">
 <p>On May 18, 1905, page three of Cincinnati’s <em>American Israelite</em> reprinted “At the Old Stand,” a <em>Jewish Voice</em> column answering a Good Friday sermon by Bishop Matz of Denver. Matz had told his congregation that Jesus endured six thousand lashes from men hired by Jews. Right beside that column on identical newsprint sat two companion pieces: “Holy Week and the Jews,” warning that liturgical Passion preaching stirred hatred against Jews as a race, and “Eastertide Massacres,” carrying St. Petersburg dispatches on rumored anti-Jewish riots at Zhitomir and Odessa.</p>
 <p>Christian doctrine stakes human salvation on a Roman cross. Jesus dies for humanity’s sins across past, present, and future, rises again, and opens eternal life. Remove Calvary, and Christianity collapses before Sunday morning. Every believer claiming redemption owes that life to whoever drove iron through his wrists. Centuries of preachers still turned “Jews killed Jesus” into an indictment and a cudgel, cursing people for delivering a salvation those same preachers thanked God for every Easter. Calling whoever put Jesus on a cross evil contradicts Christianity itself—whether a finger points at Jews, Judas, or Rome, condemning an executioner attacks a salvation that required one.</p>
 <p>Exodus 12 lays out Passover plainly: a lamb or kid per household, shared with neighbors if a family is small, blood brushed onto doorposts, every bone kept intact over fire. By first-century Judea, pilgrims hauled Passover animals into Jerusalem’s Temple on Nisan 14, where hereditary Jewish priests (<span lang="he" dir="rtl">כֹּהֲנִים</span>, <em>kohanim</em>) worked that altar, passing blood from bowl to bowl up to stone.</p>
 <p>Matthew, Mark, and Luke call Jesus’s final meal a Passover supper, and Mark 14:12 mentions Passover slaughter (<span lang="el">ὅτε τὸ πάσχα ἔθυον</span>) when disciples ask where to prepare it. Zero lambs appear on any table across all four Gospels. Bread and a cup sit there instead. John puts supper one night earlier and sets Pilate’s hearing around noon on <span lang="el">παρασκευὴ τοῦ πάσχα</span>, “Preparation of the Passover” (19:14), right as families led animals toward Temple knives. John’s opening chapter has John baptizing and calling Jesus “the Lamb of God” (1:29); in chapter 6, Jesus tells a crowd that bread he will give (<span lang="el">δώσω</span>) is his own flesh (6:51). Once Roman soldiers kill him, John pulls Exodus 12:46 and Psalm 34:20 straight back onto frame: “A bone of him shall not be broken” (19:36).</p>
-<p id="supper" data-scene="supper">Jesus states in John 10:18 that he lays down his life of his own accord, yet he never takes it by his own hand. Rome was paying zero attention to him until Jewish Temple authorities and his own disciple put him on Rome’s desk. At supper in John 13:26–30, Jesus dips a morsel (<span lang="el">ψωμίον</span>), hands it to Judas, and issues an order: “That thou doest, do quickly” (<span lang="el">ὃ ποιεῖς ποίησον τάχιον</span>). Read beside chapter 6, that dipped morsel is Jesus giving himself first. Judas—<em>Ioudas</em>, literally Judah—walks out immediately (<span lang="el">ἐξῆλθεν εὐθύς</span>) into dark Jerusalem streets. In John 18:3 and 18:12, he returns with Temple officers plus a Roman cohort (<span lang="el">σπεῖρα</span>, <em>speira</em>) under a military tribune (<span lang="el">χιλίαρχος</span>, <em>chiliarchos</em>)—up to six hundred soldiers dispatched to grab one unarmed man in a grove. Coming back with Roman steel just proves Judas carried out his order thoroughly.</p>
+</div>
+<div class="panel essay-section" data-scene="supper">
+<p id="supper">Jesus states in John 10:18 that he lays down his life of his own accord, yet he never takes it by his own hand. Rome was paying zero attention to him until Jewish Temple authorities and his own disciple put him on Rome’s desk. At supper in John 13:26–30, Jesus dips a morsel (<span lang="el">ψωμίον</span>), hands it to Judas, and issues an order: “That thou doest, do quickly” (<span lang="el">ὃ ποιεῖς ποίησον τάχιον</span>). Read beside chapter 6, that dipped morsel is Jesus giving himself first. Judas—<em>Ioudas</em>, literally Judah—walks out immediately (<span lang="el">ἐξῆλθεν εὐθύς</span>) into dark Jerusalem streets. In John 18:3 and 18:12, he returns with Temple officers plus a Roman cohort (<span lang="el">σπεῖρα</span>, <em>speira</em>) under a military tribune (<span lang="el">χιλίαρχος</span>, <em>chiliarchos</em>)—up to six hundred soldiers dispatched to grab one unarmed man in a grove. Coming back with Roman steel just proves Judas carried out his order thoroughly.</p>
 <p>When Peter pulls a sword in John 18:11 to stop that arrest, Jesus orders him to sheath it rather than refuse a cup his Father gave him; earlier in Matthew 16:23, when Peter objected to his coming death, Jesus called Peter <em>Satana</em>. John runs one Greek verb, <span lang="el">παραδίδωμι</span> (<em>paradidōmi</em>, “hand over”), across all three actors in sequence: Judas hands Jesus into custody (18:2), Pilate hands him over to Roman wood (19:16), and on Golgotha Jesus hands over his own spirit (19:30). Translators who render that verb as “betray” for Judas and soften it everywhere else smuggle a verdict into a word meaning transfer.</p>
-<p id="temple" data-scene="temple">Sunday school and cinema frame Temple table-flipping around crooked exchange rates, shady bankers gouging pilgrims in sacred space. Pilgrims actually needed those tables: travelers bought doves on-site rather than hauling birds across Judea, and money changers swapped foreign coin for Temple currency. Flipping tables went after animal slaughter itself—coin changers and dove merchants swept off one floor together. Mark 11:15–16 shows Jesus driving out buyers right alongside sellers, overturning money changers’ tables and dove sellers’ benches, and blocking anyone carrying a <span lang="el">σκεῦος</span> (any vessel or implement) across Temple courts. Hebrew prophets staged physical sign-acts like this to enact judgment before stones fell. Jeremiah bought an earthenware jar and smashed it before Jerusalem’s elders (Jeremiah 19) to act out a city’s shattering; Ezekiel built a clay model of Jerusalem and laid siege to it (Ezekiel 4). Shutting down that courtyard halted altar operations in miniature.</p>
+</div>
+<div class="panel essay-section" data-scene="temple">
+<p id="temple">Sunday school and cinema frame Temple table-flipping around crooked exchange rates, shady bankers gouging pilgrims in sacred space. Pilgrims actually needed those tables: travelers bought doves on-site rather than hauling birds across Judea, and money changers swapped foreign coin for Temple currency. Flipping tables went after animal slaughter itself—coin changers and dove merchants swept off one floor together. Mark 11:15–16 shows Jesus driving out buyers right alongside sellers, overturning money changers’ tables and dove sellers’ benches, and blocking anyone carrying a <span lang="el">σκεῦος</span> (any vessel or implement) across Temple courts. Hebrew prophets staged physical sign-acts like this to enact judgment before stones fell. Jeremiah bought an earthenware jar and smashed it before Jerusalem’s elders (Jeremiah 19) to act out a city’s shattering; Ezekiel built a clay model of Jerusalem and laid siege to it (Ezekiel 4). Shutting down that courtyard halted altar operations in miniature.</p>
 <p>In Mark 11:17, Jesus bolts Isaiah 56’s house of prayer for all nations directly onto Jeremiah 7:11: “Is it not written, My house shall be called of all nations the house of prayer? but ye have made it a den of thieves.” Hebrew Jeremiah reads <span lang="he" dir="rtl">מְעָרַת פָּרִצִים</span> (<em>me’arat paritzim</em>), a cave of violent men, and Mark quotes Septuagint Greek <span lang="el">σπήλαιον λῃστῶν</span> (<em>spēlaion lēstōn</em>), a cave of bandits. Greek kept <span lang="el">κλέπτης</span> (<em>kleptēs</em>) for an ordinary thief or pickpocket. A <em>lēstēs</em> carried iron on open roads and met Roman crosses. John 18:40 tags Barabbas as a <em>lēstēs</em>; Mark 15:27 puts two <em>lēstai</em> on crosses flanking Jesus.</p>
 <p>Bandits rob travelers on open roads and duck into a cave afterward away from witnesses. Jeremiah stood at Jerusalem’s First Temple gate addressing citizens and elites who spent daily life oppressing strangers, orphans, and widows, shedding innocent blood, stealing, murdering, and swearing falsely (7:6, 7:9), then stepped inside Temple masonry to pronounce <span lang="he" dir="rtl">נִצַּלְנוּ</span> (<em>nitzalnu</em>), “we are safe” (7:10). Holy masonry as cover after harm. Twelve verses down, God repudiates sacrificial trade outright: “I spake not unto your fathers, nor commanded them in the day that I brought them out of the land of Egypt, concerning burnt offerings or sacrifices” (7:22). Hosea 6:6 places <span lang="he" dir="rtl">חֶסֶד</span> (<em>chesed</em>, steadfast covenant loyalty) ahead of <span lang="he" dir="rtl">זֶבַח</span> (<em>zevach</em>, slaughtered sacrifice), a line Matthew has Jesus quote twice, at 9:13 and 12:7.</p>
 <p>Under Leviticus, cattle, sheep, goats, and doves belonged to Jerusalem’s altar; fish had zero role in sacrificial slaughter. Across canonical Gospels, Jesus multiplies loaves and fish, cooks fish on a shore fire in John 21, and eats broiled fish in Luke 24, while zero land animals ever touch his plate, even on Passover night. Gospel accounts put sheep, cattle, and doves beside him in Jerusalem only when he drives them out of Temple courts. Second-century chronicler Hegesippus (preserved by Eusebius) records that Jesus’s brother James ate zero flesh and wore linen rather than wool. A surviving fragment from a second-century Ebionite gospel, quoted by fourth-century bishop Epiphanius, puts his break with altar blood in plain speech: “I came to abolish the sacrifices, and if you do not cease from sacrificing, wrath will not cease from you.”</p>
 <p>Mark wraps that courtyard shutdown inside a sliced story of a fig tree (Mark 11:12–25). Walking into Jerusalem, Jesus curses a leafy tree bearing zero fruit; next he clears Herod’s outer floor and quotes Jeremiah; by morning, walking past that same trunk, Peter sees it withered from its roots. Green leaves stayed standing a day after its root died. Herod’s limestone Second Temple stood roughly forty years longer before Titus’s Roman legions burned it in 70 CE—one biblical generation—yet Mark’s structure enters judgment on that afternoon. Outside Christian scripture altogether, Babylonian Talmud tractate <em>Yoma</em> 39b preserves a rabbinic tradition that forty years before Temple destruction, four omens started and never reversed: Yom Kippur’s lot marked “For the Lord” stopped coming up in a High Priest’s right hand, a crimson strip of wool tied for atonement stopped turning white, a westernmost menorah lamp refused to stay lit, and heavy sanctuary doors swung open on their own until Rabban Yohanan ben Zakkai rebuked his sanctuary with Zechariah 11:1, “Open thy doors, O Lebanon, that the fire may devour thy cedars”. Rabbinic sages blamed internal decay and priestly corruption rather than Jesus, and forty years is also a standard biblical round figure for a generation. Both memories still land on a building emptied out decades before Roman fire reached timber.</p>
 <p>Passover recalled deliverance from Egypt, while Leviticus 4 and 5 prescribed purification offerings (livestock, birds, or flour for poor families) to restore ritual standing after specific wrongs. Inside outer Temple grounds (<span lang="el">ἱερόν</span>) in John 2:14–21, Jesus switches nouns and tells challengers to tear down a sanctuary (<span lang="el">ναός</span>, an inner dwelling where God’s presence sat), promising to raise it in three days; John notes he spoke of his own body. First-century historian Josephus (<em>Jewish War</em> 5.212–214) describes a massive Babylonian curtain hanging before Jerusalem’s sanctuary doors, embroidered in blue, scarlet, purple, and fine linen with a panorama of heaven, zodiac signs excluded. Mark links Jesus’s baptism and death with one violent verb, <span lang="el">σχίζω</span> (“tear apart”): sky ripping open at baptism (<span lang="el">σχιζομένους</span>, 1:10), then a sanctuary curtain (<span lang="el">καταπέτασμα</span>) splitting top to bottom at his last breath (<span lang="el">ἐσχίσθη</span>, 15:38), right after a High Priest tears his own robes in Mark 14:63. Hebrews picks up that exact word for curtain and calls it his flesh (10:20). One body offered once for all (<span lang="el">ἐφάπαξ</span>); where forgiveness (<span lang="el">ἄφεσις</span>) arrives, further offering (<span lang="el">προσφορά</span>) for sin ceases (10:18).</p>
-<p id="procurement" data-scene="procurement">Two trades shared Jerusalem’s outer courtyard: money changers collected coin while pilgrims bought animals for slaughter. Modern states run both operations inside one budget. Revenue bureaus pull in tax, defense ministries buy hardware, and weapons manufacturers collect cash sales alongside field data in one quarter. Unfired munitions sit in brochures as prototypes. Ordnance fired into living targets returns to export catalogs stamped “battle-tested” and “combat-proven.” Antony Loewenstein’s <em>The Palestine Laboratory</em> tracks how weapons and surveillance gear deployed across occupied Palestinian territories earn that combat pedigree for global sale.</p>
+</div>
+<div class="panel essay-section" data-scene="procurement">
+<p id="procurement">Two trades shared Jerusalem’s outer courtyard: money changers collected coin while pilgrims bought animals for slaughter. Modern states run both operations inside one budget. Revenue bureaus pull in tax, defense ministries buy hardware, and weapons manufacturers collect cash sales alongside field data in one quarter. Unfired munitions sit in brochures as prototypes. Ordnance fired into living targets returns to export catalogs stamped “battle-tested” and “combat-proven.” Antony Loewenstein’s <em>The Palestine Laboratory</em> tracks how weapons and surveillance gear deployed across occupied Palestinian territories earn that combat pedigree for global sale.</p>
 <p>Taxpayers fund contracts up front, manufacturers use operational data to refine hardware for next quarter’s trade show, and any person on a receiving end disappears from brochures while a claim that ordnance worked stays printed in bold.</p>
 <p>Ancient altars functioned because livestock sat outside murder—property you could pen, bleed, and tally. No defense ministry can print human sacrifice on a procurement memo, so language reclassifies targets before ordnance leaves a rail. On October 9, 2023, Israel’s Defense Minister Yoav Gallant announced a complete siege of Gaza by stating Israel was fighting “human animals” (<span lang="he" dir="rtl">חַיּוֹת אָדָם</span>, <em>chayot adam</em>). In 2024, <em>+972 Magazine</em> and <em>Local Call</em> reported on automated target-scoring software called Lavender and pre-authorized civilian casualty ceilings reportedly allowed for individual strikes—15 to 20 civilians per junior operative, over 100 for a senior commander; Israel’s military disputed their account. A separate investigation by those outlets and <em>The Guardian</em> compared overall reported deaths through May 2025 against a leaked military tally of named fighters listed as dead or probably dead, estimating roughly five in six killed were civilians. Military spokesmen disputed those figures too. Alongside strikes came leaflets and evacuation orders.</p>
 <p>In March 2024, soldiers from Israel’s Southern Command returned from Gaza to Jerusalem’s Western Wall to give thanks for coming out alive. A standard prayer for Israeli soldiers asks heaven for “blessing and success in all the work of their hands” and closes with Deuteronomy 20:4, a priest’s battle speech telling troops God marches with them against their enemies.</p>
@@ -153,7 +149,8 @@ body{isolation:isolate}
 <p>In Genesis 4:10, right after Cain kills Abel, Abel’s blood cries out from soil—<span lang="he" dir="rtl">דְּמֵי</span> (<em>demei</em>), plural in Hebrew—bringing Cain before God to answer. Hebrews 12:24 hears a different word in Jesus’s blood. In Luke 23:34, omitted by some early manuscripts yet carried across Christian memory, Jesus prays from a cross: “Father, forgive them; for they know not what they do.” Greek <span lang="el">ἄφες</span> (<em>aphes</em>, release or forgive) shares its root with <span lang="el">ἄφεσις</span> in Hebrews 10:18. A slain man’s blood asking for pardon instead of another corpse starves a killing cycle of fuel.</p>
 <p>Matthew 27:24–26 puts a Roman governor at a washbasin before a crowd (<span lang="el">ὄχλος</span>), rinsing his hands, declaring himself innocent, and remaining Matthew’s active grammatical subject for <span lang="el">παρέδωκεν</span>: Pilate hands Jesus over to Roman crucifixion. Matthew shifts from <em>ochlos</em> to <span lang="el">πᾶς ὁ λαός</span>, “all the people,” for voices shouting “His blood be on us, and on our children” (27:25). Passion preachers built nineteen centuries of hatred on that line, desperate for someone dirty to point at so believers inside sanctuary walls could feel clean—forgetting that cursing whoever delivered Calvary condemns their own redemption. Pilate’s washbasin and a Passion pulpit built one clean room for power to stand in.</p>
 <p>Hardware updated; that washbasin is now a briefing podium. Spokesmen brief reporters on proportionality and announce humanitarian corridors during weeks when export licenses and fresh shipments clear customs.</p>
-  </article>
+  </div>
+</article>
   <section class="sources" id="sources" data-scene="none" aria-labelledby="sources-title">
 <h2 id="sources-title">Timeline, glosses, and sources</h2>
 <p class="sources-intro">Dates are approximate. The Passover sequence follows the conventional days of the week and gives the Gospel differences alongside them.</p>
@@ -306,32 +303,6 @@ Hopou de aphesis toutōn, ouketi prosphora peri hamartias.<br>
 (() => {
   const markers = Array.from(document.querySelectorAll('[data-scene]'));
   const layers = Array.from(document.querySelectorAll('[data-art]'));
-  const inlineArt = [];
-  for (const marker of document.querySelectorAll('#essay [data-scene]')) {
-    const image = layers.find(layer => layer.dataset.art === marker.dataset.scene)?.querySelector('img');
-    if (!image) continue;
-    const art = document.createElement('figure');
-    art.className = 'essay-art';
-    art.setAttribute('aria-hidden', 'true');
-    art.dataset.inlineArt = marker.dataset.scene;
-    art.append(image.cloneNode());
-    marker.before(art);
-    inlineArt.push(art);
-  }
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target);
-      }
-    }, {threshold: .22});
-    for (const art of inlineArt) {
-      art.classList.add('will-fade');
-      observer.observe(art);
-    }
-  }
-
   let previousScene = '';
   let scheduled = false;
 
