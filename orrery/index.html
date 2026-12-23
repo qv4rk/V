@@ -262,6 +262,7 @@
         <select id="speed" aria-label="Days per second">
           <option value="0.0006944444444444445">1 minute/s</option>
           <option value="0.004166666666666667">6 minutes/s</option>
+          <option value="0.020833333333333332">30 minutes/s</option>
           <option value="1">1 day/s</option>
           <option value="10" selected>10 days/s</option>
           <option value="100">100 days/s</option>
@@ -360,7 +361,7 @@
   <script type="module">
     import { bindCameraTouch } from './camera-touch.mjs';
     import { createSmallBodies } from './small-bodies.mjs';
-    import { createEarthShadow } from './earth-shadow.mjs?v=supermoon1';
+    import { createEarthShadow } from './earth-shadow.mjs?v=supermoon2';
     import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs';
     import { observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
     import { mountPlaceSearch } from './place-search.mjs?modes=1';

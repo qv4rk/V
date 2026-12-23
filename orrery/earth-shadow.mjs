@@ -85,9 +85,12 @@ export function createEarthShadow(orrery) {
     totalEmissiveRadiance+=moonVisibility;
     if (uCityLights>0.0) totalEmissiveRadiance+=texture2D(uNightMap,vEclipseUV).rgb*nightFactor*uCityLights;`);
     shader.fragmentShader=shadowGLSL+'\n'+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb *= solarLight();');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    float earthMapLight=dot(diffuseColor.rgb,vec3(0.2126,0.7152,0.0722));
+    diffuseColor.rgb *= solarLight();
+    if (uSupermoon>0.0) moonVisibility *= mix(0.24,1.0,sqrt(clamp(earthMapLight,0.0,1.0)));`);
   };
-  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v3';
+  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v4';
   earth.material.needsUpdate=true;
   const lunar=orrery.bodies.moon.mesh.material;
   const lunarUniforms={uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()}};
