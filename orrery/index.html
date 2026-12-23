@@ -92,6 +92,20 @@
     #birth-summary {font-size:13px}
     #birth input[type=checkbox]{width:16px;height:16px;vertical-align:middle}
     @media(max-width:760px){#panel-orrery {max-height:44dvh}}
+    #supermoon {font:14px/1.45 system-ui;color:#eee6f2}
+    #supermoon summary {cursor:pointer;color:#eed19c;padding:.4rem 0}
+    #supermoon select,#supermoon input {box-sizing:border-box;min-width:0;min-height:36px;font:inherit}
+    #supermoon button {min-height:36px;white-space:normal}
+    #supermoon .row {flex-wrap:wrap}
+    #supermoon label {flex:1;min-width:90px}
+    #sm-times {display:grid;gap:4px;margin:6px 0}
+    #sm-angles,#sm-pov-status {color:#fff0d2}
+    #sm-dialog {box-sizing:border-box;max-width:min(94vw,640px);max-height:90dvh;overflow:auto;background:#141525;color:#eee6f2;border:1px solid #aa9169;border-radius:12px;padding:14px}
+    #sm-dialog::backdrop {background:#080914d9}
+    #sm-horizon {display:block;width:100%;height:auto;max-height:48dvh;object-fit:contain}
+    #sm-dialog h2 {font:600 18px system-ui;margin:0}
+    .sm-key {display:inline-block;width:.7em;height:.7em;border-radius:50%;background:#b691ea}
+    .sm-key.high {background:#f3c579}
   </style>
   <script type="importmap">
   {
@@ -263,6 +277,50 @@
       </div>
       <div class="row"><button type="button" id="replay-eclipse" class="ghost" disabled>Replay eclipse</button></div>
       <p id="shadow-status" class="note" role="status"></p>
+      <details id="supermoon">
+        <summary>Supermoons</summary>
+        <div class="row">
+          <label>Year <input id="sm-year" type="number" min="1900" max="2100" step="1" aria-label="Supermoon year"></label>
+          <button id="sm-next" type="button" class="ghost">Next supermoon</button>
+        </div>
+        <div class="row"><select id="sm-event" aria-label="Supermoon date"></select></div>
+        <p id="sm-catalog-status" role="status"></p>
+        <p id="sm-detail"></p>
+        <div id="sm-tools" hidden>
+          <p><span class="sm-key"></span> Moon above the horizon. <span class="sm-key high"></span> Higher Moon in darker sky.</p>
+          <p id="sm-overhead"></p>
+          <div class="row">
+            <button id="sm-best" type="button" class="ghost">View Moon overhead</button>
+            <button id="sm-eclipse" type="button" class="ghost" hidden>Go to eclipse peak</button>
+          </div>
+          <p>Tap Earth or enter a viewing location.</p>
+          <form id="sm-form">
+            <div class="row">
+              <label>Latitude <input id="sm-lat" type="number" min="-90" max="90" step="any" required></label>
+              <label>Longitude <input id="sm-lon" type="number" min="-180" max="180" step="any" required></label>
+            </div>
+            <div class="row">
+              <button type="submit" class="ghost">Set location</button>
+              <button id="sm-bronx" type="button" class="ghost">Bronx, NY</button>
+              <button id="sm-surface" type="button" class="ghost" disabled>Surface view</button>
+            </div>
+          </form>
+          <p id="sm-site"></p><p id="sm-angles"></p>
+          <div id="sm-times"></div>
+          <p id="sm-window" class="note"></p>
+        </div>
+        <p class="note">Full Moons in the closest 10% of the local perigee–apogee distance range. Clear-sky geometry at sea level. Rise and set include standard refraction.</p>
+        <dialog id="sm-dialog" aria-labelledby="sm-title">
+          <div class="row"><h2 id="sm-title">Surface sky</h2><form method="dialog"><button class="ghost">Close</button></form></div>
+          <p id="sm-pov-status"></p>
+          <canvas id="sm-horizon" width="640" height="360" aria-label="Simulated horizon centered on the Moon’s compass bearing"></canvas>
+          <div class="row">
+            <button id="sm-pov-back" type="button" class="ghost">−30 min</button>
+            <button id="sm-pov-forward" type="button" class="ghost">+30 min</button>
+            <button id="sm-zoom" type="button" class="ghost">Zoom in</button>
+          </div>
+        </dialog>
+      </details>
       <details id="place-browser" data-geocoder="https://photon.komoot.io/api/">
         <summary>Find eclipses at your city</summary>
         <form><div class="row"><input id="place-query" type="search" aria-label="City or place" placeholder="City, region or country" required minlength="2" /><button type="submit" class="ghost">Search</button></div></form>
@@ -288,7 +346,7 @@
       <p id="moon-label" class="note"></p>
       <p id="mode-label" class="note"></p>
       <p id="range-label" class="note"></p>
-      <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Tap any body to identify it. In Eclipses, select an event to focus Earth, then replay its moving shadow. All bodies share this scene and clock. Drag to orbit, scroll to zoom. Times are UT.</p>
+      <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Tap any body to identify it. In Eclipses, replay a shadow or explore supermoon visibility. All bodies share this scene and clock. Drag to orbit, scroll to zoom. Times are UT.</p>
       </section>
     </div>
   </aside>
@@ -302,7 +360,8 @@
   <script type="module">
     import { bindCameraTouch } from './camera-touch.mjs';
     import { createSmallBodies } from './small-bodies.mjs';
-    import { createEarthShadow } from './earth-shadow.mjs?v=lights1';
+    import { createEarthShadow } from './earth-shadow.mjs?v=supermoon1';
+    import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs';
     import { observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
     import { mountPlaceSearch } from './place-search.mjs?modes=1';
     import { mountCatalog } from './eclipse-catalog.mjs';
@@ -349,18 +408,83 @@
       let jd = dateToJulianDay(1882, 12, 6, 17, 6);
       let playing = false;
       let selectedPlace = null, eclipsePeak = null, replayEnd = null;
-      let lunarEvent = false;
+      let lunarEvent = false, supermoonEvent = null;
+      const supermoon = mountSupermoon($('supermoon'), {
+        choose: chooseSupermoon,
+        seek(next) { pauseReplay(); setJd(next); },
+        step(minutes) {
+          const limit = WINDOW_MINUTES / 1440;
+          pauseReplay();
+          setJd(THREE.MathUtils.clamp(jd + minutes / 1440, supermoonEvent.jd - limit, supermoonEvent.jd + limit));
+        },
+        frame(site) {
+          const lat = THREE.MathUtils.degToRad(site.lat), lon = THREE.MathUtils.degToRad(site.lon);
+          earthShadow.uniforms.uSupermoonSite.value.set(Math.cos(lat)*Math.cos(lon), Math.sin(lat), -Math.cos(lat)*Math.sin(lon));
+          frameSupermoon(site);
+        },
+        best: () => submoon(earthShadow.state),
+        redraw: () => supermoon.update(earthShadow.state)
+      });
+      function clearSupermoon() {
+        if (!supermoonEvent) return;
+        pauseReplay();
+        supermoonEvent = null;
+        earthShadow.uniforms.uSupermoon.value = 0;
+        supermoon.reset();
+      }
+      function frameSupermoon(site = submoon(earthShadow.state)) {
+        framing = 'orbit';
+        focus = 'earth';
+        $('focus').value = focus;
+        frameFocus();
+        const distance = bodyRadius('earth') * Math.max(3.8, 3.0 / camera.aspect);
+        camera.position.copy(bodyPosition('earth')).addScaledVector(earthShadow.direction(site.lat, site.lon), distance);
+        controls.update();
+      }
+      function chooseSupermoon(event) {
+        eventsMode(true);
+        pauseReplay();
+        eclipsePeak = null;
+        selectedPlace = null;
+        $('replay-eclipse').disabled = true;
+        $('eclipse').value = '';
+        $('catalog-event').value = '';
+        $('catalog-detail').textContent = '';
+        $('preset-note').textContent = '';
+        supermoonEvent = event;
+        $('speed').value = String(30 / 1440);
+        setJd(event.jd);
+        frameSupermoon();
+      }
+      function pickSupermoonSite(x, y) {
+        raycaster.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera);
+        const hit = raycaster.intersectObject(orrery.bodies.earth.mesh, false)[0];
+        if (!hit?.uv) return false;
+        supermoon.setSite({lat: (hit.uv.y - .5) * 180, lon: (hit.uv.x - .5) * 360});
+        return true;
+      }
       function pauseReplay() {
         replayEnd = null;
         playing = false;
         $('play').textContent = 'Play';
       }
       function syncTimeline() {
-        const minutes = (jd - eclipsePeak) * 1440;
-        $('timeline').hidden = $('events-panel').hidden || !$('birth').hidden || eclipsePeak === null || Math.abs(minutes) > 210.01 || focus !== (lunarEvent ? 'moon' : 'earth');
+        const center = supermoonEvent?.jd ?? eclipsePeak;
+        const limit = supermoonEvent ? WINDOW_MINUTES : 210;
+        const minutes = (jd - center) * 1440;
+        const target = !supermoonEvent && lunarEvent ? 'moon' : 'earth';
+        $('timeline').hidden = $('events-panel').hidden || !$('birth').hidden || center === null ||
+          (!supermoonEvent && Math.abs(minutes) > limit + 0.01) || focus !== target;
         if ($('timeline').hidden) return;
-        $('scrub').value = minutes;
-        $('offset').textContent = new Date((jd - 2440587.5)*86400000).toISOString().split('T')[1].slice(0,8) + ' UT';
+        const scrub = $('scrub');
+        scrub.min = -limit;
+        scrub.max = limit;
+        scrub.step = supermoonEvent ? '1' : '0.1';
+        scrub.setAttribute('aria-label', supermoonEvent ? 'Minutes from full Moon' : 'Minutes from eclipse maximum');
+        scrub.value = minutes;
+        const iso = new Date((jd - 2440587.5)*86400000).toISOString();
+        $('offset').textContent = (supermoonEvent ? iso.slice(5, 10) + ' ' + iso.slice(11, 16) : iso.slice(11, 19)) + ' UT';
+        $('peak').textContent = supermoonEvent ? 'Full Moon' : 'Peak';
         $('toggle-replay').textContent = playing ? 'Pause' : 'Play';
       }
       let focus = '', framing='orbit';
@@ -393,7 +517,9 @@
       function updateShadow() {
         const state = earthShadow.update(jd);
         const local = selectedPlace ? atPoint(state, observer(state, selectedPlace.lat, selectedPlace.lon)) : null;
-        $('shadow-status').textContent = local
+        earthShadow.uniforms.uSupermoon.value = supermoonEvent && Math.abs(jd - supermoonEvent.jd) <= 1.00001 ? 1 : 0;
+        if (supermoonEvent) supermoon.update(state);
+        $('shadow-status').textContent = supermoonEvent ? '' : local
           ? `${selectedPlace.name}: ${local.kind} · ${(local.obscuration * 100).toFixed(1)}% covered`
           : 'Solar shadows cross Earth. Lunar shadows cross the Moon.';
       }
@@ -456,6 +582,7 @@
         if(framing==='pair')pair();else if (focus) frameFocus();
       });
       $('play').addEventListener('click', () => {
+        if (supermoonEvent && focus === 'earth') { $('toggle-replay').click(); return; }
         replayEnd = null;
         playing = !playing;
         $('play').textContent = playing ? 'Pause' : 'Play';
@@ -471,7 +598,8 @@
         if (framing==='pin' && birthState) return birth.visit();
         if (framing==='chart' && birthState) return birth.reframe();
         if (framing==='inner') return inner();
-        if (eclipsePeak !== null && !$('timeline').hidden) frameEclipse();
+        if (supermoonEvent && focus === 'earth') frameSupermoon();
+        else if (eclipsePeak !== null && !$('timeline').hidden) frameEclipse();
         else frameFocus();
       });
       $('focus').addEventListener('change', (ev) => {
@@ -528,7 +656,7 @@
         $('events-panel').hidden=!on;
         $('events-mode').setAttribute('aria-pressed',on);
         $('observe').setAttribute('aria-pressed',!on);
-        if(!on)stopSearch();
+        if (!on) { stopSearch(); clearSupermoon(); }
         syncTimeline();
         if(!on||loadedEvents)return;
         loadedEvents=true;
@@ -555,6 +683,7 @@
         camera.position.copy(orrery.bodyPosition('earth')).addScaledVector(view,distance);
       }
       function chooseEclipse(next, body) {
+        clearSupermoon();
         eventsMode(true);
         lunarEvent = body ? body === 'L' : eclipseGeometry(next).lunarSep < 3;
         if (innerWidth < 760) $('panel-orrery').classList.add('collapsed');
@@ -581,22 +710,24 @@
         chooseEclipse(next, body);
       }),{once:true});
       function runReplay() {
-        replayEnd = eclipsePeak + 210 / 1440;
-        $('speed').value = String(6 / 1440);
+        replayEnd = (supermoonEvent?.jd ?? eclipsePeak) + (supermoonEvent ? WINDOW_MINUTES : 210) / 1440;
+        $('speed').value = String((supermoonEvent ? 30 : 6) / 1440);
         playing = true;
         $('play').textContent = 'Pause';
         syncTimeline();
       }
       function seek(minutes) {
         pauseReplay();
-        setJd(eclipsePeak + minutes / 1440);
+        setJd((supermoonEvent?.jd ?? eclipsePeak) + minutes / 1440);
       }
       $('scrub').oninput = () => seek(Number($('scrub').value));
       $('peak').onclick = () => seek(0);
       $('toggle-replay').onclick = () => {
         if (playing) pauseReplay();
         else {
-          if (jd >= eclipsePeak + 209.99 / 1440) seek(-210);
+          const limit = supermoonEvent ? WINDOW_MINUTES : 210;
+          const offset = (jd - (supermoonEvent?.jd ?? eclipsePeak)) * 1440;
+          if (offset >= limit - .01 || offset < -limit - .01) seek(-limit);
           runReplay();
         }
         syncTimeline();
@@ -695,6 +826,7 @@
       });
       let lastTap;
       function identify(x,y){
+        if (supermoonEvent && !active && pickSupermoonSite(x, y)) return;
         let name=active?experiment.pick(x,y):pickBody(x,y);
         if(birthState)name=birth.select(x,y,name);
         identifier.hidden=!name;
@@ -856,7 +988,13 @@
       $('observe').onclick = () => {switchMode(false);if(!$('events-panel').hidden)pauseReplay();eventsMode(false);linkMode('')};
       $('events-mode').onclick=()=>{switchMode(false);eventsMode(true);linkMode('eclipses')};
       $('sculpt').onclick = () => switchMode(true);
-      if (q.get('tool') === 'eclipses') eventsMode(true);
+      if (q.get('tool') === 'eclipses' || q.has('supermoon')) eventsMode(true);
+      if (q.has('supermoon')) {
+        const section = $('supermoon');
+        section.open = true;
+        $('sm-next').click();
+        section.scrollIntoView({block: 'nearest'});
+      }
       if (q.get('tool') === 'birth') $('birth-open').click();
       if (q.get('tool') === 'sculpt') switchMode(true);
 

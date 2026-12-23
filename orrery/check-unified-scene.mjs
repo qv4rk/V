@@ -30,8 +30,24 @@ const before=shadow.uniforms.uEclipseMoon.value.clone();orrery.mode='true';shado
 assert(Math.abs(orrery.bodies.moon.holder.position.distanceTo(orrery.bodies.earth.holder.position)-Math.hypot(...next.moon)*15/AU)<1e-10);
 shadow.update(jd('2024-04-15T19:00:00Z'));assert.equal(shadow.center(),null);
 const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};material.onBeforeCompile(shader);
-assert(shader.vertexShader.includes('vEclipseUV=uv;'));assert(shader.fragmentShader.includes('0.985 * earthEclipse()'));assert(shader.uniforms.uEclipseMoon);
+assert(shader.vertexShader.includes('vEclipseUV=uv;'));assert(shader.fragmentShader.includes('diffuseColor.rgb *= solarLight()'));assert(shader.fragmentShader.includes('totalEmissiveRadiance+=moonVisibility'));assert.equal(shader.uniforms.uSupermoon.value,0);assert(shader.uniforms.uEclipseMoon);
 const {createSmallBodies}=await localModule('./small-bodies.mjs');const scene=new THREE.Scene();const bodies=createSmallBodies(scene);bodies.update(2458006.007);assert(Math.abs(bodies.position().length()/15-.2559115812)<1e-8);const position=bodies.position();bodies.update(2458007.007);assert(position.distanceTo(bodies.position())>0);
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 assert.equal((html.match(/new THREE.Scene\(/g)||[]).length,1);assert(!html.includes('shadowMode'));assert(!html.includes('EclipseScene'));assert(html.includes('renderer.render(scene, camera)'));assert(html.includes('smallBodies.update(jd)'));
 console.log('PASS: same Earth/material, moving shadow, geographic rotation, true-scale Moon, scale-independent shadow, material shader hooks, one scene, ʻOumuamua perihelion and motion.');
+
+const {findSupermoons, localSky, submoon}=await import('./supermoon.mjs');
+const events=findSupermoons(new Date('2026-12-20T00:00Z'),new Date('2027-03-01T00:00Z'));
+assert.deepEqual(events.map(e=>e.full.date.toISOString().slice(0,16)),
+  ['2026-12-24T01:28','2027-01-22T12:17','2027-02-20T23:24']);
+assert.equal(events[0].eclipse,null);
+assert.equal(events[2].eclipse.kind,'penumbral');
+const fullState=ephemeris(events[0].full.date);
+const sublunar=submoon(fullState);
+assert(localSky(fullState.time,sublunar).moon.altitude>89);
+const far={lat:-sublunar.lat,lon:(sublunar.lon+360)%360-180};
+assert(localSky(fullState.time,far).moon.altitude< -89);
+assert(localSky(fullState.time,{lat:40.8448,lon:-73.8648}).moon.altitude>0);
+const laterPoint=submoon(ephemeris(events[0].full.AddDays(1/24).date));
+assert(Math.abs(laterPoint.lon-sublunar.lon)>10,'The visibility footprint follows Earth rotation');
+console.log('PASS: NASA-listed supermoon phases, penumbral overlap, Bronx visibility, and rotating sublunar point.');

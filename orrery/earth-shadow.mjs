@@ -26,7 +26,9 @@ float coverage(vec3 s, vec3 m, float radius) {
 `;
 export const shadowGLSL = diskGLSL + `
 uniform sampler2D uNightMap;
-uniform float uCityLights;
+uniform float uCityLights, uSupermoon;
+uniform vec3 uSupermoonSite;
+vec3 moonVisibility;
 float nightFactor;
 vec3 solarLight() {
   float latitude=(vEclipseUV.y-0.5)*3.14159265359;
@@ -37,6 +39,21 @@ vec3 solarLight() {
   vec3 s=uEclipseSun-p,m=uEclipseMoon-p;
   vec3 normal=normalize(vec3(p.x,p.y/(f*f),p.z));
   nightFactor=1.0-smoothstep(-0.12,0.04,dot(normal,normalize(s)));
+  moonVisibility=vec3(0.0);
+  if (uSupermoon>0.0) {
+    float moonAlt=dot(normal,normalize(m));
+    float sunAlt=dot(normal,normalize(s));
+    float visible=smoothstep(0.0,0.018,moonAlt);
+    float dark=1.0-smoothstep(-0.12,-0.09,sunAlt);
+    float high=smoothstep(0.48,0.94,moonAlt);
+    vec3 violet=vec3(0.24,0.11,0.43)*mix(0.32,1.0,dark);
+    moonVisibility=visible*mix(violet,vec3(0.62,0.41,0.15),high*dark);
+    // Observer pin lives in Earth-fixed coordinates and rotates with the map.
+    vec3 fixedNormal=vec3(cos(latitude)*cos((vEclipseUV.x-0.5)*6.28318530718),
+      sin(latitude),-cos(latitude)*sin((vEclipseUV.x-0.5)*6.28318530718));
+    float atSite=dot(fixedNormal,uSupermoonSite);
+    moonVisibility=mix(moonVisibility,vec3(1.0,0.94,0.79),smoothstep(0.9994,0.9998,atSite));
+  }
   float day=smoothstep(0.0,0.25,dot(normal,normalize(s)));
   float blocked=coverage(s,m,${MOON_RADIUS/EARTH_A});
   // Warm daylight fades into cool skylight as the photosphere disappears.
@@ -59,17 +76,18 @@ vec3 lunarLight() {
 
 export function createEarthShadow(orrery) {
   const earth=orrery.bodies.earth.mesh;
-  const uniforms={uNightMap:{value:null},uCityLights:{value:0},uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()},uEarthGAST:{value:0}};
+  const uniforms={uNightMap:{value:null},uCityLights:{value:0},uSupermoon:{value:0},uSupermoonSite:{value:new THREE.Vector3()},uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()},uEarthGAST:{value:0}};
   earth.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
     shader.vertexShader='varying vec2 vEclipseUV;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvEclipseUV=uv;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    totalEmissiveRadiance+=moonVisibility;
     if (uCityLights>0.0) totalEmissiveRadiance+=texture2D(uNightMap,vEclipseUV).rgb*nightFactor*uCityLights;`);
     shader.fragmentShader=shadowGLSL+'\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb *= solarLight();');
   };
-  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v2';
+  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v3';
   earth.material.needsUpdate=true;
   const lunar=orrery.bodies.moon.mesh.material;
   const lunarUniforms={uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()}};
