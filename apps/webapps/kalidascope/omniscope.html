@@ -249,7 +249,19 @@ input[type=range]{width:100%;accent-color:#e8c476;cursor:pointer}
         <div class="wpane" data-wt="export">
           <h3>Print-ready files</h3>
           <div class="export-card" id="aExportMeta"></div>
-          <div class="arow"><button id="aprint" class="abig">Download Print File (PNG)</button></div>
+
+          <label class="slabel">Printify width (px)
+            <input id="ftPrintWidth" type="number" min="1" step="1" inputmode="numeric">
+          </label>
+          <label class="slabel">Printify height (px)
+            <input id="ftPrintHeight" type="number" min="1" step="1" inputmode="numeric">
+          </label>
+          <label class="slabel">Resolution (DPI)
+            <input id="ftPrintDpi" type="number" min="1" step="1" value="300" inputmode="numeric">
+          </label>
+          <p class="slabel">Use the pixel dimensions and DPI in your Printify product’s Upload panel for the selected provider, size, and print area. Verify placement in Printify before ordering.</p>
+          <p id="ftPrintStatus" role="status"></p>
+          <div class="arow"><button id="aprint" class="abig">Download Printify PNG</button></div>
           <div class="arow">
             <button id="amockdl">Download Mockup (PNG)</button>
             <button id="asvgexp">Download Vector (SVG)</button>
@@ -1731,9 +1743,10 @@ window.MANNEQUIN3D = (function() {
 
     A('aArtPill').textContent = artLabel;
     A('ainfo').innerHTML = `<b>${prod.name}</b> — ${artLabel} (${mode === 'tile' ? 'all-over' : 'centered'}) via ${prod.prov}.<br>` +
-      `Print file: <b>${prod.pw} × ${prod.ph} px</b> (${prod.pl}).` +
+      `Default print size: <b>${prod.pw} × ${prod.ph} px</b> (${prod.pl}).` +
       (srcMode === 'pattern' && d.empty ? '<br><span style="color:#e8c476">Demo pattern showing — close studio to draw your own.</span>' : '');
-    A('aExportMeta').innerHTML = `<b>${prod.name}</b> · ${prod.pw} × ${prod.ph} px (${prod.pl})<br>` +
+    updatePrintDefaults();
+    A('aExportMeta').innerHTML = `<b>${prod.name}</b> · Default: ${prod.pw} × ${prod.ph} px<br>` +
       `Artwork: <b>${artLabel}</b> · ${mode === 'tile' ? 'All-over tile' : 'Centered'} · ${Math.round(scalePct)}% · ${Math.round(rotDeg)}°`;
 
     // Sync controls
@@ -2006,42 +2019,119 @@ window.MANNEQUIN3D = (function() {
       if (b) { adl(b, prod.id + (is3D ? '-3d-mockup.png' : '-mockup.png')); toast('Mockup PNG downloaded'); }
     });
   };
-  A('aprint').onclick = () => {
-    const d = design();
-    const cv = document.createElement('canvas');
-    cv.width = prod.pw; cv.height = prod.ph;
-    const g = cv.getContext('2d');
-    const scale = scalePct / 100;
-    const ox = (tx / 100) * prod.pw, oy = (ty / 100) * prod.ph;
-    const rot = rotDeg * Math.PI / 180;
 
-    if (mode === 'tile') {
-      g.fillStyle = base; g.fillRect(0, 0, prod.pw, prod.ph);
-      const t = Math.max(120, prod.pw * 0.56 * scale);
-      g.save();
-      g.translate(prod.pw / 2 + ox, prod.ph / 2 + oy);
-      g.rotate(rot);
-      if (cFlip) g.scale(-1, 1);
-      g.translate(-prod.pw / 2, -prod.ph / 2);
-      for (let y = -t * 2; y < prod.ph + t * 2; y += t) {
-        for (let x = -t * 2; x < prod.pw + t * 2; x += t) {
-          g.drawImage(d.cv, x, y, t, t);
-        }
-      }
-      g.restore();
-    } else {
-      const s = Math.min(prod.pw, prod.ph) * 0.88 * scale;
-      g.save();
-      g.translate(prod.pw / 2 + ox, prod.ph / 2 + oy);
-      g.rotate(rot);
-      if (cFlip) g.scale(-1, 1);
-      g.drawImage(d.cv, -s / 2, -s / 2, s, s);
-      g.restore();
+  let printProductId;
+  function updatePrintDefaults() {
+    if (printProductId === prod.id) return;
+    printProductId = prod.id;
+    A('ftPrintWidth').value = prod.pw;
+    A('ftPrintHeight').value = prod.ph;
+    A('ftPrintDpi').value = 300;
+    A('ftPrintStatus').textContent = '';
+  }
+
+  // A canvas PNG may carry 96 DPI. Replace its physical resolution chunk
+  // while leaving the original PNG pixel data and transparency intact.
+  async function pngWithPrintResolution(blob, dpi) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const view = new DataView(bytes.buffer);
+    if (bytes.length < 33 || view.getUint32(0) !== 0x89504e47 ||
+        view.getUint32(4) !== 0x0d0a1a0a || view.getUint32(12) !== 0x49484452) {
+      throw new Error('The browser did not return a PNG.');
     }
+    const resolution = new Uint8Array(21);
+    const chunk = new DataView(resolution.buffer);
+    const pixelsPerMeter = Math.round(dpi / 0.0254);
+    chunk.setUint32(0, 9);
+    chunk.setUint32(4, 0x70485973); // pHYs
+    chunk.setUint32(8, pixelsPerMeter);
+    chunk.setUint32(12, pixelsPerMeter);
+    resolution[16] = 1; // metre
+    let crc = 0xffffffff;
+    for (const byte of resolution.subarray(4, 17)) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit += 1) {
+        crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      }
+    }
+    chunk.setUint32(17, (crc ^ 0xffffffff) >>> 0);
+    const afterHeader = 8 + 12 + view.getUint32(8);
+    const parts = [blob.slice(0, afterHeader), resolution];
+    let offset = afterHeader;
+    while (offset + 12 <= bytes.length) {
+      const end = offset + 12 + view.getUint32(offset);
+      if (end > bytes.length) break;
+      const type = view.getUint32(offset + 4);
+      if (type !== 0x70485973) parts.push(blob.slice(offset, end));
+      if (type === 0x49454e44) return new Blob(parts, { type: 'image/png' }); // IEND
+      offset = end;
+    }
+    throw new Error('The browser returned an incomplete PNG.');
+  }
+
+  A('aprint').onclick = async () => {
+    const button = A('aprint');
+    const status = A('ftPrintStatus');
+    const dims = ['ftPrintWidth', 'ftPrintHeight', 'ftPrintDpi'].map(A);
+    if (dims.some(field => !Number.isSafeInteger(field.valueAsNumber) ||
+        field.valueAsNumber < 1)) {
+      status.textContent = 'Enter a positive whole number for width, height, and DPI.';
+      return;
+    }
+    const [width, height, dpi] = dims.map(field => field.valueAsNumber);
+    if (width > 0x7fffffff || height > 0x7fffffff || dpi > 109092169) {
+      status.textContent = 'The dimensions or DPI exceed the PNG format limits.';
+      return;
+    }
+    const product = prod.id;
+    const printSide = side;
     const tag = srcMode === 'sky' ? 'whole-sky' : srcMode === 'const' ? cId : 'symmetry';
-    cv.toBlob(b => {
-      if (b) { adl(b, `${prod.id}-${tag}-${prod.pw}x${prod.ph}.png`); toast(`Print file (${prod.pw}×${prod.ph}) downloaded`); }
-    });
+    button.disabled = true;
+    status.textContent = 'Preparing print PNG…';
+    const cv = document.createElement('canvas');
+    try {
+      cv.width = width;
+      cv.height = height;
+      const g = cv.getContext('2d', { colorSpace: 'srgb' });
+      if (!g) throw new Error('This device cannot render that canvas size.');
+      const artwork = design();
+      const scale = scalePct / 100;
+      const cx = width / 2 + tx * width / 100;
+      const cy = height / 2 + ty * height / 100;
+      if (mode === 'tile') {
+        g.fillStyle = base;
+        g.fillRect(0, 0, width, height);
+      }
+      g.translate(cx, cy);
+      g.rotate(rotDeg * Math.PI / 180);
+      if (cFlip) g.scale(-1, 1);
+      if (mode === 'tile') {
+        const tile = Math.max(120, width * 0.56 * scale);
+        g.translate(-width / 2, -height / 2);
+        // Cover every corner of the print area even when rotated and moved.
+        const radius = Math.hypot(Math.max(cx, width - cx), Math.max(cy, height - cy));
+        const pattern = g.createPattern(artwork.cv, 'repeat');
+        if (!pattern) throw new Error('The artwork could not be tiled.');
+        pattern.setTransform(new DOMMatrix().scale(tile / artwork.cv.width, tile / artwork.cv.height));
+        g.fillStyle = pattern;
+        g.fillRect(width / 2 - radius, height / 2 - radius, radius * 2, radius * 2);
+      } else {
+        const size = Math.min(width, height) * 0.88 * scale;
+        g.drawImage(artwork.cv, -size / 2, -size / 2, size, size);
+      }
+      const raw = await new Promise(resolve => cv.toBlob(resolve, 'image/png'));
+      if (!raw) throw new Error('This device could not encode a PNG at those dimensions.');
+      const png = await pngWithPrintResolution(raw, dpi);
+      if (png.size > 100_000_000) throw new Error('That PNG exceeds Printify’s 100 MB upload limit.');
+      const art = artwork.demo ? 'demo' : tag;
+      adl(png, `${product}-${printSide}-${art}-${width}x${height}.png`);
+      status.textContent = `Downloaded ${width} × ${height} PNG at ${dpi} DPI.`;
+    } catch (error) {
+      status.textContent = error.message || 'Unable to generate the print PNG.';
+    } finally {
+      cv.width = cv.height = 0;
+      button.disabled = false;
+    }
   };
   A('asvgexp').onclick = () => {
     if (srcMode === 'pattern') {
