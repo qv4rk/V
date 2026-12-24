@@ -28,7 +28,8 @@ export const shadowGLSL = diskGLSL + `
 uniform sampler2D uNightMap;
 uniform float uCityLights, uSupermoon;
 uniform vec3 uSupermoonSite;
-vec3 moonVisibility;
+vec4 moonVisibility;
+float moonSite;
 float nightFactor;
 vec3 solarLight() {
   float latitude=(vEclipseUV.y-0.5)*3.14159265359;
@@ -39,20 +40,22 @@ vec3 solarLight() {
   vec3 s=uEclipseSun-p,m=uEclipseMoon-p;
   vec3 normal=normalize(vec3(p.x,p.y/(f*f),p.z));
   nightFactor=1.0-smoothstep(-0.12,0.04,dot(normal,normalize(s)));
-  moonVisibility=vec3(0.0);
+  moonVisibility=vec4(0.0);
+  moonSite=0.0;
   if (uSupermoon>0.0) {
     float moonAlt=dot(normal,normalize(m));
     float sunAlt=dot(normal,normalize(s));
     float visible=smoothstep(0.0,0.018,moonAlt);
     float dark=1.0-smoothstep(-0.12,-0.09,sunAlt);
     float high=smoothstep(0.48,0.94,moonAlt);
-    vec3 violet=vec3(0.24,0.11,0.43)*mix(0.32,1.0,dark);
-    moonVisibility=visible*mix(violet,vec3(0.62,0.41,0.15),high*dark);
+    vec3 tint=mix(vec3(0.29,0.17,0.44),vec3(0.54,0.38,0.20),high*dark);
+    float opacity=visible*mix(0.04,0.16,dark);
+    moonVisibility=vec4(tint,opacity);
     // Observer pin lives in Earth-fixed coordinates and rotates with the map.
     vec3 fixedNormal=vec3(cos(latitude)*cos((vEclipseUV.x-0.5)*6.28318530718),
       sin(latitude),-cos(latitude)*sin((vEclipseUV.x-0.5)*6.28318530718));
     float atSite=dot(fixedNormal,uSupermoonSite);
-    moonVisibility=mix(moonVisibility,vec3(1.0,0.94,0.79),smoothstep(0.9994,0.9998,atSite));
+    moonSite=smoothstep(0.9997,0.9999,atSite);
   }
   float day=smoothstep(0.0,0.25,dot(normal,normalize(s)));
   float blocked=coverage(s,m,${MOON_RADIUS/EARTH_A});
@@ -82,15 +85,17 @@ export function createEarthShadow(orrery) {
     shader.vertexShader='varying vec2 vEclipseUV;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvEclipseUV=uv;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    totalEmissiveRadiance+=moonVisibility;
     if (uCityLights>0.0) totalEmissiveRadiance+=texture2D(uNightMap,vEclipseUV).rgb*nightFactor*uCityLights;`);
     shader.fragmentShader=shadowGLSL+'\n'+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-    float earthMapLight=dot(diffuseColor.rgb,vec3(0.2126,0.7152,0.0722));
-    diffuseColor.rgb *= solarLight();
-    if (uSupermoon>0.0) moonVisibility *= mix(0.24,1.0,sqrt(clamp(earthMapLight,0.0,1.0)));`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb *= solarLight();');
+    // Composite the visibility tint over the finished globe shader. The shadow,
+    // surface texture and city lights remain in the base color.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    outgoingLight=mix(outgoingLight,moonVisibility.rgb,moonVisibility.a);
+    outgoingLight=mix(outgoingLight,vec3(0.88,0.78,0.62),0.85*moonSite);
+    #include <opaque_fragment>`);
   };
-  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v4';
+  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v5';
   earth.material.needsUpdate=true;
   const lunar=orrery.bodies.moon.mesh.material;
   const lunarUniforms={uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()}};

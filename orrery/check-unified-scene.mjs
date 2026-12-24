@@ -30,7 +30,7 @@ const before=shadow.uniforms.uEclipseMoon.value.clone();orrery.mode='true';shado
 assert(Math.abs(orrery.bodies.moon.holder.position.distanceTo(orrery.bodies.earth.holder.position)-Math.hypot(...next.moon)*15/AU)<1e-10);
 shadow.update(jd('2024-04-15T19:00:00Z'));assert.equal(shadow.center(),null);
 const shader={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};material.onBeforeCompile(shader);
-assert(shader.vertexShader.includes('vEclipseUV=uv;'));assert(shader.fragmentShader.includes('diffuseColor.rgb *= solarLight()'));assert(shader.fragmentShader.includes('totalEmissiveRadiance+=moonVisibility'));assert.equal(shader.uniforms.uSupermoon.value,0);assert(shader.uniforms.uEclipseMoon);
+assert(shader.vertexShader.includes('vEclipseUV=uv;'));assert(shader.fragmentShader.includes('diffuseColor.rgb *= solarLight()'));assert(shader.fragmentShader.includes('outgoingLight=mix(outgoingLight,moonVisibility.rgb,moonVisibility.a)'));assert.equal(shader.uniforms.uSupermoon.value,0);assert(shader.uniforms.uEclipseMoon);
 const {createSmallBodies}=await localModule('./small-bodies.mjs');const scene=new THREE.Scene();const bodies=createSmallBodies(scene);bodies.update(2458006.007);assert(Math.abs(bodies.position().length()/15-.2559115812)<1e-8);const position=bodies.position();bodies.update(2458007.007);assert(position.distanceTo(bodies.position())>0);
 const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
 assert.equal((html.match(/new THREE.Scene\(/g)||[]).length,1);assert(!html.includes('shadowMode'));assert(!html.includes('EclipseScene'));assert(html.includes('renderer.render(scene, camera)'));assert(html.includes('smallBodies.update(jd)'));
