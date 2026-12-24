@@ -82,6 +82,12 @@
     #earth-layers label {display:flex;align-items:center;gap:8px;color:#eee9ff;min-height:36px;letter-spacing:normal;font:14px system-ui;text-transform:none}
     #earth-layers input[type=checkbox]{width:18px;height:18px;accent-color:#c7b0fa}
     #earth-layers input[type=file]{max-width:100%}
+    #cave-card {position:fixed;z-index:25;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(360px,calc(100vw - 24px));max-height:45dvh;overflow:auto;padding:12px 14px;border:1px solid #aa93bf77;border-radius:12px;background:#161521f2;color:#f1e9f5;font:14px/1.45 system-ui;box-sizing:border-box}
+    #cave-card h2 {margin:0 40px 4px 0;font-size:17px}
+    #cave-card p,#cave-card figure {margin:8px 0}
+    #cave-card button {float:right;min-width:36px;min-height:36px}
+    #cave-card img {display:block;max-width:100%;max-height:180px;border-radius:6px}
+    #cave-card a {color:#dcc7f7}
     #earth-layers output {display:block;color:#ffdba7}
     #navigation summary {cursor:pointer;padding:5px 0}
     #navigation details {margin:5px 0}
@@ -121,6 +127,13 @@
   <canvas id="globe-canvas" aria-label="Orrery canvas"></canvas>
   <output id="body-ident" hidden aria-live="polite"></output>
   <div id="birth-overlay" aria-hidden="true"></div>
+  <aside id="cave-card" aria-labelledby="cave-title" hidden>
+    <button type="button" aria-label="Close cave details">×</button>
+    <h2 id="cave-title" aria-live="polite"></h2>
+    <p></p>
+    <div class="cave-sources"></div>
+    <div class="cave-photos"></div>
+  </aside>
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
   </header>
@@ -167,6 +180,14 @@
         <output id="sat-clock"></output>
         <label><input type="checkbox" id="wind">Wind arrows · 20 Nov 2016</label>
         <p class="note">Satellite replay at 60× and wind snapshot use their own dates. City lights show modern geography.</p>
+        <label><input type="checkbox" id="caves">Ireland caves</label>
+        <div id="cave-tools" hidden>
+          <div class="row">
+            <button type="button" id="frame-ireland" class="ghost">Center Ireland</button>
+            <select id="cave-select" aria-label="Find a named cave"><option value="">Find a named cave…</option></select>
+          </div>
+          <p class="note">Cave entrance data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+        </div>
         <label><input type="checkbox" id="orbs">Colored markers</label>
         <label for="orb-file">Load marker JSON or GeoJSON</label>
         <input type="file" id="orb-file" accept=".json,.geojson">
@@ -788,6 +809,44 @@
           changeLayer(name);
         }
       }
+      let caves, cavesLoading;
+      function frameIreland(lat=53.45, lon=-7.9) {
+        travel('earth','orbit');
+        frameFocus();
+        const distance = bodyRadius('earth') * Math.max(3.3, 2.5 / camera.aspect);
+        camera.position.copy(bodyPosition('earth')).addScaledVector(earthShadow.direction(lat, lon), distance);
+        controls.update();
+      }
+      $('frame-ireland').onclick=()=>frameIreland();
+      $('caves').onchange=async()=>{
+        const input=$('caves'), status=$('layer-status'), tools=$('cave-tools');
+        if(!input.checked){
+          tools.hidden=true;
+          caves?.setEnabled(false);
+          return;
+        }
+        status.textContent='Loading Ireland caves…';
+        try {
+          if(!caves) cavesLoading??=import('./caves/ireland.mjs').then(({mountCaves})=>mountCaves({
+            earth:orrery.bodies.earth.mesh, camera, canvas, select:$('cave-select'),
+            card:$('cave-card'), frame:frameIreland, pixelRatio:renderer.getPixelRatio()
+          })).finally(()=>{cavesLoading=null;});
+          caves??=await cavesLoading;
+          caves.setEnabled(input.checked);
+          tools.hidden=!input.checked;
+          status.textContent='';
+          if(input.checked && !supermoonEvent && !active && !birthState)frameIreland();
+        } catch(error){
+          console.error(error);
+          input.checked=false;
+          status.textContent='Could not load Ireland caves. Try again.';
+        }
+      };
+      if(q.get('layers')?.split(',').includes('caves')){
+        $('earth-layers').open=true;
+        $('caves').checked=true;
+        $('caves').onchange();
+      }
       $('orb-file').onchange=e=>{const file=e.target.files[0];if(file)changeLayer('orbs',file)};
       if(q.get('view')==='night'&&focus==='earth'){
         const p=bodyPosition('earth');
@@ -828,6 +887,7 @@
       let lastTap;
       function identify(x,y){
         if (supermoonEvent && !active && pickSupermoonSite(x, y)) return;
+        if(!active && !birthState && caves?.pick(x,y)) return;
         let name=active?experiment.pick(x,y):pickBody(x,y);
         if(birthState)name=birth.select(x,y,name);
         identifier.hidden=!name;
