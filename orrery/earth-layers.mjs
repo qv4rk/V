@@ -32,6 +32,7 @@ export function markers(input=sample){
     group.setMatrixAt(i,new T.Matrix4().makeScale(r,r,r).setPosition(pos));
     group.setColorAt(i,new T.Color(color??[0xffb761,0xb39bff,0xf98099,0x85e2be][i%4]));
   });
+  group.userData.points=points;
   return group;
 }
 export function arrows(rows){
@@ -96,6 +97,11 @@ export function mount(earth,uniforms,clock){
     }
     if(name==='clouds')return new T.Mesh(new T.SphereGeometry(1.009,96,48),new T.MeshStandardMaterial({map:await texture('clouds.png'),transparent:true,depthWrite:false,opacity:.65}));
     if(name==='orbs')return markers();
+    if(name==='caves'){
+      const res=await fetch('./data/ireland_caves.geojson');
+      if(!res.ok)throw Error('caves');
+      return markers(await res.json());
+    }
     if(name==='wind')return arrows(JSON.parse(await data('wind.json')));
     const [module,source]=await Promise.all([import('../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/vendor/satellite.min.js'),data('leo.txt')]);
     return replay(globalThis.satellite||module.default,source,clock);
@@ -123,6 +129,7 @@ export function mount(earth,uniforms,clock){
       const near=earth.getWorldPosition(new T.Vector3()).distanceTo(camera.position)<earth.scale.x*120;
       for(const obj of Object.values(objects))if(obj)obj.layers.mask=near?1:0;
       if(near&&objects.satellites?.visible)objects.satellites.userData.step(dt);
-    }
+    },
+    get objects(){return objects;}
   };
 }
