@@ -88,6 +88,30 @@
     #cave-card button {float:right;min-width:36px;min-height:36px}
     #cave-card img {display:block;max-width:100%;max-height:180px;border-radius:6px}
     #cave-card a {color:#dcc7f7}
+    .cave-legend span {display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:#d4a9ef}
+    .cave-legend .photo-dot {background:#f7c470}
+    #share-dialog {box-sizing:border-box;width:min(430px,calc(100% - 24px));padding:16px;border:1px solid #aa93bf79;border-radius:12px;background:#171521;color:#f1ebf7}
+    #share-dialog::backdrop {background:#080711b3}
+    #share-dialog h2 {margin:0 0 8px;font:600 18px system-ui}
+    #share-dialog input {width:100%;box-sizing:border-box;padding:8px;margin:4px 0 9px;color:inherit;background:#0c101c;border:1px solid #aa93bf79}
+    #share-dialog output {display:block;margin-top:7px}
+    #share-dialog button {min-height:34px}
+    .stage-tag button {color:var(--gold-hi);background:var(--panel);padding:.35rem .5rem;border:1px solid var(--border);border-radius:3px;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+
+    #cave-card .cave-map {float:none;margin:8px 0 2px}
+    #earth-map {box-sizing:border-box;width:min(1150px,calc(100% - 20px));height:min(860px,calc(100% - 20px));max-width:none;max-height:none;padding:0;border:1px solid #aa93bf79;border-radius:14px;background:#171521;color:#f1ebf7}
+    #earth-map[open] {display:flex;flex-direction:column;animation:earth-map-reveal 220ms ease-out}
+    #earth-map::backdrop {background:#080711b3}
+    #earth-map header {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;font:14px system-ui}
+    #earth-map h2 {margin:0 auto 0 0;font-size:16px}
+    #earth-map a {color:#dcc7f7}
+    #earth-map iframe {display:block;width:100%;flex:1;min-height:0;border:0;background:#242031}
+    #earth-map [aria-pressed="true"] {border-color:#ceb3f6;color:#e8d6ff}
+    #earth-map iframe[hidden] {display:none}
+    #earth-map p {margin:0;padding:4px 12px;font:13px system-ui}
+    @keyframes earth-map-reveal {from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){#earth-map[open]{animation:none}}
+
     #earth-layers output {display:block;color:#ffdba7}
     #navigation summary {cursor:pointer;padding:5px 0}
     #navigation details {margin:5px 0}
@@ -128,16 +152,41 @@
   <output id="body-ident" hidden aria-live="polite"></output>
   <div id="birth-overlay" aria-hidden="true"></div>
   <aside id="cave-card" aria-labelledby="cave-title" hidden>
-    <button type="button" aria-label="Close cave details">×</button>
+    <button type="button" id="close-cave" aria-label="Close cave details">×</button>
     <h2 id="cave-title" aria-live="polite"></h2>
     <p></p>
     <div class="cave-sources"></div>
+    <button type="button" class="ghost cave-map">Open local map</button> · <a class="cave-link">Cave link</a>
     <div class="cave-photos"></div>
   </aside>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <h2 id="share-title">Share this Orrery view</h2>
+    <p data-birth-privacy hidden>This link includes the birth date, time, and city you entered.</p>
+    <label for="share-url">View link</label>
+    <input type="text" id="share-url" readonly>
+    <div class="row">
+      <button type="button" class="ghost" data-copy>Copy link</button>
+      <button type="button" class="ghost" data-native hidden>Share…</button>
+      <form method="dialog"><button class="ghost">Close</button></form>
+    </div>
+    <output aria-live="polite"></output>
+  </dialog>
+  <dialog id="earth-map" aria-labelledby="earth-map-title">
+    <header>
+      <h2 id="earth-map-title">Earth map</h2>
+      <button type="button" class="ghost" data-satellite aria-pressed="true">Satellite</button>
+      <button type="button" class="ghost" data-streets aria-pressed="false">Street map</button>
+      <a target="_blank" rel="noopener">Open full map</a>
+      <form method="dialog"><button type="submit" class="ghost" autofocus>Back to globe</button></form>
+    </header>
+    <p hidden>OpenStreetMap stops at 85° latitude. Showing the nearest mapped latitude.</p>
+    <iframe data-imagery referrerpolicy="no-referrer"></iframe>
+    <iframe data-map referrerpolicy="no-referrer" hidden></iframe>
+  </dialog>
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
   </header>
-  <nav class="stage-tag" aria-label="Orrery links"><a href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
+  <nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><a href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
   <p id="boot-error" class="boot-error" hidden></p>
 
   <aside id="panel-orrery" class="panel panel-orrery">
@@ -172,6 +221,8 @@
         </select>
       </div>
       <p id="body-note" class="note"></p>
+      <div class="row"><button type="button" id="map-spot" class="ghost" aria-pressed="false">Map a spot on Earth</button></div>
+      <p id="map-hint" class="note" aria-live="polite" hidden></p>
       <details id="earth-layers"><summary>Earth layers</summary>
         <p>Choose Earth under Camera for a close view. Drag to see the night side.</p>
         <label><input type="checkbox" id="night">City lights at night</label>
@@ -186,6 +237,7 @@
             <button type="button" id="frame-ireland" class="ghost">Center Ireland</button>
             <select id="cave-select" aria-label="Find a named cave"><option value="">Find a named cave…</option></select>
           </div>
+          <p class="note cave-legend"><span class="photo-dot"></span> With photos · <span></span> Other locations</p>
           <p class="note">Cave entrance data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
         </div>
         <label><input type="checkbox" id="orbs">Colored markers</label>
@@ -194,7 +246,7 @@
         <p class="note">Try [{"lat":39.95,"lng":-75.16,"color":"#ffbf67"}]. Files stay on this device.</p>
         <output aria-live="polite" id="layer-status"></output>
       </details>
-      <details><summary>Camera gestures</summary>
+      <details id="camera-gestures"><summary>Camera gestures</summary>
       <p>Drag to orbit. Pinch around a body to zoom toward it. Drag three fingers to pan or twist three to roll. Lift all fingers before changing gestures. Tap to identify a body. Double-tap to center it.</p>
       <button id="level-camera">Level camera</button></details>
       <div class="row">
@@ -218,10 +270,10 @@
           <label for="birth-city">Birth city</label>
           <input type="search" id="birth-city" placeholder="Start typing a city…" required aria-controls="birth-matches" aria-autocomplete="list">
           <div id="birth-matches"></div>
-          <div id="birth-place" role="status"></div><button type="button" id="visit-pin" hidden>View pin on Earth</button>
+          <div id="birth-place" role="status"></div><button type="button" id="visit-pin" hidden>View pin on Earth</button> <button type="button" id="birth-map-preview" hidden>Open city map</button>
           <label for="birth-local">Local birth date and time</label>
           <input id="birth-local" type="datetime-local" step="1" required>
-          <details><summary id="birth-zone-label">Time zone from birthplace</summary>
+          <details id="birth-zone-section"><summary id="birth-zone-label">Time zone from birthplace</summary>
             <label for="birth-zone">Time zone · edit if needed</label>
             <input id="birth-zone" placeholder="America/New_York">
           </details>
@@ -232,7 +284,7 @@
         <div id="birth-error" role="alert"></div>
         <div id="birth-result" hidden>
           <p id="birth-summary"></p>
-          <div class="birth-tools"><button id="birth-edit">Edit birth</button><button id="birth-home">Birthplace</button><button id="birth-fit">Outer chart</button><button id="birth-top">Face-on chart</button></div>
+          <div class="birth-tools"><button id="birth-edit">Edit birth</button><button id="birth-home">Birthplace</button><button id="birth-map">Open city map</button><button id="birth-fit">Outer chart</button><button id="birth-top">Face-on chart</button></div>
           <label for="birth-pick">Highlight a placement</label>
           <select id="birth-pick"></select>
           <p id="birth-why"></p>
@@ -245,8 +297,8 @@
             <label><input type="checkbox" checked id="bc-aspect"> Aspects</label>
             <label><input type="checkbox" checked id="bc-guide"> Projections</label>
           </div>
-          <details><summary>Read the lines</summary><p>Gold runs from the city to each body. Dotted guides connect bodies to their geocentric tropical longitudes on the chart ring. House numbers sit between Placidus cusps. The zodiac ring is a reference guide. Outer chart fits the full system. Dots and labels are enlarged. Rotate by dragging and pinch to zoom.</p><p>Violet shows trines and sextiles, rose shows squares and oppositions, and amber shows conjunctions. These angles use zodiac longitude. Geometric lines can pass through Earth for bodies below the horizon.</p></details>
-          <details><summary>Angles and aspects</summary><div id="birth-aspects"></div></details>
+          <details id="birth-line-guide"><summary>Read the lines</summary><p>Gold runs from the city to each body. Dotted guides connect bodies to their geocentric tropical longitudes on the chart ring. House numbers sit between Placidus cusps. The zodiac ring is a reference guide. Outer chart fits the full system. Dots and labels are enlarged. Rotate by dragging and pinch to zoom.</p><p>Violet shows trines and sextiles, rose shows squares and oppositions, and amber shows conjunctions. These angles use zodiac longitude. Geometric lines can pass through Earth for bodies below the horizon.</p></details>
+          <details id="birth-angle-section"><summary>Angles and aspects</summary><div id="birth-aspects"></div></details>
           <div class="birth-tools"><button id="bc-scene">3D view PNG</button><button id="bc-svg">SVG</button><button id="bc-png">Line art PNG</button><button id="bc-json">JSON</button></div>
           <small>3D view saves the sky and planets. SVG and line art PNG save the guides. JSON includes the city, times, chart data and Omniscope strokes.</small>
         </div>
@@ -267,7 +319,7 @@
 <div id="params"></div>
 <p id="shape"></p>
 <strong>Separation from control</strong><div id="stats"></div>
-<details><summary>How to read this experiment</summary>
+<details id="sculpt-guide"><summary>How to read this experiment</summary>
 <p>Drag up or down to tilt and sideways to turn the ascending node. In Camera mode drag to orbit and pinch to zoom. Thin gray rings mark approximate orbital radii. The amber ellipse is the starting orbit. The gold dot follows the simulated path. Hollow circles show positions without the visitor.</p>
 <p>The visitor is introduced at the start of the slider. Both runs start from the same eight planetary system barycenters. The model integrates JPL J2000 positions backward to JD −2252455, then forward with Newtonian gravity and a two-day fourth-order symmetric step. Visitor elements are relative to the system barycenter at initialization. Passage sets the nominal perihelion date. Encounters can change the actual path.</p>
 <p>Distances compare simultaneous Sun-relative positions. Phase drift alone can separate two markers. Marker sizes are enlarged. Ancient positions are illustrative. Close passages, lunar motion, Earth rotation, tides, climate and relativity require finer models. A numerical stop protects against unresolved close approaches.</p>
@@ -276,9 +328,11 @@
       <section id="observations">
       <p id="date-label" class="dial-date">—</p>
       <div class="row">
-        <input id="when" type="datetime-local" step="60" aria-label="Date and time (UT)" />
+        <input id="when" type="datetime-local" step="60" aria-label="Simulation date and time" />
       </div>
       <div class="row">
+        <select id="clock-zone" aria-label="Simulation time zone"><option value="local">Device time</option><option value="utc">UTC</option></select>
+        <button type="button" id="clock-now" class="ghost">Now</button>
         <button type="button" id="play" class="ghost">Play</button>
         <select id="speed" aria-label="Days per second">
           <option value="0.0006944444444444445">1 minute/s</option>
@@ -292,6 +346,7 @@
       </div>
       <div class="row">
         <button type="button" id="sunview" class="ghost">From Earth, look at the Sun</button>
+        <button type="button" id="venus-transit" class="ghost">1882 Venus transit</button>
       </div>
       <section id="events-panel" hidden>
       <div class="row">
@@ -368,7 +423,7 @@
       <p id="moon-label" class="note"></p>
       <p id="mode-label" class="note"></p>
       <p id="range-label" class="note"></p>
-      <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Tap any body to identify it. In Eclipses, replay a shadow or explore supermoon visibility. All bodies share this scene and clock. Drag to orbit, scroll to zoom. Times are UT.</p>
+      <p class="note">Tap a body to identify it. Drag to orbit. Keep zooming toward Earth to open the local map. The 1882 Venus transit preset centers the Sun as seen from Earth.</p>
       </section>
     </div>
   </aside>
@@ -380,10 +435,12 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
+    import { mountEarthMap } from './earth-map.mjs';
+    import { mountShareView, readSharedView } from './share-view.mjs';
     import { bindCameraTouch } from './camera-touch.mjs';
     import { createSmallBodies } from './small-bodies.mjs';
     import { createEarthShadow } from './earth-shadow.mjs?v=supermoon3';
-    import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs';
+    import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs?v=share1';
     import { observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
     import { mountPlaceSearch } from './place-search.mjs?modes=1';
     import { mountCatalog } from './eclipse-catalog.mjs';
@@ -427,7 +484,11 @@
       camera.position.copy(OVERVIEW);
       controls.target.set(0, 0, 0);
 
-      let jd = dateToJulianDay(1882, 12, 6, 17, 6);
+      const epoch = 2440587.5, dayMs = 86400000;
+      const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const localOffset = new Intl.DateTimeFormat('en', {timeZoneName:'shortOffset'});
+      const timeField = $('when'), clockZone = $('clock-zone');
+      let jd = Date.now()/dayMs + epoch;
       let playing = false;
       let selectedPlace = null, eclipsePeak = null, replayEnd = null;
       let lunarEvent = false, supermoonEvent = null;
@@ -513,16 +574,21 @@
       let mode = 'visible';
       const lastFocusPos = new THREE.Vector3();
 
+      function localClockValue(date) {
+        return `${pad(date.getFullYear(),4)}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
       function showDate() {
-        const c = jdToCalendar(jd + 0.5 / 86400); // the atlas floors minutes; round instead
-        const y = c.year < 1 ? `${1 - c.year} BCE` : `${c.year}`;
-        $('date-label').textContent = `${y}-${pad(c.month)}-${pad(c.day)} ${pad(c.hour)}:${pad(c.minute)} UT · JD ${jd.toFixed(2)}`;
-        if (document.activeElement !== $('when')) {
-          // The date box takes years 1-9999 only; leave it empty for BCE dates.
-          $('when').value = c.year >= 1 && c.year <= 9999
-            ? `${pad(c.year, 4)}-${pad(c.month)}-${pad(c.day)}T${pad(c.hour)}:${pad(c.minute)}`
-            : '';
-        }
+        const c = jdToCalendar(jd + 0.5 / 86400);
+        const utcValue = c.year >= 1 && c.year <= 9999
+          ? `${pad(c.year,4)}-${pad(c.month)}-${pad(c.day)}T${pad(c.hour)}:${pad(c.minute)}` : '';
+        const at = new Date(Math.round((jd-epoch)*1440)*60000);
+        const local = clockZone.value === 'local' && utcValue && Number.isFinite(+at) &&
+          at.getFullYear() >= 1 && at.getFullYear() <= 9999;
+        const value = local ? localClockValue(at) : utcValue;
+        const offset = local ? localOffset.formatToParts(at).find(p=>p.type==='timeZoneName')?.value : '';
+        const fallback = `${1-c.year} BCE-${pad(c.month)}-${pad(c.day)} ${pad(c.hour)}:${pad(c.minute)}`;
+        $('date-label').textContent = `${value.replace('T',' ') || fallback} ${local ? [localZone,offset].filter(Boolean).join(' · ') : 'UTC'} · JD ${jd.toFixed(2)}`;
+        if(document.activeElement !== timeField) timeField.value=value;
         const ok = inValidRange(jd);
         $('range-label').textContent = ok
           ? 'Elements valid 1800–2050 (JPL Table 1).'
@@ -596,13 +662,32 @@
       $('mode-label').textContent = orrery.setScaleMode(mode);
       updateShadow();
 
-      $('when').addEventListener('change', (ev) => {
-        const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(ev.target.value);
-        if (!m) return;
+      function moveClock(next) {
+        if (!Number.isFinite(next)) return;
+        timeField.setCustomValidity('');
         replayEnd = null;
-        setJd(dateToJulianDay(+m[1], +m[2], +m[3], +m[4], +m[5]));
-        if(framing==='pair')pair();else if (focus) frameFocus();
+        setJd(next);
+        if(framing==='pair')pair();else if(focus)frameFocus();
+      }
+      timeField.addEventListener('change', () => {
+        const value = timeField.value;
+        if (!value) return;
+        const local = clockZone.value === 'local';
+        const time = new Date(local ? value : value+'Z');
+        if (local && (!Number.isFinite(+time) || localClockValue(time)!==value)) {
+          timeField.setCustomValidity('This local time does not exist. Choose another time or switch to UTC.');
+          timeField.reportValidity();
+          return;
+        }
+        moveClock(+time/dayMs+epoch);
       });
+      clockZone.onchange = () => {timeField.setCustomValidity('');showDate();};
+      $('clock-now').onclick = () => {pauseReplay();moveClock(Date.now()/dayMs+epoch);};
+      $('venus-transit').onclick = () => {
+        pauseReplay();
+        moveClock(dateToJulianDay(1882,12,6,17,6));
+        earthTowardSun();
+      };
       $('play').addEventListener('click', () => {
         if (supermoonEvent && focus === 'earth') { $('toggle-replay').click(); return; }
         replayEnd = null;
@@ -769,6 +854,7 @@
 
       // Deep links: ?focus=earth&mode=true&view=sun
       const q = new URLSearchParams(location.search);
+      const sharedView = readSharedView(location.hash);
       if (q.get('eclipse')) {
         const time = Date.parse(q.get('eclipse'));
         if (Number.isFinite(time)) chooseEclipse(time/86400000 + 2440587.5);
@@ -782,6 +868,8 @@
       window.__orrery = { orrery, camera, controls, setJd, frameFocus, earthTowardSun };
 
       const panel = $('panel-orrery');
+      const mapDialog = $('earth-map');
+      const showEarthMap = mountEarthMap(mapDialog);
       let experiment, active = false, saved;
       let birth, birthState, request=0;
       let earthLayers, layerModule;
@@ -803,7 +891,7 @@
       }
       for(const name of layerNames){
         $(name).onchange=()=>changeLayer(name);
-        if(q.get('layers')?.split(',').includes(name)){
+        if(!sharedView && q.get('layers')?.split(',').includes(name)){
           $('earth-layers').open=true;
           $(name).checked=true;
           changeLayer(name);
@@ -827,25 +915,30 @@
         }
         status.textContent='Loading Ireland caves…';
         try {
-          if(!caves) cavesLoading??=import('./caves/ireland.mjs').then(({mountCaves})=>mountCaves({
+          if(!caves) cavesLoading??=import('./caves/ireland.mjs?v=map1').then(({mountCaves})=>mountCaves({
             earth:orrery.bodies.earth.mesh, camera, canvas, select:$('cave-select'),
-            card:$('cave-card'), frame:frameIreland, pixelRatio:renderer.getPixelRatio()
+            card:$('cave-card'), frame:frameIreland, openMap:openEarthMap, pixelRatio:renderer.getPixelRatio()
           })).finally(()=>{cavesLoading=null;});
           caves??=await cavesLoading;
           caves.setEnabled(input.checked);
           tools.hidden=!input.checked;
           status.textContent='';
-          if(input.checked && !supermoonEvent && !active && !birthState)frameIreland();
+          if(input.checked && !sharedView && !supermoonEvent && !active && !birthState)frameIreland();
         } catch(error){
           console.error(error);
           input.checked=false;
           status.textContent='Could not load Ireland caves. Try again.';
         }
       };
-      if(q.get('layers')?.split(',').includes('caves')){
-        $('earth-layers').open=true;
+      async function restoreCaves(id,center) {
         $('caves').checked=true;
-        $('caves').onchange();
+        await $('caves').onchange();
+        if(id && !caves?.select(id,center))$('layer-status').textContent='This cave link does not match the Ireland dataset.';
+      }
+      if(!sharedView && (q.has('cave') || q.get('layers')?.split(',').includes('caves'))){
+        $('earth-layers').open=true;
+        const id=q.get('cave');
+        restoreCaves(id && (/^\d+$/.test(id) ? 'node/'+id : id),true);
       }
       $('orb-file').onchange=e=>{const file=e.target.files[0];if(file)changeLayer('orbs',file)};
       if(q.get('view')==='night'&&focus==='earth'){
@@ -856,6 +949,59 @@
       let press,hideTimer;
       const identifier=$('body-ident');
       const raycaster=new THREE.Raycaster();
+      const mapButton = $('map-spot'), mapHint = $('map-hint');
+      const mapDirection = new THREE.Vector3(), mapPointers = new Set();
+      let pickingMap = false, recentZoom = null, mapRearmAt = 0, mapHandoffPending = false;
+      function globeLocation(at) {
+        if (at) raycaster.setFromCamera({
+          x:2*at.x/innerWidth-1, y:1-2*at.y/innerHeight
+        },camera);
+        else raycaster.ray.set(camera.position,camera.getWorldDirection(mapDirection));
+        const hit = raycaster.intersectObject(orrery.bodies.earth.mesh,false)[0];
+        return hit?.uv ? [(hit.uv.y-.5)*180,(hit.uv.x-.5)*360] : null;
+      }
+      function setMapPick(on) {
+        pickingMap = on;
+        mapButton.setAttribute('aria-pressed', on);
+        mapHint.hidden = !on;
+        mapHint.textContent = on ? 'Tap the spot you want to open on the map.' : '';
+        canvas.style.cursor = on ? 'crosshair' : '';
+      }
+      function openEarthMap(lat,lon,name,city=false) {
+        setMapPick(false);
+        mapHandoffPending = false;
+        recentZoom = null;
+        pauseReplay();
+        showEarthMap(lat,lon,name,city);
+      }
+      mapButton.onclick = () => {
+        setMapPick(!pickingMap);
+        if(pickingMap && (focus!=='earth' || framing==='pair')) {
+          travel('earth','orbit');
+          frameFocus();
+          controls.update();
+        }
+      };
+      mapDialog.addEventListener('close',()=>{mapRearmAt=performance.now()+500;recentZoom=null;});
+      canvas.addEventListener('wheel',e=>{
+        if(e.deltaY<0) recentZoom = {until:performance.now()+450, at:{x:e.clientX,y:e.clientY}};
+        if(e.deltaY>0) recentZoom = null;
+      },{passive:true});
+      canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch') mapPointers.add(e.pointerId);});
+      canvas.addEventListener('pointermove',e=>{
+        if(mapPointers.size===2 && mapPointers.has(e.pointerId)) recentZoom={until:performance.now()+450};
+      });
+      for(const event of ['pointerup','pointercancel','lostpointercapture'])
+        canvas.addEventListener(event,e=>mapPointers.delete(e.pointerId));
+      function handOffMap(previous,current) {
+        const now = performance.now();
+        if (!recentZoom || now>recentZoom.until || now<mapRearmAt || mapDialog.open ||
+          mapHandoffPending || current<=1 || current>1.52 || current>=previous-.0001) return;
+        const site=(recentZoom.at && globeLocation(recentZoom.at)) || globeLocation();
+        if(!site)return;
+        mapHandoffPending=true;
+        requestAnimationFrame(()=>openEarthMap(...site));
+      }
       function pickBody(x,y) {
         const w=innerWidth,h=innerHeight;
         raycaster.setFromCamera({x:2*x/w-1,y:1-2*y/h},camera);
@@ -887,6 +1033,12 @@
       let lastTap;
       function identify(x,y){
         if (supermoonEvent && !active && pickSupermoonSite(x, y)) return;
+        if(!active && pickingMap){
+          const site = globeLocation({x,y});
+          if(site) openEarthMap(...site);
+          else mapHint.textContent='Tap inside the visible Earth disk.';
+          return;
+        }
         if(!active && !birthState && caves?.pick(x,y)) return;
         let name=active?experiment.pick(x,y):pickBody(x,y);
         if(birthState)name=birth.select(x,y,name);
@@ -955,8 +1107,8 @@
         $('birth-open').textContent='Loading…';
         try {
           if(!birth){
-            const {mountBirth}=await import('./birth.mjs?v=scene3');
-            birth=await mountBirth({camera,controls,orrery,earthShadow,panel,travel,
+            const {mountBirth}=await import('./birth.mjs?v=share1');
+            birth=await mountBirth({camera,controls,orrery,earthShadow,panel,travel,openEarthMap,
               setJd(next){
                 setJd(next);
                 if(framing==='pair')pair();
@@ -1006,8 +1158,8 @@
           if (!experiment) {
             $('sculpt').disabled = true;
             try {
-              const { mountSculptor } = await import('./sculpt/app.mjs?embedded=2');
-              experiment = mountSculptor({camera, controls, canvas, drawSky, sky:$('sky')});
+              const { mountSculptor } = await import('./sculpt/app.mjs?embedded=3');
+              experiment = mountSculptor({camera, controls, canvas, drawSky, sky:$('sky'), anchor:sharedView?.sculpt?.anchor});
             } catch (error) {
               $('boot-error').textContent = 'Orbit Sculptor unavailable. ' + error.message;
               $('boot-error').hidden = false;
@@ -1049,18 +1201,90 @@
       $('observe').onclick = () => {switchMode(false);if(!$('events-panel').hidden)pauseReplay();eventsMode(false);linkMode('')};
       $('events-mode').onclick=()=>{switchMode(false);eventsMode(true);linkMode('eclipses')};
       $('sculpt').onclick = () => switchMode(true);
-      if (q.get('tool') === 'eclipses' || q.has('supermoon')) eventsMode(true);
-      if (q.has('supermoon')) {
+      const details = [...document.querySelectorAll('details[id]')];
+      $('share-view').onclick = mountShareView($('share-dialog'), () => ({
+        version:1, tool:active?'sculpt':birthState?'birth':$('events-panel').hidden?'orrery':'eclipses',
+        jd, focus, framing, mode, zone:clockZone.value, speed:$('speed').value,
+        position:camera.position.toArray(), target:controls.target.toArray(), up:camera.up.toArray(),
+        quaternion:camera.quaternion.toArray(), fov:camera.fov,
+        sections:details.filter(detail=>detail.open).map(detail=>detail.id),
+        collapsed:panel.classList.contains('collapsed'), scroll:panel.scrollTop,
+        figures:$('figures').value, names:$('names').checked,
+        layers:layerNames.filter(name=>$(name).checked), caves:$('caves').checked, cave:caves?.selection,
+        eclipse:eclipsePeak, lunar:lunarEvent, site:selectedPlace ? {lat:selectedPlace.lat,lon:selectedPlace.lon,name:selectedPlace.name} : null, supermoon:supermoon.snapshot(),
+        birth:birthState?birth.snapshot():null, sculpt:active?experiment.snapshot():null
+      }));
+      async function restoreSharedView(view) {
+        const wantedMode = view.mode==='true'?'true':'visible';
+        if(mode!==wantedMode)$('scale').click();
+        if(view.tool==='sculpt') {
+          await switchMode(true);
+          experiment?.restore(view.sculpt);
+        } else if(view.tool==='birth') {
+          await $('birth-open').onclick();
+          birth?.restore(view.birth);
+        } else if(view.tool==='eclipses') {
+          eventsMode(true);
+          if(view.supermoon)supermoon.restore(view.supermoon);
+          else if(Number.isFinite(view.eclipse)){
+            if(Number.isFinite(view.site?.lat)&&Number.isFinite(view.site?.lon))selectedPlace=view.site;
+            chooseEclipse(view.eclipse,view.lunar?'L':'S');
+          }
+        }
+        clockZone.value=view.zone==='utc'?'utc':'local';
+        if([...$('figures').options].some(o=>o.value===view.figures)){
+          $('figures').value=view.figures;
+          $('figures').dispatchEvent(new Event('change'));
+        }
+        if(typeof view.names==='boolean'){
+          $('names').checked=view.names;
+          $('names').dispatchEvent(new Event('change'));
+        }
+        if([...$('speed').options].some(o=>o.value===view.speed))$('speed').value=view.speed;
+        if(view.caves)await restoreCaves(view.cave,false);
+        if(Array.isArray(view.layers))await Promise.all(layerNames.filter(name=>view.layers.includes(name))
+          .map(name=>{$(name).checked=true;return changeLayer(name);}));
+        if(Array.isArray(view.sections)){
+          for(const detail of details)detail.open=view.sections.includes(detail.id);
+        }
+        panel.classList.toggle('collapsed',view.collapsed===true);
+        if(Number.isFinite(view.scroll))panel.scrollTop=view.scroll;
+        pauseReplay();
+        const focusId=typeof view.focus==='string'&&
+          (Object.hasOwn(orrery.bodies,view.focus)||smallBodies.has(view.focus))?view.focus:'';
+        if(!active){
+          travel(focusId,['orbit','pair','inner','pin','chart'].includes(view.framing)?view.framing:'orbit');
+          setJd(view.jd);
+          if(focusId)lastFocusPos.copy(bodyPosition(focusId));
+        }
+        const vector=(value,length)=>Array.isArray(value)&&value.length===length&&value.every(Number.isFinite);
+        if(vector(view.position,3)&&vector(view.target,3)&&vector(view.up,3)){
+          camera.position.fromArray(view.position);
+          controls.target.fromArray(view.target);
+          camera.up.fromArray(view.up).normalize();
+          if(Number.isFinite(view.fov)&&view.fov>=.1&&view.fov<=120)setFov(view.fov);
+          controls.update();
+          if(vector(view.quaternion,4))camera.quaternion.fromArray(view.quaternion).normalize();
+        }
+      }
+      if (!sharedView && (q.get('tool') === 'eclipses' || q.has('supermoon'))) eventsMode(true);
+      if (!sharedView && q.has('supermoon')) {
         const section = $('supermoon');
         section.open = true;
         $('sm-next').click();
         section.scrollIntoView({block: 'nearest'});
       }
-      if (q.get('tool') === 'birth') $('birth-open').click();
-      if (q.get('tool') === 'sculpt') switchMode(true);
+      if (sharedView) restoreSharedView(sharedView).catch(error=>{
+        console.error(error);
+        $('boot-error').textContent='Some settings from this shared view could not be restored.';
+        $('boot-error').hidden=false;
+      });
+      else if (q.get('tool') === 'birth') $('birth-open').click();
+      else if (q.get('tool') === 'sculpt') switchMode(true);
 
       document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReplay()});
       const clock = new THREE.Clock();
+      let previousEarthDistance = Infinity;
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
         if(document.hidden)return;
@@ -1086,6 +1310,9 @@
         drawSky();
         earthLayers?.tick(dt,camera);
         renderer.render(scene, camera);
+        const earthDistance=camera.position.distanceTo(bodyPosition('earth'))/bodyRadius('earth');
+        handOffMap(previousEarthDistance,earthDistance);
+        previousEarthDistance=earthDistance;
       });
     } catch (err) {
       console.error(err);

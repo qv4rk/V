@@ -221,6 +221,18 @@ export function mountSupermoon(panel, actions) {
   el('pov-forward').onclick = () => actions.step(30);
   return {
     setSite,
+    snapshot(){return event ? {jd:event.jd,site} : null;},
+    restore(saved){
+      if(!Number.isFinite(saved?.jd))return;
+      year.value=String(new Date((saved.jd-2440587.5)*86400000).getUTCFullYear());
+      showCatalog();
+      const index=events.findIndex(next=>Math.abs(next.jd-saved.jd)<1e-5);
+      if(index<0)return;
+      list.value=String(index);
+      select(events[index]);
+      if(Number.isFinite(saved.site?.lat)&&Math.abs(saved.site.lat)<=90 &&
+        Number.isFinite(saved.site?.lon)&&Math.abs(saved.site.lon)<=180) setSite(saved.site);
+    },
     reset() {
       event = null;
       list.value = '';

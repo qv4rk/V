@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {orbit,year} from './dynamics.mjs';
 
-export function mountSculptor({camera, controls, canvas, sky, drawSky}) {
+export function mountSculptor({camera, controls, canvas, sky, drawSky, anchor}) {
 const $=id=>document.getElementById(id);
 const ctx=sky.getContext('2d');
 let active=false, tiltMode=true;
-const end=Date.now()/86400000+2440587.5;
+const end=Number.isFinite(anchor) && Math.abs(anchor-2440587.5)<1000000 ? anchor : Date.now()/86400000+2440587.5;
 const ancient=new Date((end-2440587.5)*86400000);
 ancient.setUTCFullYear(ancient.getUTCFullYear()-12900);
 const start=ancient.getTime()/86400000+2440587.5;
@@ -216,6 +216,17 @@ function draw(){
   if(frame) for(const i of [3,1,2,4,5,6,7,8]) marker(relative(frame.actual,i),i);
 }
 return {
+  snapshot(){return {anchor:end,jd,tiltMode,view:$('view').selectedIndex,rate:$('rate').value,
+    fields:Object.fromEntries(fields.map(([id])=>[id,$(id).value]))};},
+  restore(saved){
+    if(!saved || typeof saved!=='object')return;
+    for(const [id] of fields){if(typeof saved.fields?.[id]==='string')$(id).value=saved.fields[id];}
+    if(Number.isInteger(saved.view)&&saved.view>=0&&saved.view<$('view').options.length)$('view').selectedIndex=saved.view;
+    if([...$('rate').options].some(option=>option.value===saved.rate))$('rate').value=saved.rate;
+    if(typeof saved.tiltMode==='boolean')mode(saved.tiltMode);
+    edit();
+    if(Number.isFinite(saved.jd))seek(saved.jd);
+  },
   pick(x,y){
     let best=18,hit;
     for(const p of targets){

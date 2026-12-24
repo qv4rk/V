@@ -44,7 +44,7 @@ export function calculate(date,lat,lon){
   return {...chart,site,radial,jd:time.ut+2451545};
 }
 
-export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel,travel,capture}){
+export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel,travel,capture,openEarthMap}){
   await Promise.all(['cities','atlas-places','tz-lookup','atlas-time'].map(local));
   const city=$('birth-city'),matches=$('birth-matches'),zone=$('birth-zone'),fold=$('birth-fold');
   const pick=$('birth-pick'),error=$('birth-error'),overlay=$('birth-overlay');
@@ -77,7 +77,7 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
     $('birth-form').hidden=false;$('birth-result').hidden=true;
     panel.scrollTop=0;
     chart=art=null;view='scene';invalidate();
-    $('visit-pin').hidden=!selected;
+    $('visit-pin').hidden=$('birth-map-preview').hidden=!selected;
   }
   function resolve(){
     const parts=$('birth-local').value.split(/[-T:]/).map(Number);
@@ -106,10 +106,10 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
     zone.value=tzlookup(row[3],row[4]);
     $('birth-zone-label').textContent=zone.value+' · edit time zone';
     $('birth-place').textContent='City center pinned · '+city.value;
-    $('visit-pin').hidden=false;invalidate();preview();
+    $('visit-pin').hidden=$('birth-map-preview').hidden=false;invalidate();preview();
   }
   city.oninput=()=>{
-    $('visit-pin').hidden=true;clearTimeout(timer);selected=null;zone.value='';matches.replaceChildren();invalidate();
+    $('visit-pin').hidden=$('birth-map-preview').hidden=true;clearTimeout(timer);selected=null;zone.value='';matches.replaceChildren();invalidate();
     $('birth-place').textContent='';$('birth-zone-label').textContent='Time zone from birthplace';preview();
     if(city.value.trim().length<2)return;
     timer=setTimeout(()=>{
@@ -174,6 +174,9 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
   $('birth-edit').onclick=resetForm;
   $('birth-trace').onclick=()=>frame('trace');
   $('birth-home').onclick=()=>frame('city');
+  $('birth-map-preview').onclick=$('birth-map').onclick=()=>{
+    if(selected)openEarthMap(selected[3],selected[4],city.value,true);
+  };
   $('birth-fit').onclick=()=>frame('all');
   $('birth-top').onclick=()=>frame('top');
   $('birth-layers').onchange=invalidate;pick.onchange=explain;
@@ -205,6 +208,31 @@ export async function mountBirth({camera,controls,orrery,earthShadow,setJd,panel
     }catch(e){error.textContent=e.message}
   };
   return {
+    snapshot(){
+      return {place:selected?.slice(0,5), query:city.value, zone:zone.value,
+        date:$('birth-local').value, fold:fold.value, chart:!!chart, view, placement:pick.value,
+        lines:$('show-lines').checked, layers:layers()};
+    },
+    restore(saved){
+      if(!saved || typeof saved!=='object')return;
+      if(Array.isArray(saved.place)&&saved.place.length===5 &&
+        saved.place.slice(0,3).every(text=>typeof text==='string') &&
+        Number.isFinite(saved.place[3])&&Math.abs(saved.place[3])<=90 &&
+        Number.isFinite(saved.place[4])&&Math.abs(saved.place[4])<=180) choose(saved.place);
+      else if(typeof saved.query==='string')city.value=saved.query;
+      if(typeof saved.zone==='string')zone.value=saved.zone;
+      if(typeof saved.date==='string')$('birth-local').value=saved.date;
+      for(const key of Object.keys(layers())){
+        if(typeof saved.layers?.[key]==='boolean')$('bc-'+key).checked=saved.layers[key];
+      }
+      if(typeof saved.lines==='boolean')$('show-lines').checked=saved.lines;
+      preview();
+      if(!fold.hidden && ['0','1'].includes(saved.fold)){fold.value=saved.fold;preview({target:fold});}
+      if(saved.chart&&selected)$('birth-form').requestSubmit();
+      if(['scene','city','trace','top','all'].includes(saved.view)&& (saved.view==='city'?selected:chart))view=saved.view;
+      if([...pick.options].some(option=>option.value===saved.placement)){pick.value=saved.placement;explain();}
+      invalidate();
+    },
     show(){visible=true;key='';if(chart)align()},
     hide(){visible=false;overlay.replaceChildren();key=''},
     visit(){frame('city')},

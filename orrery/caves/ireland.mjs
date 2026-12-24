@@ -6,13 +6,21 @@ const unrelatedPhotos = new Set([
   'pollnagollum_1.jpg', 'pollnagollum_2.jpg'
 ]);
 
+function photoName(photo) {
+  return photo.local_path?.match(/^images\/([a-z0-9_]+\.jpg)$/)?.[1];
+}
+function usablePhoto(photo) {
+  const filename = photoName(photo);
+  return filename && !unrelatedPhotos.has(filename);
+}
+
 async function read(name) {
   const response = await fetch(new URL(name, import.meta.url));
   if (!response.ok) throw Error(`Could not load ${name}`);
   return (await response.json()).features;
 }
 
-export async function mountCaves({earth, camera, canvas, select, card, frame, pixelRatio}) {
+export async function mountCaves({earth, camera, canvas, select, card, frame, openMap, pixelRatio}) {
   const [raw, enriched] = await Promise.all([
     read('./ireland_caves_osm.geojson'), read('./ireland_caves_enriched.geojson')
   ]);
@@ -27,24 +35,29 @@ export async function mountCaves({earth, camera, canvas, select, card, frame, pi
 
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(caves.flatMap(cave => cave.point.clone().multiplyScalar(1.001).toArray()), 3));
+  geometry.setAttribute('featured', new T.Float32BufferAttribute(caves.map(cave => Number(cave.images?.some(usablePhoto) || false)), 1));
   const material = new T.ShaderMaterial({
     uniforms: {size: {value: 6 * pixelRatio}},
     vertexShader: `
       uniform float size;
+      attribute float featured;
+      varying float photoDot;
       #include <common>
       #include <logdepthbuf_pars_vertex>
       void main(){
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         gl_PointSize = size;
+        photoDot = featured;
         #include <logdepthbuf_vertex>
       }`,
     fragmentShader: `
+      varying float photoDot;
       #include <common>
       #include <logdepthbuf_pars_fragment>
       void main(){
         if(length(gl_PointCoord - 0.5) > 0.48) discard;
         #include <logdepthbuf_fragment>
-        gl_FragColor = vec4(0.83, 0.66, 0.94, 0.92);
+        gl_FragColor = vec4(mix(vec3(.83,.66,.94), vec3(.97,.77,.44), photoDot), .92);
       }`,
     transparent: true,
     depthWrite: false,
@@ -70,16 +83,21 @@ export async function mountCaves({earth, camera, canvas, select, card, frame, pi
   const sources = card.querySelector('.cave-sources');
   const photos = card.querySelector('.cave-photos');
   const link = (label, href) => Object.assign(document.createElement('a'), {textContent: label, href, target: '_blank', rel: 'noopener'});
+  let current;
   function show(cave) {
+    current=cave;
     title.textContent = cave.name || 'Unnamed cave entrance';
     const description = cave.summary || cave.details;
     summary.textContent = typeof description === 'string' ? description : 'Cave entrance mapped by OpenStreetMap.';
     sources.replaceChildren(link('OpenStreetMap', `https://www.openstreetmap.org/${cave.source_id}`));
     if (cave.info_url?.startsWith('https://en.wikipedia.org/')) sources.append(' · ', link('Wikipedia', cave.info_url));
+    const direct = new URL(location.pathname, location.origin);
+    direct.searchParams.set('cave',cave.source_id);
+    card.querySelector('.cave-link').href = direct.href;
     photos.replaceChildren();
     for (const photo of cave.images ?? []) {
-      const filename = photo.local_path?.match(/^images\/([a-z0-9_]+\.jpg)$/)?.[1];
-      if (!filename || unrelatedPhotos.has(filename)) continue;
+      if (!usablePhoto(photo)) continue;
+      const filename = photoName(photo);
       const figure = document.createElement('figure');
       const img = document.createElement('img');
       const caption = document.createElement('figcaption');
@@ -93,9 +111,11 @@ export async function mountCaves({earth, camera, canvas, select, card, frame, pi
       figure.append(img, caption);
       photos.append(figure);
     }
+    card.querySelector('.cave-map').onclick = () =>
+      openMap(cave.latitude,cave.longitude,cave.name || 'Unnamed cave entrance');
     card.hidden = false;
   }
-  card.querySelector('button').onclick = () => { card.hidden = true; };
+  card.querySelector('#close-cave').onclick = () => { card.hidden = true; };
   select.onchange = () => {
     if (select.value === '') return;
     const cave = caves[Number(select.value)];
@@ -105,6 +125,16 @@ export async function mountCaves({earth, camera, canvas, select, card, frame, pi
 
   const eye = new T.Vector3(), projected = new T.Vector3();
   return {
+    get selection(){return card.hidden ? null : current?.source_id;},
+    select(id, center=false){
+      const index=caves.findIndex(cave=>cave.source_id===id);
+      if(index<0)return false;
+      const cave=caves[index];
+      select.value=String(index);
+      if(center)frame(cave.latitude,cave.longitude);
+      show(cave);
+      return true;
+    },
     setEnabled(enabled) {
       dots.visible = enabled;
       if (!enabled) { card.hidden = true; select.value = ''; }
