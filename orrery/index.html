@@ -106,9 +106,6 @@
     #sm-dialog h2 {font:600 18px system-ui;margin:0}
     .sm-key {display:inline-block;width:.7em;height:.7em;border-radius:50%;background:#b691ea}
     .sm-key.high {background:#f3c579}
-    #cave-popup {position:fixed;bottom:1rem;right:1rem;max-width:320px;background:#141525ee;border:1px solid #aa9169;border-radius:8px;padding:12px;z-index:30;font:14px system-ui;color:#eee6f2;display:none}
-    #cave-popup img {max-width:100%;border-radius:4px;margin-top:8px}
-    #cave-popup button {float:right;background:none;border:none;color:#ffdb9e;font-size:18px;cursor:pointer}
   </style>
   <script type="importmap">
   {
@@ -124,11 +121,10 @@
   <canvas id="globe-canvas" aria-label="Orrery canvas"></canvas>
   <output id="body-ident" hidden aria-live="polite"></output>
   <div id="birth-overlay" aria-hidden="true"></div>
-  <div id="cave-popup"></div>
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
   </header>
-  <nav class="stage-tag" aria-label="Orrery links"><a href="/orrery/about/">About & sources</a><a href="/">FeistTech</a></nav>
+  <nav class="stage-tag" aria-label="Orrery links"><a href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
   <p id="boot-error" class="boot-error" hidden></p>
 
   <aside id="panel-orrery" class="panel panel-orrery">
@@ -172,7 +168,6 @@
         <label><input type="checkbox" id="wind">Wind arrows · 20 Nov 2016</label>
         <p class="note">Satellite replay at 60× and wind snapshot use their own dates. City lights show modern geography.</p>
         <label><input type="checkbox" id="orbs">Colored markers</label>
-        <label><input type="checkbox" id="caves">Ireland caves</label>
         <label for="orb-file">Load marker JSON or GeoJSON</label>
         <input type="file" id="orb-file" accept=".json,.geojson">
         <p class="note">Try [{"lat":39.95,"lng":-75.16,"color":"#ffbf67"}]. Files stay on this device.</p>
@@ -255,4 +250,789 @@
 <p>Drag up or down to tilt and sideways to turn the ascending node. In Camera mode drag to orbit and pinch to zoom. Thin gray rings mark approximate orbital radii. The amber ellipse is the starting orbit. The gold dot follows the simulated path. Hollow circles show positions without the visitor.</p>
 <p>The visitor is introduced at the start of the slider. Both runs start from the same eight planetary system barycenters. The model integrates JPL J2000 positions backward to JD −2252455, then forward with Newtonian gravity and a two-day fourth-order symmetric step. Visitor elements are relative to the system barycenter at initialization. Passage sets the nominal perihelion date. Encounters can change the actual path.</p>
 <p>Distances compare simultaneous Sun-relative positions. Phase drift alone can separate two markers. Marker sizes are enlarged. Ancient positions are illustrative. Close passages, lunar motion, Earth rotation, tides, climate and relativity require finer models. A numerical stop protects against unresolved close approaches.</p>
-<a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>
+<a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a> · <a href="./sculpt/vendor/LICENSE">Three.js license</a></details>
+</section>
+      <section id="observations">
+      <p id="date-label" class="dial-date">—</p>
+      <div class="row">
+        <input id="when" type="datetime-local" step="60" aria-label="Date and time (UT)" />
+      </div>
+      <div class="row">
+        <button type="button" id="play" class="ghost">Play</button>
+        <select id="speed" aria-label="Days per second">
+          <option value="0.0006944444444444445">1 minute/s</option>
+          <option value="0.004166666666666667">6 minutes/s</option>
+          <option value="0.020833333333333332">30 minutes/s</option>
+          <option value="1">1 day/s</option>
+          <option value="10" selected>10 days/s</option>
+          <option value="100">100 days/s</option>
+          <option value="1000">1000 days/s</option>
+        </select>
+      </div>
+      <div class="row">
+        <button type="button" id="sunview" class="ghost">From Earth, look at the Sun</button>
+      </div>
+      <section id="events-panel" hidden>
+      <div class="row">
+        <select id="eclipse" aria-label="Eclipse presets"><option value="">Eclipse presets…</option></select>
+      </div>
+      <div class="row"><button type="button" id="replay-eclipse" class="ghost" disabled>Replay eclipse</button></div>
+      <p id="shadow-status" class="note" role="status"></p>
+      <details id="supermoon">
+        <summary>Supermoons</summary>
+        <div class="row">
+          <label>Year <input id="sm-year" type="number" min="1900" max="2100" step="1" aria-label="Supermoon year"></label>
+          <button id="sm-next" type="button" class="ghost">Next supermoon</button>
+        </div>
+        <div class="row"><select id="sm-event" aria-label="Supermoon date"></select></div>
+        <p id="sm-catalog-status" role="status"></p>
+        <p id="sm-detail"></p>
+        <div id="sm-tools" hidden>
+          <p><span class="sm-key"></span> Moon above the horizon. <span class="sm-key high"></span> Higher Moon in darker sky.</p>
+          <p id="sm-overhead"></p>
+          <div class="row">
+            <button id="sm-best" type="button" class="ghost">View Moon overhead</button>
+            <button id="sm-eclipse" type="button" class="ghost" hidden>Go to eclipse peak</button>
+          </div>
+          <p>Tap Earth or enter a viewing location.</p>
+          <form id="sm-form">
+            <div class="row">
+              <label>Latitude <input id="sm-lat" type="number" min="-90" max="90" step="any" required></label>
+              <label>Longitude <input id="sm-lon" type="number" min="-180" max="180" step="any" required></label>
+            </div>
+            <div class="row">
+              <button type="submit" class="ghost">Set location</button>
+              <button id="sm-bronx" type="button" class="ghost">Bronx, NY</button>
+              <button id="sm-surface" type="button" class="ghost" disabled>Surface view</button>
+            </div>
+          </form>
+          <p id="sm-site"></p><p id="sm-angles"></p>
+          <div id="sm-times"></div>
+          <p id="sm-window" class="note"></p>
+        </div>
+        <p class="note">Full Moons in the closest 10% of the local perigee–apogee distance range. Clear-sky geometry at sea level. Rise and set include standard refraction.</p>
+        <dialog id="sm-dialog" aria-labelledby="sm-title">
+          <div class="row"><h2 id="sm-title">Surface sky</h2><form method="dialog"><button class="ghost">Close</button></form></div>
+          <p id="sm-pov-status"></p>
+          <canvas id="sm-horizon" width="640" height="360" aria-label="Simulated horizon centered on the Moon’s compass bearing"></canvas>
+          <div class="row">
+            <button id="sm-pov-back" type="button" class="ghost">−30 min</button>
+            <button id="sm-pov-forward" type="button" class="ghost">+30 min</button>
+            <button id="sm-zoom" type="button" class="ghost">Zoom in</button>
+          </div>
+        </dialog>
+      </details>
+      <details id="place-browser" data-geocoder="https://photon.komoot.io/api/">
+        <summary>Find eclipses at your city</summary>
+        <form><div class="row"><input id="place-query" type="search" aria-label="City or place" placeholder="City, region or country" required minlength="2" /><button type="submit" class="ghost">Search</button></div></form>
+        <p class="note">Typo-tolerant place search. Searches the next 100 years from today at the selected point; surrounding travel areas are not searched.</p>
+        <div id="place-results"></div><p id="place-status" class="note" role="status"></p><div id="place-events"></div>
+        <p class="note">Place search: <a href="https://photon.komoot.io/">Photon</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Search text is sent to Photon.</p>
+      </details>
+      <details id="catalog-browser">
+        <summary>Full eclipse catalog</summary>
+        <p class="note">Astronomy Engine · 23,992 events. Year 0 = 1 BCE; −1 = 2 BCE. Leave year blank for all years.</p>
+        <div class="row">
+          <input id="catalog-year" type="number" step="1" value="2024" aria-label="Astronomical year" placeholder="All years" />
+          <select id="catalog-body" aria-label="Eclipse body"><option value="">Solar + lunar</option><option value="S">Solar</option><option value="L">Lunar</option></select>
+          <select id="catalog-kind" aria-label="Eclipse type"><option value="">All types</option><option>total</option><option>annular</option><option>partial</option><option>penumbral</option><option>hybrid</option></select>
+        </div>
+        <div class="row"><select id="catalog-event" aria-label="Catalog eclipse" disabled><option>Loading…</option></select></div>
+        <div class="row"><button type="button" class="ghost" id="catalog-prev" disabled>Previous</button><button type="button" class="ghost" id="catalog-next" disabled>Next</button></div>
+        <p id="catalog-status" class="note" role="status">Loading eclipse catalog…</p>
+        <p id="catalog-detail" class="note"></p>
+      </details>
+      <p id="preset-note" class="note"></p>
+      </section>
+      <p id="moon-label" class="note"></p>
+      <p id="mode-label" class="note"></p>
+      <p id="range-label" class="note"></p>
+      <p class="note">Opens on the 1882 transit of Venus. “From Earth, look at the Sun” switches to true scale and a 1° field: Venus is the dot on the disc. Tap any body to identify it. In Eclipses, replay a shadow or explore supermoon visibility. All bodies share this scene and clock. Drag to orbit, scroll to zoom. Times are UT.</p>
+      </section>
+    </div>
+  </aside>
+
+  <div id="timeline" hidden style="position:fixed;z-index:24;top:12%;left:50%;transform:translateX(-50%);width:min(86vw,350px);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:12px;text-align:center;font:13px var(--font-mono)">
+    <button id="toggle-replay" class="ghost" type="button">Play</button>
+    <output id="offset"></output>
+    <button id="peak" class="ghost" type="button">Peak</button>
+    <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
+  </div>
+  <script type="module">
+    import { bindCameraTouch } from './camera-touch.mjs';
+    import { createSmallBodies } from './small-bodies.mjs';
+    import { createEarthShadow } from './earth-shadow.mjs?v=supermoon3';
+    import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs';
+    import { observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
+    import { mountPlaceSearch } from './place-search.mjs?modes=1';
+    import { mountCatalog } from './eclipse-catalog.mjs';
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { MAPS } from '../orrery-lab/src/atlas-cosmogram/js/textures.js';
+    MAPS.earthBlueMarble = './vendor/earth.jpg';
+    MAPS.lunarSurface = './vendor/moon.jpg';
+    import { ScaleOrrery } from '../orrery-lab/src/atlas-cosmogram/proposals/scale-orrery/orrery.js';
+    import { inValidRange } from '../orrery-lab/src/atlas-cosmogram/proposals/scale-orrery/elements.js';
+    import { eclipseGeometry } from '../orrery-lab/src/atlas-cosmogram/proposals/scale-orrery/moon.js';
+    import { dateToJulianDay, jdToCalendar } from '../orrery-lab/src/atlas-cosmogram/js/ephemeris.js';
+    import { mountSky } from './catalog-sky.mjs?overlay=2';
+
+    const $ = (id) => document.getElementById(id);
+    const pad = (n, w = 2) => String(n).padStart(w, '0');
+
+    try {
+      const canvas = $('globe-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, logarithmicDepthBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      canvas.style.background = 'transparent';
+
+      // Near plane small enough for Earth at true scale (0.00064 units).
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1e-6, 20000);
+      const drawSky = mountSky(camera, $('sky'), $('figures'), $('names'));
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableDamping = true;
+
+      const orrery = new ScaleOrrery();
+      scene.add(orrery.group);
+      const earthShadow = createEarthShadow(orrery);
+      const smallBodies = createSmallBodies(scene);
+      const bodyPosition = id => smallBodies.has(id) ? smallBodies.position(id) : orrery.bodyPosition(id);
+      const bodyRadius = id => smallBodies.has(id) ? smallBodies.radius(id) : orrery.bodyRadius(id);
+
+      const OVERVIEW = new THREE.Vector3(0, 70, 120);
+      camera.position.copy(OVERVIEW);
+      controls.target.set(0, 0, 0);
+
+      let jd = dateToJulianDay(1882, 12, 6, 17, 6);
+      let playing = false;
+      let selectedPlace = null, eclipsePeak = null, replayEnd = null;
+      let lunarEvent = false, supermoonEvent = null;
+      const supermoon = mountSupermoon($('supermoon'), {
+        choose: chooseSupermoon,
+        seek(next) { pauseReplay(); setJd(next); },
+        step(minutes) {
+          const limit = WINDOW_MINUTES / 1440;
+          pauseReplay();
+          setJd(THREE.MathUtils.clamp(jd + minutes / 1440, supermoonEvent.jd - limit, supermoonEvent.jd + limit));
+        },
+        frame(site) {
+          const lat = THREE.MathUtils.degToRad(site.lat), lon = THREE.MathUtils.degToRad(site.lon);
+          earthShadow.uniforms.uSupermoonSite.value.set(Math.cos(lat)*Math.cos(lon), Math.sin(lat), -Math.cos(lat)*Math.sin(lon));
+          frameSupermoon(site);
+        },
+        best: () => submoon(earthShadow.state),
+        redraw: () => supermoon.update(earthShadow.state)
+      });
+      function clearSupermoon() {
+        if (!supermoonEvent) return;
+        pauseReplay();
+        supermoonEvent = null;
+        earthShadow.uniforms.uSupermoon.value = 0;
+        supermoon.reset();
+      }
+      function frameSupermoon(site = submoon(earthShadow.state)) {
+        framing = 'orbit';
+        focus = 'earth';
+        $('focus').value = focus;
+        frameFocus();
+        const distance = bodyRadius('earth') * Math.max(3.8, 3.0 / camera.aspect);
+        camera.position.copy(bodyPosition('earth')).addScaledVector(earthShadow.direction(site.lat, site.lon), distance);
+        controls.update();
+      }
+      function chooseSupermoon(event) {
+        eventsMode(true);
+        pauseReplay();
+        eclipsePeak = null;
+        selectedPlace = null;
+        $('replay-eclipse').disabled = true;
+        $('eclipse').value = '';
+        $('catalog-event').value = '';
+        $('catalog-detail').textContent = '';
+        $('preset-note').textContent = '';
+        supermoonEvent = event;
+        $('speed').value = String(30 / 1440);
+        setJd(event.jd);
+        frameSupermoon();
+      }
+      function pickSupermoonSite(x, y) {
+        raycaster.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera);
+        const hit = raycaster.intersectObject(orrery.bodies.earth.mesh, false)[0];
+        if (!hit?.uv) return false;
+        supermoon.setSite({lat: (hit.uv.y - .5) * 180, lon: (hit.uv.x - .5) * 360});
+        return true;
+      }
+      function pauseReplay() {
+        replayEnd = null;
+        playing = false;
+        $('play').textContent = 'Play';
+      }
+      function syncTimeline() {
+        const center = supermoonEvent?.jd ?? eclipsePeak;
+        const limit = supermoonEvent ? WINDOW_MINUTES : 210;
+        const minutes = (jd - center) * 1440;
+        const target = !supermoonEvent && lunarEvent ? 'moon' : 'earth';
+        $('timeline').hidden = $('events-panel').hidden || !$('birth').hidden || center === null ||
+          (!supermoonEvent && Math.abs(minutes) > limit + 0.01) || focus !== target;
+        if ($('timeline').hidden) return;
+        const scrub = $('scrub');
+        scrub.min = -limit;
+        scrub.max = limit;
+        scrub.step = supermoonEvent ? '1' : '0.1';
+        scrub.setAttribute('aria-label', supermoonEvent ? 'Minutes from full Moon' : 'Minutes from eclipse maximum');
+        scrub.value = minutes;
+        const iso = new Date((jd - 2440587.5)*86400000).toISOString();
+        $('offset').textContent = (supermoonEvent ? iso.slice(5, 10) + ' ' + iso.slice(11, 16) : iso.slice(11, 19)) + ' UT';
+        $('peak').textContent = supermoonEvent ? 'Full Moon' : 'Peak';
+        $('toggle-replay').textContent = playing ? 'Pause' : 'Play';
+      }
+      let focus = '', framing='orbit';
+      let mode = 'visible';
+      const lastFocusPos = new THREE.Vector3();
+
+      function showDate() {
+        const c = jdToCalendar(jd + 0.5 / 86400); // the atlas floors minutes; round instead
+        const y = c.year < 1 ? `${1 - c.year} BCE` : `${c.year}`;
+        $('date-label').textContent = `${y}-${pad(c.month)}-${pad(c.day)} ${pad(c.hour)}:${pad(c.minute)} UT · JD ${jd.toFixed(2)}`;
+        if (document.activeElement !== $('when')) {
+          // The date box takes years 1-9999 only; leave it empty for BCE dates.
+          $('when').value = c.year >= 1 && c.year <= 9999
+            ? `${pad(c.year, 4)}-${pad(c.month)}-${pad(c.day)}T${pad(c.hour)}:${pad(c.minute)}`
+            : '';
+        }
+        const ok = inValidRange(jd);
+        $('range-label').textContent = ok
+          ? 'Elements valid 1800–2050 (JPL Table 1).'
+          : 'Outside 1800–2050: planets drift and are illustration. Sun, Earth, Moon and shadow use Astronomy Engine; long-range dates are approximate.';
+        $('range-label').classList.toggle('warn', !ok);
+        const g = eclipseGeometry(jd);
+        const phase = g.phaseAngle < 180 ? 'waxing' : 'waning';
+        const illum = Math.round(50 * (1 - Math.cos(g.phaseAngle * Math.PI / 180)));
+        $('moon-label').textContent =
+          `Moon ${illum}% lit, ${phase} · ${g.solarSep.toFixed(2)}° from the Sun · ${g.lunarSep.toFixed(2)}° from Earth's shadow` +
+          (g.solarSep < 1.58 ? ' · possible solar alignment' : g.lunarSep < 1.6 ? ' · possible lunar alignment' : '');
+      }
+
+      function updateShadow() {
+        const state = earthShadow.update(jd);
+        const local = selectedPlace ? atPoint(state, observer(state, selectedPlace.lat, selectedPlace.lon)) : null;
+        earthShadow.uniforms.uSupermoon.value = supermoonEvent && Math.abs(jd - supermoonEvent.jd) <= 1.00001 ? 1 : 0;
+        if (supermoonEvent) supermoon.update(state);
+        $('shadow-status').textContent = supermoonEvent ? '' : local
+          ? `${selectedPlace.name}: ${local.kind} · ${(local.obscuration * 100).toFixed(1)}% covered`
+          : 'Solar shadows cross Earth. Lunar shadows cross the Moon.';
+      }
+      function setJd(next) {
+        if (!Number.isFinite(next)) return;
+        jd = next;
+        orrery.setJulianDay(jd);
+        smallBodies.update(jd);
+        showDate();
+        updateShadow();
+        syncTimeline();
+      }
+
+      function setFov(deg) {
+        camera.fov = deg;
+        camera.updateProjectionMatrix();
+      }
+
+      function frameFocus() {
+        syncTimeline();
+        setFov(45);
+        if (!focus) {
+          controls.target.set(0, 0, 0);
+          camera.position.copy(OVERVIEW);
+          return;
+        }
+        const p = bodyPosition(focus);
+        const r = bodyRadius(focus);
+        // Look from the Sun's side for planets so the lit face shows.
+        const dir = focus === 'sun' ? new THREE.Vector3(0, 0.4, 1) : p.clone().normalize().negate().add(new THREE.Vector3(0, 0.25, 0));
+        controls.target.copy(p);
+        camera.position.copy(p).add(dir.normalize().multiplyScalar(r * Math.max(5,3.2/camera.aspect)));
+        lastFocusPos.copy(p);
+      }
+
+      // From Earth's centre toward the Sun, true scale, a 1 degree field. The
+      // globe's faces point outward, so from inside it draws nothing. The
+      // centre matters: two Earth radii up moves the Moon by about 2 degrees.
+      function earthTowardSun() {
+        framing='orbit';
+        if (mode !== 'true') $('scale').click();
+        focus = '';
+        syncTimeline();
+        $('focus').value = '';
+        const e = orrery.bodyPosition('earth');
+        camera.position.copy(e);
+        controls.target.set(0, 0, 0);
+        setFov(1);
+      }
+
+      setJd(jd);
+      $('mode-label').textContent = orrery.setScaleMode(mode);
+      updateShadow();
+
+      $('when').addEventListener('change', (ev) => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(ev.target.value);
+        if (!m) return;
+        replayEnd = null;
+        setJd(dateToJulianDay(+m[1], +m[2], +m[3], +m[4], +m[5]));
+        if(framing==='pair')pair();else if (focus) frameFocus();
+      });
+      $('play').addEventListener('click', () => {
+        if (supermoonEvent && focus === 'earth') { $('toggle-replay').click(); return; }
+        replayEnd = null;
+        playing = !playing;
+        $('play').textContent = playing ? 'Pause' : 'Play';
+        syncTimeline();
+      });
+      $('scale').addEventListener('click', () => {
+        mode = mode === 'visible' ? 'true' : 'visible';
+        $('mode-label').textContent = orrery.setScaleMode(mode);
+        updateShadow();
+        $('scale').textContent = mode === 'visible' ? 'Show true scale' : 'Show visible scale';
+        if (framing==='pair') return pair();
+
+        if (framing==='pin' && birthState) return birth.visit();
+        if (framing==='chart' && birthState) return birth.reframe();
+        if (framing==='inner') return inner();
+        if (supermoonEvent && focus === 'earth') frameSupermoon();
+        else if (eclipsePeak !== null && !$('timeline').hidden) frameEclipse();
+        else frameFocus();
+      });
+      $('focus').addEventListener('change', (ev) => {
+        birth?.normal();
+        framing='orbit';
+
+        if(ev.target.value==='pair')return pair();
+        if(ev.target.value==='inner')return inner();
+        focus = ev.target.value;
+        $('body-note').textContent = smallBodies.has(focus) ? smallBodies.description : '';
+        frameFocus();
+      });
+      function travel(id,kind){
+        framing=kind;
+        focus=id;
+        $('focus').value=['pair','inner'].includes(kind)?kind:id;
+
+        $('body-note').textContent='';
+        if(id)lastFocusPos.copy(bodyPosition(id));
+        setFov(45);
+        syncTimeline();
+      }
+      function inner(){
+        travel('','inner');
+        controls.target.set(0,0,0);
+        camera.position.set(0,1,.65).normalize().multiplyScalar(72/Math.min(1,camera.aspect));
+        controls.update();
+      }
+      function pair(){
+        travel('earth','pair');
+        const e=bodyPosition('earth'),m=bodyPosition('moon');
+        const axis=m.clone().sub(e).normalize();
+        const dir=e.clone().negate().normalize();
+        dir.addScaledVector(axis,-dir.dot(axis));
+        if(dir.length()<.2) dir.crossVectors(axis,new THREE.Vector3(0,1,0));
+        const r=bodyRadius('earth'),rm=bodyRadius('moon');
+        const span=e.distanceTo(m)+r+rm;
+        controls.target.copy(e).lerp(m,.5).addScaledVector(axis,(rm-r)/2);
+        camera.position.copy(controls.target).addScaledVector(dir.normalize(),span*1.65/Math.min(1,camera.aspect));
+        controls.update();
+      }
+      $('level-camera').onclick=()=>{camera.up.set(0,1,0);controls.update()};
+      $('sunview').addEventListener('click', earthTowardSun);
+      const stopSearch=mountPlaceSearch($('place-browser'), event => {
+        selectedPlace = event;
+        $('eclipse').value = ''; $('catalog-event').value = '';
+        $('preset-note').textContent = ''; $('catalog-detail').textContent = '';
+        chooseEclipse(event.jd);
+        $('speed').value = '0.0006944444444444445';
+        frameEclipse();
+      });
+      let loadedEvents=false;
+      function eventsMode(on){
+        $('events-panel').hidden=!on;
+        $('events-mode').setAttribute('aria-pressed',on);
+        $('observe').setAttribute('aria-pressed',!on);
+        if (!on) { stopSearch(); clearSupermoon(); }
+        syncTimeline();
+        if(!on||loadedEvents)return;
+        loadedEvents=true;
+        fetch('../orrery-lab/src/atlas-cosmogram/data/eclipses.json').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((list) => {
+        for (const e of list) {
+          const o = document.createElement('option');
+          o.value = String(e.jd);
+          o.dataset.note = `${e.note} Place names describe this event, not a city's recurrence cycle.`;
+          const y = e.year < 1 ? `${1 - e.year} BCE` : `${e.year}`;
+          o.textContent = `${e.name} (${y}, ${e.type})`;
+          $('eclipse').appendChild(o);
+        }
+      }).catch(() => { $('preset-note').textContent = 'Historical presets unavailable. Reload to retry.'; });
+      }
+      function frameEclipse() {
+        framing='orbit';
+        focus = lunarEvent ? 'moon' : 'earth';
+        $('focus').value = focus;
+        frameFocus();
+        if (lunarEvent) return;
+        const site = selectedPlace || earthShadow.center();
+        const view = site ? earthShadow.direction(site.lat,site.lon) : earthShadow.partialDirection();
+        const distance = orrery.bodyRadius('earth') * Math.max(3.4, 2.85 / camera.aspect);
+        camera.position.copy(orrery.bodyPosition('earth')).addScaledVector(view,distance);
+      }
+      function chooseEclipse(next, body) {
+        clearSupermoon();
+        eventsMode(true);
+        lunarEvent = body ? body === 'L' : eclipseGeometry(next).lunarSep < 3;
+        if (innerWidth < 760) $('panel-orrery').classList.add('collapsed');
+        eclipsePeak = next; replayEnd = null;
+        $('replay-eclipse').disabled = false;
+        $('speed').value = '0.0006944444444444445';
+        setJd(next);
+        playing = false;
+        $('play').textContent = 'Play';
+        frameEclipse();
+      }
+      $('eclipse').addEventListener('change', (ev) => {
+        if (!ev.target.value) return;
+        selectedPlace = null;
+        $('catalog-event').value = '';
+        $('catalog-detail').textContent = '';
+        $('preset-note').textContent = ev.target.selectedOptions[0].dataset.note;
+        chooseEclipse(Number(ev.target.value));
+      });
+      $('catalog-browser').addEventListener('toggle',()=>mountCatalog($('catalog-browser'), (next, body) => {
+        selectedPlace = null;
+        $('eclipse').value = '';
+        $('preset-note').textContent = '';
+        chooseEclipse(next, body);
+      }),{once:true});
+      function runReplay() {
+        replayEnd = (supermoonEvent?.jd ?? eclipsePeak) + (supermoonEvent ? WINDOW_MINUTES : 210) / 1440;
+        $('speed').value = String((supermoonEvent ? 30 : 6) / 1440);
+        playing = true;
+        $('play').textContent = 'Pause';
+        syncTimeline();
+      }
+      function seek(minutes) {
+        pauseReplay();
+        setJd((supermoonEvent?.jd ?? eclipsePeak) + minutes / 1440);
+      }
+      $('scrub').oninput = () => seek(Number($('scrub').value));
+      $('peak').onclick = () => seek(0);
+      $('toggle-replay').onclick = () => {
+        if (playing) pauseReplay();
+        else {
+          const limit = supermoonEvent ? WINDOW_MINUTES : 210;
+          const offset = (jd - (supermoonEvent?.jd ?? eclipsePeak)) * 1440;
+          if (offset >= limit - .01 || offset < -limit - .01) seek(-limit);
+          runReplay();
+        }
+        syncTimeline();
+      };
+      $('replay-eclipse').onclick = () => {
+        seek(0);
+        frameEclipse();
+        seek(-210);
+        runReplay();
+      };
+      $('collapse').addEventListener('click', () => $('panel-orrery').classList.toggle('collapsed'));
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Deep links: ?focus=earth&mode=true&view=sun
+      const q = new URLSearchParams(location.search);
+      if (q.get('eclipse')) {
+        const time = Date.parse(q.get('eclipse'));
+        if (Number.isFinite(time)) chooseEclipse(time/86400000 + 2440587.5);
+      }
+      if (q.get('jd')) setJd(Number(q.get('jd')));
+      if (q.get('mode') === 'true') $('scale').click();
+      if (orrery.bodies[q.get('focus')]||smallBodies.has(q.get('focus'))) { $('focus').value = q.get('focus'); focus = q.get('focus'); frameFocus(); }
+      if (q.get('view') === 'pair') pair();
+      if (q.get('view') === 'inner') inner();
+      if (q.get('view') === 'sun') earthTowardSun();
+      window.__orrery = { orrery, camera, controls, setJd, frameFocus, earthTowardSun };
+
+      const panel = $('panel-orrery');
+      let experiment, active = false, saved;
+      let birth, birthState, request=0;
+      let earthLayers, layerModule;
+      const layerNames=['night','clouds','satellites','wind','orbs'];
+      async function changeLayer(name,file){
+        const input=$(name), status=$('layer-status');
+        status.textContent='Loading…';
+        try {
+          layerModule??=import('./earth-layers.mjs');
+          const mod=await layerModule;
+          earthLayers??=mod.mount(orrery.bodies.earth.mesh,earthShadow.uniforms,$('sat-clock'));
+          await earthLayers.change(name,input,file);
+          status.textContent='';
+        } catch(e){
+          console.error(e);
+          if(!file)input.checked=false;
+          status.textContent=file?'Use a JSON list with lat and lng or GeoJSON points.':'Could not load '+name+'. Try again.';
+        }
+      }
+      for(const name of layerNames){
+        $(name).onchange=()=>changeLayer(name);
+        if(q.get('layers')?.split(',').includes(name)){
+          $('earth-layers').open=true;
+          $(name).checked=true;
+          changeLayer(name);
+        }
+      }
+      $('orb-file').onchange=e=>{const file=e.target.files[0];if(file)changeLayer('orbs',file)};
+      if(q.get('view')==='night'&&focus==='earth'){
+        const p=bodyPosition('earth');
+        camera.position.sub(p).applyAxisAngle(new THREE.Vector3(0,1,0),2.15).add(p);
+        controls.update();
+      }
+      let press,hideTimer;
+      const identifier=$('body-ident');
+      const raycaster=new THREE.Raycaster();
+      function pickBody(x,y) {
+        const w=innerWidth,h=innerHeight;
+        raycaster.setFromCamera({x:2*x/w-1,y:1-2*y/h},camera);
+        const bodies=Object.values(orrery.bodies);
+        const hit=raycaster.intersectObjects(bodies.map(b=>b.mesh),false)[0];
+        const title=k=>k==='oumuamua'?'ʻOumuamua':k.charAt(0).toUpperCase()+k.slice(1);
+        if(hit)return title(hit.object.name);
+        let best=17,name;
+        for(const k of [...Object.keys(orrery.bodies),'oumuamua']){
+          const v=bodyPosition(k).clone().project(camera);
+          if(v.z< -1||v.z>1)continue;
+          const d=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
+          if(d<best){best=d;name=title(k)}
+        }
+        return name;
+      }
+      canvas.addEventListener('pointerdown',e=>{
+        press=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+      });
+      canvas.addEventListener('pointermove',e=>{
+        if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>7)press=null;
+      });
+      canvas.addEventListener('pointercancel',()=>press=null);
+      canvas.addEventListener('pointerup',e=>{
+        if(press?.id!==e.pointerId)return;
+        press=null;
+        identify(e.clientX,e.clientY);
+      });
+      let lastTap;
+      function identify(x,y){
+        if (supermoonEvent && !active && pickSupermoonSite(x, y)) return;
+        let name=active?experiment.pick(x,y):pickBody(x,y);
+        if(birthState)name=birth.select(x,y,name);
+        identifier.hidden=!name;
+        if(!name){lastTap=null;return}
+        const now=performance.now();
+        const id=name==='ʻOumuamua'?'oumuamua':name.toLowerCase();
+        if(!active && lastTap?.name===name && now-lastTap.at<400 && Math.hypot(x-lastTap.x,y-lastTap.y)<32 && (orrery.bodies[id]||smallBodies.has(id))){
+          travel(id,'orbit');
+          frameFocus();controls.update();lastTap=null;
+        }else lastTap={name,x,y,at:now};
+        identifier.textContent=name;
+        clearTimeout(hideTimer);
+        hideTimer=setTimeout(()=>identifier.hidden=true,3400);
+      }
+      function zoomAnchor(x,y){
+        if(active)return null;
+        let hit,nearest=32;
+        if(x!==null){
+          const w=innerWidth,h=innerHeight;
+          const picked=pickBody(x,y);
+          for(const id of [...Object.keys(orrery.bodies),'oumuamua']){
+            const position=bodyPosition(id),v=position.clone().project(camera);
+            if(v.z< -1||v.z>1)continue;
+            const dist=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
+            const direct=picked && (picked.toLowerCase()===id || (id==='oumuamua'&&picked==='ʻOumuamua'));
+            if(direct||dist<nearest){
+              hit={id,position,radius:bodyRadius(id)};nearest=dist;
+              if(direct)break;
+            }
+          }
+        }
+        focus=hit?.id||'';
+        framing='orbit';
+        $('focus').value=focus;
+        if(hit)lastFocusPos.copy(hit.position);
+        syncTimeline();
+        return hit;
+      }
+      bindCameraTouch(canvas,camera,controls,identify,zoomAnchor,
+        ()=>!active&&focus&&framing==='orbit'?bodyPosition(focus):null);
+      function linkMode(name){
+        const url=new URL(location.href);
+        if(name) url.searchParams.set('tool',name);
+        else url.searchParams.delete('tool');
+        history.replaceState(null,'',url);
+      }
+      function closeBirth() {
+        if (!birthState) return;
+        birth.hide();
+        birthState=null;
+        if(framing==='chart'||framing==='pin') framing='orbit';
+        panel.classList.remove('birth-open');
+        $('birth').hidden=true;
+        $('observations').hidden=false;
+        $('birth-open').setAttribute('aria-pressed',false);
+        $('observe').setAttribute('aria-pressed',true);
+        panel.scrollTop=0;
+        syncTimeline();
+      }
+      $('birth-open').onclick=async()=>{
+        if (birthState) {panel.classList.remove('collapsed');return;}
+        if(active) await switchMode(false);
+        const token=++request;
+        $('birth-open').disabled=true;
+        $('birth-open').textContent='Loading…';
+        try {
+          if(!birth){
+            const {mountBirth}=await import('./birth.mjs?v=scene3');
+            birth=await mountBirth({camera,controls,orrery,earthShadow,panel,travel,
+              setJd(next){
+                setJd(next);
+                if(framing==='pair')pair();
+
+              },
+              capture(){
+                const output=document.createElement('canvas');
+                output.width=canvas.width;output.height=canvas.height;
+                const ctx=output.getContext('2d');
+                ctx.fillStyle='#050810';ctx.fillRect(0,0,output.width,output.height);
+                drawSky(true);
+                ctx.drawImage($('sky'),0,0,output.width,output.height);
+                renderer.render(scene,camera);
+                ctx.drawImage(canvas,0,0);
+                return output;
+              }
+            });
+          }
+          if(active||token!==request)return;
+          eventsMode(false);identifier.hidden=true;
+          $('boot-error').hidden=true;
+          birthState=true;
+          pauseReplay();
+
+          $('timeline').hidden=true;
+          panel.classList.remove('collapsed');panel.classList.add('birth-open');
+          $('observations').hidden=true;
+          $('birth').hidden=false;
+          $('observe').setAttribute('aria-pressed',false);
+          $('birth-open').setAttribute('aria-pressed',true);
+          panel.scrollTop=0;
+          birth.show();linkMode('birth');
+        }catch(e){
+          closeBirth();
+          $('boot-error').textContent='Birth chart unavailable. '+e.message;
+          $('boot-error').hidden=false;
+        }finally{$('birth-open').disabled=false;$('birth-open').textContent='Birth chart'}
+      };
+      async function switchMode(next) {
+        const token=++request;
+        identifier.hidden=true;
+        closeBirth();
+        panel.classList.remove('collapsed');
+        panel.scrollTop = 0;
+        if (active === next) return;
+        if (next) {
+          if (!experiment) {
+            $('sculpt').disabled = true;
+            try {
+              const { mountSculptor } = await import('./sculpt/app.mjs?embedded=2');
+              experiment = mountSculptor({camera, controls, canvas, drawSky, sky:$('sky')});
+            } catch (error) {
+              $('boot-error').textContent = 'Orbit Sculptor unavailable. ' + error.message;
+              $('boot-error').hidden = false;
+              return;
+            } finally { $('sculpt').disabled = false; }
+          }
+          if(token!==request)return;
+          pauseReplay();eventsMode(false);
+          saved = {up:camera.up.clone(),position:camera.position.clone(), target:controls.target.clone(),
+            fov:camera.fov, pan:controls.enablePan, min:controls.minDistance, max:controls.maxDistance,
+            damping:controls.enableDamping, enabled:controls.enabled};
+          $('timeline').hidden = true;
+          camera.up.set(0,1,0);camera.clearViewOffset();
+          renderer.clear();
+          setFov(48);
+          experiment.enter();
+        } else {
+          experiment.leave();
+          controls.enablePan = saved.pan;
+          controls.minDistance = saved.min;
+          controls.maxDistance = saved.max;
+          controls.enableDamping = saved.damping;
+          controls.enabled = saved.enabled;
+          controls.target.copy(saved.target);
+          camera.up.copy(saved.up);camera.position.copy(saved.position);
+          setFov(saved.fov);
+          controls.update();
+          drawSky(true);
+          syncTimeline();
+        }
+        active = next;
+        $('navigation').hidden=active;
+        $('experiment').hidden = !active;
+        $('observations').hidden = active;
+        $('observe').setAttribute('aria-pressed', !active);
+        $('sculpt').setAttribute('aria-pressed', active);
+        linkMode(active?'sculpt':'');
+      }
+      $('observe').onclick = () => {switchMode(false);if(!$('events-panel').hidden)pauseReplay();eventsMode(false);linkMode('')};
+      $('events-mode').onclick=()=>{switchMode(false);eventsMode(true);linkMode('eclipses')};
+      $('sculpt').onclick = () => switchMode(true);
+      if (q.get('tool') === 'eclipses' || q.has('supermoon')) eventsMode(true);
+      if (q.has('supermoon')) {
+        const section = $('supermoon');
+        section.open = true;
+        $('sm-next').click();
+        section.scrollIntoView({block: 'nearest'});
+      }
+      if (q.get('tool') === 'birth') $('birth-open').click();
+      if (q.get('tool') === 'sculpt') switchMode(true);
+
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReplay()});
+      const clock = new THREE.Clock();
+      renderer.setAnimationLoop(() => {
+        const dt = Math.min(clock.getDelta(), 0.1);
+        if(document.hidden)return;
+        if (active) return experiment.tick(dt);
+        if (playing) {
+          setJd(Math.min(replayEnd ?? Infinity, jd + dt * Number($('speed').value)));
+          if (replayEnd !== null && jd >= replayEnd) { pauseReplay(); syncTimeline(); }
+        }
+        if (focus) {
+          // Carry the camera along with the focused body.
+          const p = bodyPosition(focus);
+          const delta = p.clone().sub(lastFocusPos);
+          camera.position.add(delta);
+          controls.target.add(delta);
+          lastFocusPos.copy(p);
+        }
+        controls.update();
+        const small=innerWidth<=760,closed=panel.classList.contains('collapsed');
+        const offsetX=!small&&!closed?-165:0,offsetY=small&&!closed?Math.round(innerHeight*.19):0;
+        if(!camera.view?.enabled||camera.view.offsetX!==offsetX||camera.view.offsetY!==offsetY||camera.view.fullWidth!==innerWidth||camera.view.fullHeight!==innerHeight)
+          camera.setViewOffset(innerWidth,innerHeight,offsetX,offsetY,innerWidth,innerHeight);
+        if(birthState) birth.draw();
+        drawSky();
+        earthLayers?.tick(dt,camera);
+        renderer.render(scene, camera);
+      });
+    } catch (err) {
+      console.error(err);
+      const el = $('boot-error');
+      el.textContent = `Orrery failed to start: ${err.message}`;
+      el.hidden = false;
+    }
+  </script>
+</body>
+</html>
