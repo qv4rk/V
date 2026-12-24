@@ -90,7 +90,7 @@
     #cave-card a {color:#dcc7f7}
     .cave-legend span {display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:#d4a9ef}
     .cave-legend .photo-dot {background:#f7c470}
-    #share-dialog {box-sizing:border-box;width:min(430px,calc(100% - 24px));padding:16px;border:1px solid #aa93bf79;border-radius:12px;background:#171521;color:#f1ebf7}
+    #share-dialog {box-sizing:border-box;margin:auto;width:min(430px,calc(100% - 24px));padding:16px;border:1px solid #aa93bf79;border-radius:12px;background:#171521;color:#f1ebf7}
     #share-dialog::backdrop {background:#080711b3}
     #share-dialog h2 {margin:0 0 8px;font:600 18px system-ui}
     #share-dialog input {width:100%;box-sizing:border-box;padding:8px;margin:4px 0 9px;color:inherit;background:#0c101c;border:1px solid #aa93bf79}
@@ -99,7 +99,7 @@
     .stage-tag button {color:var(--gold-hi);background:var(--panel);padding:.35rem .5rem;border:1px solid var(--border);border-radius:3px;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 
     #cave-card .cave-map {float:none;margin:8px 0 2px}
-    #earth-map {box-sizing:border-box;width:min(1150px,calc(100% - 20px));height:min(860px,calc(100% - 20px));max-width:none;max-height:none;padding:0;border:1px solid #aa93bf79;border-radius:14px;background:#171521;color:#f1ebf7}
+    #earth-map {box-sizing:border-box;margin:auto;width:min(1150px,calc(100% - 20px));height:min(860px,calc(100% - 20px));max-width:none;max-height:none;padding:0;border:1px solid #aa93bf79;border-radius:14px;background:#171521;color:#f1ebf7}
     #earth-map[open] {display:flex;flex-direction:column;animation:earth-map-reveal 220ms ease-out}
     #earth-map::backdrop {background:#080711b3}
     #earth-map header {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;font:14px system-ui}
@@ -984,9 +984,14 @@
       };
       mapDialog.addEventListener('close',()=>{mapRearmAt=performance.now()+500;recentZoom=null;});
       canvas.addEventListener('wheel',e=>{
-        if(e.deltaY<0) recentZoom = {until:performance.now()+450, at:{x:e.clientX,y:e.clientY}};
+        if(e.deltaY<0){
+          const at={x:e.clientX,y:e.clientY};
+          const distance=camera.position.distanceTo(bodyPosition('earth'))/bodyRadius('earth');
+          const site=distance<8&&distance>1 ? (globeLocation(at)||globeLocation()) : null;
+          recentZoom={until:performance.now()+450,at,site:site||recentZoom?.site};
+        }
         if(e.deltaY>0) recentZoom = null;
-      },{passive:true});
+      },{passive:true,capture:true});
       canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch') mapPointers.add(e.pointerId);});
       canvas.addEventListener('pointermove',e=>{
         if(mapPointers.size===2 && mapPointers.has(e.pointerId)) recentZoom={until:performance.now()+450};
@@ -996,9 +1001,15 @@
       function handOffMap(previous,current) {
         const now = performance.now();
         if (!recentZoom || now>recentZoom.until || now<mapRearmAt || mapDialog.open ||
-          mapHandoffPending || current<=1 || current>1.52 || current>=previous-.0001) return;
-        const site=(recentZoom.at && globeLocation(recentZoom.at)) || globeLocation();
+          mapHandoffPending || current>1.52 || current>=previous-.0001) return;
+        const site=current>1 ? ((recentZoom.at && globeLocation(recentZoom.at)) || globeLocation() || recentZoom.site) : recentZoom.site;
         if(!site)return;
+        if(current<=1){
+          const center=bodyPosition('earth');
+          camera.position.copy(center).addScaledVector(earthShadow.direction(...site),bodyRadius('earth')*1.52);
+          controls.target.copy(center);
+          controls.update();
+        }
         mapHandoffPending=true;
         requestAnimationFrame(()=>openEarthMap(...site));
       }
