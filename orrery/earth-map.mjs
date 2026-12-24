@@ -30,32 +30,79 @@ export function mapLinks(latitude, longitude, city = false) {
   return {embed, full, satellite, satelliteFull, clipped: Math.abs(latitude) > mercatorLimit};
 }
 
-export function mountEarthMap(dialog) {
+export function hybridURL(key,latitude,longitude,city=false) {
+  const url=new URL('https://api.maptiler.com/maps/hybrid-v4/');
+  url.searchParams.set('key',key);
+  url.hash=`${city?13:15}/${clamp(latitude,-mercatorLimit,mercatorLimit)}/${clamp(longitude,-180,180)}/0/30`;
+  return url;
+}
+
+export function mountEarthMap(dialog, setup, showSetup=false) {
   const title = dialog.querySelector('h2');
   const satellite = dialog.querySelector('[data-imagery]');
   const streets = dialog.querySelector('[data-map]');
   const satelliteButton = dialog.querySelector('[data-satellite]');
   const streetButton = dialog.querySelector('[data-streets]');
-  const link = dialog.querySelector('a');
-  const note = dialog.querySelector('p');
-  let links;
+  const sourceButton=dialog.querySelector('[data-imagery-source]');
+  const link = dialog.querySelector('header a');
+  const note = dialog.querySelector('[data-polar-limit]');
+  const credit = dialog.querySelector('[data-hybrid-credit]');
+  const storageKey='feisttech.hybrid-key';
+  let key='';
+  try{key=sessionStorage.getItem(storageKey)||'';}catch{}
+  let links, view, useHybrid;
+  function configure(value){
+    key=value;
+    try{
+      if(key)sessionStorage.setItem(storageKey,key);
+      else sessionStorage.removeItem(storageKey);
+    }catch{}
+    setup.querySelector('input').value='';
+    const url=new URL(location.href);
+    url.searchParams.delete('maptiler');
+    history.replaceState(null,'',url);
+    setup.close();
+  }
+  setup.querySelector('form').onsubmit=event=>{
+    event.preventDefault();
+    const input=setup.querySelector('input');
+    const value=input.value.trim();
+    if(value)configure(value);
+  };
+  setup.querySelector('[data-use-esri]').onclick=()=>configure('');
+  if(showSetup)setup.showModal();
   function select(useSatellite) {
     if (!links) return;
     satelliteButton.setAttribute('aria-pressed',useSatellite);
     streetButton.setAttribute('aria-pressed',!useSatellite);
     satellite.hidden = !useSatellite;
     streets.hidden = useSatellite;
-    link.href = (useSatellite ? links.satelliteFull : links.full).href;
-    link.textContent = useSatellite ? 'Open in ArcGIS' : 'Open in OpenStreetMap';
+    const hybrid=useSatellite && useHybrid;
+    const hybridMap=hybrid ? hybridURL(key,...view) : null;
+    link.href = (useSatellite ? (hybridMap||links.satelliteFull) : links.full).href;
+    link.textContent = useSatellite ? (hybrid ? 'Open in MapTiler' : 'Open in ArcGIS') : 'Open in OpenStreetMap';
+    credit.hidden=!hybrid;
+    sourceButton.hidden=!key || !useSatellite;
+    sourceButton.textContent=hybrid?'Use Esri imagery':'Use Satellite Hybrid';
     const frame = useSatellite ? satellite : streets;
-    if (!frame.hasAttribute('src')) frame.src = (useSatellite ? links.satellite : links.embed).href;
+    if (!frame.hasAttribute('src')){
+      frame.referrerPolicy=hybrid?'origin':'no-referrer';
+      frame.src=(useSatellite?(hybridMap||links.satellite):links.embed).href;
+    }
   }
   satelliteButton.onclick = () => select(true);
   streetButton.onclick = () => select(false);
+  sourceButton.onclick=()=>{
+    useHybrid=!useHybrid;
+    satellite.removeAttribute('src');
+    select(true);
+  };
   const clearMaps = () => { satellite.removeAttribute('src'); streets.removeAttribute('src'); };
   dialog.addEventListener('close', () => { if (!dialog.open) clearMaps(); });
   return (latitude, longitude, name = 'Earth map', city = false) => {
     links = mapLinks(latitude, longitude, city);
+    view=[latitude,longitude,city];
+    useHybrid=!!key;
     title.textContent = name;
     satellite.title = `Satellite imagery near ${name}`;
     streets.title = `OpenStreetMap near ${name}`;

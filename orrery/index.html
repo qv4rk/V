@@ -94,6 +94,10 @@
     #share-dialog::backdrop {background:#080711b3}
     #share-dialog h2 {margin:0 0 8px;font:600 18px system-ui}
     #share-dialog input {width:100%;box-sizing:border-box;padding:8px;margin:4px 0 9px;color:inherit;background:#0c101c;border:1px solid #aa93bf79}
+    #map-provider {box-sizing:border-box;margin:auto;width:min(430px,calc(100% - 24px));padding:16px;border:1px solid #aa93bf79;border-radius:12px;background:#171521;color:#f1ebf7}
+    #map-provider::backdrop {background:#080711b3}
+    #map-provider h2 {margin:0 0 8px;font:600 18px system-ui}
+    #map-provider input {box-sizing:border-box;width:100%;padding:8px;margin:4px 0 9px;color:inherit;background:#0c101c;border:1px solid #aa93bf79}
     #share-dialog output {display:block;margin-top:7px}
     #share-dialog button {min-height:34px}
     .stage-tag button {color:var(--gold-hi);background:var(--panel);padding:.35rem .5rem;border:1px solid var(--border);border-radius:3px;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
@@ -171,15 +175,29 @@
     </div>
     <output aria-live="polite"></output>
   </dialog>
+  <dialog id="map-provider" aria-labelledby="map-provider-title">
+    <h2 id="map-provider-title">MapTiler Satellite Hybrid</h2>
+    <p>Use a MapTiler browser key allowed on feisttech.com. The key is kept in this tab.</p>
+    <form autocomplete="off">
+      <label for="maptiler-key">MapTiler browser key</label>
+      <input id="maptiler-key" type="password" spellcheck="false" autocomplete="off" maxlength="160" required>
+      <div class="row">
+        <button type="submit" class="ghost">Use Satellite Hybrid</button>
+        <button type="button" class="ghost" data-use-esri>Use Esri imagery</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="earth-map" aria-labelledby="earth-map-title">
     <header>
       <h2 id="earth-map-title">Earth map</h2>
       <button type="button" class="ghost" data-satellite aria-pressed="true">Satellite</button>
       <button type="button" class="ghost" data-streets aria-pressed="false">Street map</button>
+      <button type="button" class="ghost" data-imagery-source hidden>Use Esri imagery</button>
       <a target="_blank" rel="noopener">Open full map</a>
       <form method="dialog"><button type="submit" class="ghost" autofocus>Back to globe</button></form>
     </header>
-    <p hidden>OpenStreetMap stops at 85° latitude. Showing the nearest mapped latitude.</p>
+    <p data-polar-limit hidden>The map stops at 85° latitude. Showing the nearest mapped latitude.</p>
+    <p data-hybrid-credit hidden><a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">© MapTiler</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
     <iframe data-imagery referrerpolicy="no-referrer"></iframe>
     <iframe data-map referrerpolicy="no-referrer" hidden></iframe>
   </dialog>
@@ -435,7 +453,7 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
-    import { mountEarthMap } from './earth-map.mjs';
+    import { mountEarthMap } from './earth-map.mjs?v=hybrid1';
     import { mountShareView, readSharedView } from './share-view.mjs';
     import { bindCameraTouch } from './camera-touch.mjs';
     import { createSmallBodies } from './small-bodies.mjs';
@@ -869,7 +887,7 @@
 
       const panel = $('panel-orrery');
       const mapDialog = $('earth-map');
-      const showEarthMap = mountEarthMap(mapDialog);
+      const showEarthMap = mountEarthMap(mapDialog,$('map-provider'),q.get('maptiler')==='setup');
       let experiment, active = false, saved;
       let birth, birthState, request=0;
       let earthLayers, layerModule;
