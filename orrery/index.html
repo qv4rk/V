@@ -112,6 +112,11 @@
     #earth-map iframe {display:block;width:100%;flex:1;min-height:0;border:0;background:#242031}
     #earth-map [aria-pressed="true"] {border-color:#ceb3f6;color:#e8d6ff}
     #earth-map iframe[hidden],#street-cave-map[hidden] {display:none}
+    #about-dialog {inset:0;margin:auto;box-sizing:border-box;width:min(850px,calc(100% - 20px));height:min(790px,calc(100% - 20px));max-width:none;max-height:none;padding:0;border:1px solid #aa93bf79;border-radius:14px;background:#100f17;color:#f1ebf7}
+    #about-dialog[open] {display:flex;flex-direction:column}
+    #about-dialog::backdrop {background:#080711b3}
+    #about-dialog form {display:flex;justify-content:flex-end;padding:8px 12px}
+    #about-dialog iframe {flex:1;min-height:0;width:100%;border:0}
     #street-cave-map {flex:1;min-height:0;width:100%;background:#242031}
     #street-cave-map .leaflet-popup-content a,#street-cave-map .leaflet-control-attribution a {color:#275b7e}
     #street-cave-map .leaflet-control-attribution {color:#20251e}
@@ -201,6 +206,10 @@
       </div>
     </form>
   </dialog>
+  <dialog id="about-dialog" aria-label="About and sources">
+    <form method="dialog"><button class="ghost" type="submit" autofocus>Back to Orrery</button></form>
+    <iframe title="About the Scale Orrery"></iframe>
+  </dialog>
   <dialog id="earth-map" aria-labelledby="earth-map-title">
     <header>
       <h2 id="earth-map-title">Earth map</h2>
@@ -209,6 +218,7 @@
       <button type="button" class="ghost" data-cave-list aria-expanded="false" aria-controls="map-cave-panel" hidden>Ireland caves</button>
       <button type="button" class="ghost" data-imagery-source hidden>Use Esri imagery</button>
       <a target="_blank" rel="noopener">Open full map</a>
+      <button class="ghost" type="button" data-orrery-about>More info</button>
       <form method="dialog"><button type="submit" class="ghost" autofocus>Back to globe</button></form>
     </header>
     <section id="map-cave-panel" aria-label="Ireland cave locations" hidden>
@@ -225,7 +235,7 @@
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
   </header>
-  <nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><button id="map-provider-button" type="button" hidden>Set up MapTiler</button><a href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
+  <nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><button id="map-provider-button" type="button" hidden>Set up MapTiler</button><a data-orrery-about href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
   <p id="boot-error" class="boot-error" hidden></p>
 
   <aside id="panel-orrery" class="panel panel-orrery">
@@ -274,6 +284,7 @@
         <div id="cave-tools" hidden>
           <div class="row">
             <button type="button" id="frame-ireland" class="ghost">Center Ireland</button>
+            <button type="button" id="ireland-noon" class="ghost">Irish solar noon</button>
             <select id="cave-select" aria-label="Find a named cave"><option value="">Find a named cave…</option></select>
           </div>
           <p class="note cave-legend"><span class="photo-dot"></span> With photos · <span></span> Other locations</p>
@@ -391,7 +402,7 @@
       <div class="row">
         <select id="eclipse" aria-label="Eclipse presets"><option value="">Eclipse presets…</option></select>
       </div>
-      <div class="row"><button type="button" id="replay-eclipse" class="ghost" disabled>Replay eclipse</button></div>
+      <div class="row"><button type="button" id="replay-eclipse" class="ghost" disabled>Replay eclipse</button><button type="button" class="ghost" data-orrery-about>More info</button></div>
       <p id="shadow-status" class="note" role="status"></p>
       <details id="supermoon">
         <summary>Supermoons</summary>
@@ -474,13 +485,13 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
-    import { mountEarthMap } from './earth-map.mjs?v=youghal1';
+    import { mountEarthMap } from './earth-map.mjs?v=layer2';
     import { mountShareView, readSharedView } from './share-view.mjs';
     import { bindCameraTouch } from './camera-touch.mjs?v=earth2';
     import { createSmallBodies } from './small-bodies.mjs';
-    import { createEarthShadow } from './earth-shadow.mjs?v=supermoon3';
+    import { createEarthShadow } from './earth-shadow.mjs?v=ireland-detail1';
     import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs?v=share1';
-    import { observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
+    import { Astronomy, observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
     import { mountPlaceSearch } from './place-search.mjs?modes=1';
     import { mountCatalog } from './eclipse-catalog.mjs';
     import * as THREE from 'three';
@@ -514,7 +525,7 @@
 
       const orrery = new ScaleOrrery();
       scene.add(orrery.group);
-      const earthShadow = createEarthShadow(orrery);
+      const earthShadow = createEarthShadow(orrery,Math.min(8,renderer.capabilities.getMaxAnisotropy()));
       const smallBodies = createSmallBodies(scene);
       const bodyPosition = id => smallBodies.has(id) ? smallBodies.position(id) : orrery.bodyPosition(id);
       const bodyRadius = id => smallBodies.has(id) ? smallBodies.radius(id) : orrery.bodyRadius(id);
@@ -610,6 +621,8 @@
         $('toggle-replay').textContent = playing ? 'Pause' : 'Play';
       }
       let focus = '', framing='orbit';
+      let irelandTracking=false;
+      const lastEarthRotation=new THREE.Quaternion(), earthRotationDelta=new THREE.Quaternion();
       let mode = 'visible';
       const lastFocusPos = new THREE.Vector3();
 
@@ -666,6 +679,7 @@
       }
 
       function frameFocus() {
+        irelandTracking=false;
         syncTimeline();
         setFov(45);
         if (!focus) {
@@ -706,7 +720,7 @@
         timeField.setCustomValidity('');
         replayEnd = null;
         setJd(next);
-        if(framing==='pair')pair();else if(focus)frameFocus();
+        if(framing==='pair')pair();else if(focus&&!irelandTracking)frameFocus();
       }
       timeField.addEventListener('change', () => {
         const value = timeField.value;
@@ -759,6 +773,7 @@
         frameFocus();
       });
       function travel(id,kind){
+        irelandTracking=false;
         framing=kind;
         focus=id;
         $('focus').value=['pair','inner'].includes(kind)?kind:id;
@@ -907,7 +922,14 @@
       window.__orrery = { orrery, camera, controls, setJd, frameFocus, earthTowardSun };
 
       const panel = $('panel-orrery');
-      const mapDialog = $('earth-map');
+      const mapDialog = $('earth-map'), aboutDialog=$('about-dialog');
+      for(const about of document.querySelectorAll('[data-orrery-about]'))about.onclick=event=>{
+        if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+        event.preventDefault();
+        const documentFrame=aboutDialog.querySelector('iframe');
+        if(!documentFrame.hasAttribute('src'))documentFrame.src='./about/?panel=1';
+        aboutDialog.showModal();
+      };
       const showEarthMap = mountEarthMap(mapDialog,$('map-provider'),$('map-provider-button'),q.get('maptiler')==='setup',()=>$('caves').checked);
       let experiment, active = false, saved;
       let birth, birthState, request=0;
@@ -948,9 +970,23 @@
         setFov(fov);
         controls.target.copy(center);
         camera.position.copy(center).addScaledVector(earthShadow.direction(lat,lon),distance);
+        lastEarthRotation.copy(orrery.bodies.earth.mesh.quaternion);
+        irelandTracking=true;
         controls.update();
       }
       $('frame-ireland').onclick=()=>{caves?.clearSelection();frameIreland();};
+      $('ireland-noon').onclick=()=>{
+        const current=new Date((jd-2440587.5)*86400000);
+        const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{
+          timeZone:'Europe/Dublin',year:'numeric',month:'numeric',day:'numeric'
+        }).formatToParts(current).map(part=>[part.type,part.value]));
+        const start=new Date(0);
+        start.setUTCFullYear(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+        const noon=Astronomy.SearchHourAngle('Sun',new Astronomy.Observer(53.35,-8,0),0,start,1).time;
+        pauseReplay();
+        setJd(noon.ut+2451545);
+        frameIreland();
+      };
       $('caves').onchange=async()=>{
         const input=$('caves'), status=$('layer-status'), tools=$('cave-tools');
         if(!input.checked){
@@ -1139,6 +1175,7 @@
           }
         }
         focus=hit?.id||'';
+        if(focus!=='earth')irelandTracking=false;
         framing='orbit';
         $('focus').value=focus;
         if(hit)lastFocusPos.copy(hit.position);
@@ -1272,7 +1309,7 @@
       $('share-view').onclick = mountShareView($('share-dialog'), () => ({
         version:1, tool:active?'sculpt':birthState?'birth':$('events-panel').hidden?'orrery':'eclipses',
         jd, focus, framing, mode, zone:clockZone.value, speed:$('speed').value,
-        position:camera.position.toArray(), target:controls.target.toArray(), up:camera.up.toArray(),
+        irelandTracking,position:camera.position.toArray(), target:controls.target.toArray(), up:camera.up.toArray(),
         quaternion:camera.quaternion.toArray(), fov:camera.fov,
         sections:details.filter(detail=>detail.open).map(detail=>detail.id),
         collapsed:panel.classList.contains('collapsed'), scroll:panel.scrollTop,
@@ -1323,6 +1360,10 @@
           travel(focusId,['orbit','pair','inner','pin','chart'].includes(view.framing)?view.framing:'orbit');
           setJd(view.jd);
           if(focusId)lastFocusPos.copy(bodyPosition(focusId));
+          if(focusId==='earth'&&view.irelandTracking===true){
+            irelandTracking=true;
+            lastEarthRotation.copy(orrery.bodies.earth.mesh.quaternion);
+          }
         }
         const vector=(value,length)=>Array.isArray(value)&&value.length===length&&value.every(Number.isFinite);
         if(vector(view.position,3)&&vector(view.target,3)&&vector(view.up,3)){
@@ -1361,8 +1402,9 @@
       let previousEarthDistance = Infinity;
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
-        if(document.hidden)return;
+        if(document.hidden||aboutDialog.open)return;
         if (active) return experiment.tick(dt);
+        if(focus!=='earth')irelandTracking=false;
         if (playing) {
           setJd(Math.min(replayEnd ?? Infinity, jd + dt * Number($('speed').value)));
           if (replayEnd !== null && jd >= replayEnd) { pauseReplay(); syncTimeline(); }
@@ -1374,6 +1416,14 @@
           camera.position.add(delta);
           controls.target.add(delta);
           lastFocusPos.copy(p);
+          if(irelandTracking&&focus==='earth'){
+            const rotation=orrery.bodies.earth.mesh.quaternion;
+            earthRotationDelta.copy(lastEarthRotation).invert().premultiply(rotation);
+            camera.position.sub(p).applyQuaternion(earthRotationDelta).add(p);
+            controls.target.sub(p).applyQuaternion(earthRotationDelta).add(p);
+            camera.up.applyQuaternion(earthRotationDelta);
+            lastEarthRotation.copy(rotation);
+          }
         }
         const earthDistance=camera.position.distanceTo(bodyPosition('earth'))/bodyRadius('earth');
         const nearEarth=focus==='earth' || earthDistance<2;
@@ -1387,6 +1437,7 @@
         if(birthState) birth.draw();
         drawSky();
         earthLayers?.tick(dt,camera);
+        earthShadow.updateDetail(camera);
         renderer.render(scene, camera);
         handOffMap(previousEarthDistance,earthDistance);
         previousEarthDistance=earthDistance;

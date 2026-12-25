@@ -28,6 +28,7 @@ th { color:var(--gold); font-weight:600; }
 code { color:var(--gold); }
 .note { border-left:2px solid var(--gold); padding:.2rem 1rem; }
 footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem; }
+[hidden]{display:none!important}
 </style>
 <script src="/site.js" data-mode="tab" defer></script>
 </head>
@@ -39,7 +40,7 @@ footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem;
 <section>
 <h2>Scale and time</h2>
 <p>Distance and radius share one unit: 15 scene units per astronomical unit. True scale leaves bodies at their physical proportions and adds fixed-size markers so small planets remain findable. Visible scale enlarges planets 1,000 times and the Sun 20 times. The date control and playback drive the scene through Julian Day.</p>
-<p>The Earth-to-Sun view changes to true scale with a one-degree field of view. It opens on the 1882 transit of Venus; eclipse presets set the corresponding date and geometry.</p>
+<p>The Earth-to-Sun view changes to true scale with a one-degree field of view. The Orrery opens at the current time. Choose the 1882 Venus transit or an eclipse preset to set its date and geometry.</p>
 </section>
 <section>
 <h2>How positions are computed</h2>
@@ -77,9 +78,17 @@ footer { border-top:1px solid var(--line); margin-top:3rem; padding-bottom:3rem;
 <section>
 <h2>Sources and limits</h2>
 <p>The <a href="https://github.com/qv4rk/GrokBotPlayground/tree/main/atlas-cosmogram/proposals/scale-orrery/">source code</a>, <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/proposals/scale-orrery/README.md">technical README</a>, and <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/proposals/scale-orrery/check.mjs">check harness</a> document the calculations and fixtures. Planetary elements come from <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">JPL Solar System Dynamics</a>; the 18 historical presets cite the <a href="https://eclipse.gsfc.nasa.gov/">NASA Eclipse Web Site</a>. The full 23,992-event catalog is generated with Astronomy Engine by <a href="https://github.com/qv4rk/V/blob/main/tools/build_eclipses.js">our catalog builder</a>; it is not the NASA Five Millennium Canon. Earth and Moon textures are credited in the <a href="https://github.com/qv4rk/GrokBotPlayground/blob/main/atlas-cosmogram/js/textures.js">texture catalog</a>.</p>
+<p>Ireland’s globe close-up uses NASA’s <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/">Blue Marble Next Generation</a> terrain and <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">2016 Black Marble</a> night-light data. The Irish solar-noon control moves the simulated clock to the Sun’s highest point for the selected date.</p>
 <p>Most planet surfaces are generated color maps, not photographic planetary maps. Jupiter's moons follow circular fitted orbits, so their transits and eclipses are not predicted here. Lunar eclipses appear in the readout without a rendered Earth shadow. Additional comet and spacecraft trajectories are not yet included.</p>
 </section>
 </main>
 <footer><a href="/orrery/">Return to the Scale Orrery</a></footer>
+<script>
+if(new URLSearchParams(location.search).get('panel')==='1'&&window.parent!==window){
+  document.querySelector('body > header').hidden=true;
+  document.querySelector('body > footer').hidden=true;
+  for(const link of document.querySelectorAll('main a')){link.target='_blank';link.rel='noopener';}
+}
+</script>
 </body>
 </html>

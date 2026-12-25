@@ -81,18 +81,20 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
   setup.querySelector('[data-use-esri]').onclick=()=>configure('');
   setupButton.hidden=!allowSetup;
   setupButton.onclick=()=>setup.showModal();
-  async function showCaveStreetMap() {
+  async function showCaveMap(useSatellite) {
     const version=++streetVersion;
     streetCanvas.hidden=false;
     streets.hidden=true;
+    satellite.hidden=true;
     try{
       if(!streetMap){
-        streetLoading??=import('./caves/street-map.mjs?v=youghal1')
+        streetLoading??=import('./caves/street-map.mjs?v=layer2')
           .then(({mountCaveStreetMap})=>mountCaveStreetMap(streetCanvas))
           .finally(()=>{streetLoading=null;});
         streetMap=await streetLoading;
       }
       if(version!==streetVersion||!dialog.open)return;
+      streetMap.setBasemap(useSatellite,useSatellite&&useHybrid?key:'');
       if(!streetCentered){
         streetMap.center(view[0],view[1],{city:view[2],regional,caveId,label:locationName});
         streetCentered=true;
@@ -100,8 +102,11 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
     }catch{
       if(version!==streetVersion||!dialog.open)return;
       streetCanvas.hidden=true;
-      streets.hidden=false;
-      streets.src=links.embed.href;
+      const fallback=useSatellite?satellite:streets;
+      const hybrid=useSatellite&&useHybrid;
+      fallback.hidden=false;
+      fallback.referrerPolicy=hybrid?'origin':'no-referrer';
+      fallback.src=useSatellite?(hybrid?hybridURL(key,...view):links.satellite).href:links.embed.href;
     }
   }
   function select(useSatellite) {
@@ -111,17 +116,17 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
     streetCanvas.hidden=true;
     satelliteButton.setAttribute('aria-pressed',useSatellite);
     streetButton.setAttribute('aria-pressed',!useSatellite);
-    satellite.hidden = !useSatellite;
+    satellite.hidden = !useSatellite||withCaves;
     streets.hidden = useSatellite||withCaves;
     const hybrid=useSatellite && useHybrid;
     const hybridMap=hybrid ? hybridURL(key,...view) : null;
     link.href = (useSatellite ? (hybridMap||links.satelliteFull) : links.full).href;
     link.textContent = useSatellite ? (hybrid ? 'Open in MapTiler' : 'Open in ArcGIS') : 'Open in OpenStreetMap';
-    credit.hidden=!hybrid;
+    credit.hidden=!hybrid||withCaves;
     sourceButton.hidden=!key || !useSatellite;
     sourceButton.textContent=hybrid?'Use Esri imagery':'Use Satellite Hybrid';
-    if(!useSatellite&&withCaves){
-      showCaveStreetMap();
+    if(withCaves){
+      showCaveMap(useSatellite);
       return;
     }
     const frame = useSatellite ? satellite : streets;
@@ -160,7 +165,8 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
   function renderCaves() {
     if(!caves||!view)return;
     const query=caveFilter.value.trim().toLocaleLowerCase();
-    const [lat,lon]=view;
+    const position=streetMap&&streetCentered?streetMap.getCenter():null;
+    const [lat,lon]=position?[position.lat,position.lng]:view;
     const lonScale=Math.cos(lat*Math.PI/180);
     const distance=cave=>(cave.latitude-lat)**2+((cave.longitude-lon)*lonScale)**2;
     const matches=caves.filter(cave=>cave.label.toLocaleLowerCase().includes(query)).sort((a,b)=>distance(a)-distance(b));

@@ -27,9 +27,15 @@ function renderer() {
 export async function mountCaveStreetMap(container) {
   const [L,caves]=await Promise.all([renderer(),loadIrelandCaves()]);
   const map=L.map(container,{maxZoom:19,scrollWheelZoom:true});
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
     maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-  }).addTo(map);
+  });
+  const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+    maxZoom:19,attribution:'Imagery © <a href="https://goto.arcgisonline.com/maps/World_Imagery">Esri</a>, Vantor, Earthstar Geographics, and the GIS User Community'
+  });
+  let basemap=street,hybrid,hybridKey;
+  street.addTo(map);
+  map.attributionControl.addAttribution('Caves © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');
   const markers=new Map();
   for(const cave of caves){
     const pin=L.circleMarker([cave.latitude,cave.longitude],{
@@ -52,6 +58,18 @@ export async function mountCaveStreetMap(container) {
     radius:5,color:'#fff',weight:2,fillColor:'#346c87',fillOpacity:1,interactive:false
   });
   return {
+    setBasemap(satellite,key){
+      if(key&&key!==hybridKey){
+        hybridKey=key;
+        const params=new URLSearchParams({key});
+        hybrid=L.tileLayer('https://api.maptiler.com/maps/hybrid-v4/256/{z}/{x}/{y}.png?'+params,{
+          maxZoom:19,attribution:'© <a href="https://www.maptiler.com/copyright/">MapTiler</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        });
+      }
+      const next=satellite?(key?hybrid:imagery):street;
+      if(next!==basemap){next.addTo(map);basemap.remove();basemap=next;}
+    },
+    getCenter(){return map.getCenter();},
     center(latitude,longitude,{city=false,regional=false,caveId=null,label='Map center'}={}){
       map.closePopup();
       centerPin.remove();
@@ -70,6 +88,6 @@ export async function mountCaveStreetMap(container) {
         if(regional)centerPin.openTooltip();
       }
     },
-    refresh(){map.invalidateSize({pan:false});}
+    refresh(){map.invalidateSize({animate:false});}
   };
 }

@@ -25,7 +25,14 @@ float coverage(vec3 s, vec3 m, float radius) {
 }
 `;
 export const shadowGLSL = diskGLSL + `
-uniform sampler2D uNightMap;
+uniform sampler2D uNightMap, uIrelandDayMap, uIrelandNightMap;
+uniform float uIrelandDay, uIrelandNight;
+vec3 irelandDetailUV() {
+  vec2 geographic=vec2(vEclipseUV.x*360.0-180.0,vEclipseUV.y*180.0-90.0);
+  vec2 tuv=(geographic-vec2(-12.0,50.0))/vec2(8.0,7.0);
+  vec2 edge=min(tuv,1.0-tuv);
+  return vec3(clamp(tuv,0.0,1.0),smoothstep(0.0,0.075,min(edge.x,edge.y)));
+}
 uniform float uCityLights, uSupermoon;
 uniform vec3 uSupermoonSite;
 vec4 moonVisibility;
@@ -39,7 +46,8 @@ vec3 solarLight() {
   vec3 p=vec3(n*cos(latitude)*cos(longitude),n*f*f*sin(latitude),-n*cos(latitude)*sin(longitude));
   vec3 s=uEclipseSun-p,m=uEclipseMoon-p;
   vec3 normal=normalize(vec3(p.x,p.y/(f*f),p.z));
-  nightFactor=1.0-smoothstep(-0.12,0.04,dot(normal,normalize(s)));
+  float altitude=dot(normal,normalize(s));
+  nightFactor=1.0-smoothstep(-0.105,-0.0145,altitude);
   moonVisibility=vec4(0.0);
   moonSite=0.0;
   if (uSupermoon>0.0) {
@@ -63,7 +71,10 @@ vec3 solarLight() {
   vec3 daylight=vec3(1.0)+day*vec3(0.34,0.29,0.22);
   vec3 twilight=vec3(0.006,0.011,0.023);
   float dimming=blocked*(1.0+0.45*(1.0-blocked));
-  return mix(daylight,twilight,dimming*day);
+  vec3 penumbra=mix(daylight,twilight,dimming*day);
+  // Apply a narrow, darker core only where the solar disc is almost entirely covered.
+  float umbra=smoothstep(0.975,0.9998,blocked)*smoothstep(-0.008,0.055,altitude);
+  return mix(penumbra,vec3(0.0018,0.0032,0.0070),umbra*0.92);
 }`;
 
 const lunarGLSL = diskGLSL + `
@@ -77,17 +88,32 @@ vec3 lunarLight() {
   return vec3(1.0-blocked)+copper*blocked*blocked;
 }`;
 
-export function createEarthShadow(orrery) {
+export function createEarthShadow(orrery,anisotropy=1) {
   const earth=orrery.bodies.earth.mesh;
-  const uniforms={uNightMap:{value:null},uCityLights:{value:0},uSupermoon:{value:0},uSupermoonSite:{value:new THREE.Vector3()},uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()},uEarthGAST:{value:0}};
+  const textureLoader=new THREE.TextureLoader();
+  const uniforms={uIrelandDayMap:{value:null},uIrelandNightMap:{value:null},uIrelandDay:{value:0},uIrelandNight:{value:0},uNightMap:{value:null},uCityLights:{value:0},uSupermoon:{value:0},uSupermoonSite:{value:new THREE.Vector3()},uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()},uEarthGAST:{value:0}};
   earth.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
     shader.vertexShader='varying vec2 vEclipseUV;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvEclipseUV=uv;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-    if (uCityLights>0.0) totalEmissiveRadiance+=texture2D(uNightMap,vEclipseUV).rgb*nightFactor*uCityLights;`);
+    if (uCityLights>0.0) {
+      vec3 lamps=texture2D(uNightMap,vEclipseUV).rgb;
+      if(uIrelandNight>0.0) {
+        vec3 detail=irelandDetailUV();
+        float radiance=texture2D(uIrelandNightMap,detail.xy).r;
+        float signal=smoothstep(0.009,0.60,radiance);
+        lamps=mix(lamps,vec3(1.0,0.79,0.53)*signal,detail.z*uIrelandNight);
+      }
+      totalEmissiveRadiance+=lamps*nightFactor*uCityLights;
+    }`);
     shader.fragmentShader=shadowGLSL+'\n'+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb *= solarLight();');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    if(uIrelandDay>0.0) {
+      vec3 detail=irelandDetailUV();
+      diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(uIrelandDayMap,detail.xy).rgb*1.15,detail.z*uIrelandDay);
+    }
+    diffuseColor.rgb *= solarLight();`);
     // Composite the visibility tint over the finished globe shader. The shadow,
     // surface texture and city lights remain in the base color.
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -95,7 +121,7 @@ export function createEarthShadow(orrery) {
     outgoingLight=mix(outgoingLight,vec3(0.88,0.78,0.62),0.85*moonSite);
     #include <opaque_fragment>`);
   };
-  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v5';
+  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v6';
   earth.material.needsUpdate=true;
   const lunar=orrery.bodies.moon.mesh.material;
   const lunarUniforms={uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()}};
@@ -149,5 +175,29 @@ export function createEarthShadow(orrery) {
       new THREE.Vector3(0,1,0),-uniforms.uEarthGAST.value
     ).applyQuaternion(earth.quaternion);
   }
-  return {update,direction,partialDirection,center:()=>shadowCenter(state),get state(){return state;},uniforms};
+  const eye=new THREE.Vector3(), earthCenter=new THREE.Vector3();
+  let dayRequested=false,nightRequested=false;
+  function loadDetail(kind,map,ready) {
+    textureLoader.load(new URL(`./vendor/ireland-${kind}.webp`,import.meta.url).href,texture=>{
+      texture.colorSpace=THREE.SRGBColorSpace;
+      texture.anisotropy=anisotropy;
+      map.value=texture;
+      ready.value=1;
+    });
+  }
+  function updateDetail(camera) {
+    if(dayRequested&&nightRequested)return;
+    earth.getWorldPosition(earthCenter);
+    eye.copy(camera.position).sub(earthCenter);
+    if(eye.length()>earth.scale.x*5 || eye.normalize().dot(direction(53.35,-8))<0.8)return;
+    if(!dayRequested){
+      dayRequested=true;
+      loadDetail('day',uniforms.uIrelandDayMap,uniforms.uIrelandDay);
+    }
+    if(!nightRequested&&uniforms.uCityLights.value>0){
+      nightRequested=true;
+      loadDetail('night',uniforms.uIrelandNightMap,uniforms.uIrelandNight);
+    }
+  }
+  return {update,updateDetail,direction,partialDirection,center:()=>shadowCenter(state),get state(){return state;},uniforms};
 }
