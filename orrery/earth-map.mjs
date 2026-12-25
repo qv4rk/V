@@ -37,7 +37,7 @@ export function hybridURL(key,latitude,longitude,city=false) {
   return url;
 }
 
-export function mountEarthMap(dialog, setup, setupButton, allowSetup=false) {
+export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, caveLayerEnabled=()=>false) {
   const title = dialog.querySelector('h2');
   const satellite = dialog.querySelector('[data-imagery]');
   const streets = dialog.querySelector('[data-map]');
@@ -50,7 +50,12 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false) {
   const storageKey='feisttech.hybrid-key';
   let key='';
   try{key=sessionStorage.getItem(storageKey)||'';}catch{}
-  let links, view, useHybrid;
+  const caveButton=dialog.querySelector('[data-cave-list]');
+  const cavePanel=dialog.querySelector('#map-cave-panel');
+  const caveFilter=dialog.querySelector('#map-cave-filter');
+  const caveStatus=dialog.querySelector('#map-cave-status');
+  const caveResults=dialog.querySelector('#map-cave-results');
+  let links, view, useHybrid, satelliteSelected=false, caves, caveRequest=0;
   function configure(value){
     key=value;
     try{
@@ -74,6 +79,7 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false) {
   setupButton.onclick=()=>setup.showModal();
   function select(useSatellite) {
     if (!links) return;
+    satelliteSelected=useSatellite;
     satelliteButton.setAttribute('aria-pressed',useSatellite);
     streetButton.setAttribute('aria-pressed',!useSatellite);
     satellite.hidden = !useSatellite;
@@ -99,17 +105,78 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false) {
     select(true);
   };
   const clearMaps = () => { satellite.removeAttribute('src'); streets.removeAttribute('src'); };
-  dialog.addEventListener('close', () => { if (!dialog.open) clearMaps(); });
-  return (latitude, longitude, name = 'Earth map', city = false) => {
-    links = mapLinks(latitude, longitude, city);
+  function center(latitude,longitude,name,city) {
+    links=mapLinks(latitude,longitude,city);
     view=[latitude,longitude,city];
-    useHybrid=!!key;
-    title.textContent = name;
-    satellite.title = `Satellite imagery near ${name}`;
-    streets.title = `OpenStreetMap near ${name}`;
-    note.hidden = !links.clipped;
+    title.textContent=name;
+    satellite.title=`Satellite imagery near ${name}`;
+    streets.title=`OpenStreetMap near ${name}`;
+    note.hidden=!links.clipped;
     clearMaps();
-    if (!dialog.open) dialog.showModal();
+  }
+  function closeCaveList() {
+    caveRequest++;
+    cavePanel.hidden=true;
+    caveFilter.value='';
+    caveButton.setAttribute('aria-expanded','false');
+  }
+  function renderCaves() {
+    if(!caves||!view)return;
+    const query=caveFilter.value.trim().toLocaleLowerCase();
+    const [lat,lon]=view;
+    const lonScale=Math.cos(lat*Math.PI/180);
+    const distance=cave=>(cave.latitude-lat)**2+((cave.longitude-lon)*lonScale)**2;
+    const matches=caves.filter(cave=>cave.label.toLocaleLowerCase().includes(query)).sort((a,b)=>distance(a)-distance(b));
+    const rows=document.createDocumentFragment();
+    for(const cave of matches){
+      const row=document.createElement('li');
+      const button=document.createElement('button');
+      const dot=document.createElement('span');
+      button.type='button';
+      dot.className=cave.hasPhoto?'cave-dot photo':'cave-dot';
+      dot.setAttribute('aria-hidden','true');
+      if(cave.hasPhoto)button.setAttribute('aria-label',`${cave.label}, photo available`);
+      button.append(dot,cave.label);
+      button.onclick=()=>{
+        center(cave.latitude,cave.longitude,cave.label,false);
+        select(satelliteSelected);
+        closeCaveList();
+        caveButton.focus();
+      };
+      row.append(button);
+      rows.append(row);
+    }
+    caveResults.replaceChildren(rows);
+    caveResults.scrollTop=0;
+    caveStatus.textContent=matches.length ? `${matches.length} ${matches.length===1?'cave':'caves'} · nearest first` : 'No caves match your search.';
+  }
+  caveFilter.oninput=renderCaves;
+  caveButton.onclick=async()=>{
+    if(!cavePanel.hidden){closeCaveList();return;}
+    cavePanel.hidden=false;
+    caveButton.setAttribute('aria-expanded','true');
+    const request=++caveRequest;
+    if(!caves){
+      caveStatus.textContent='Loading Ireland caves…';
+      try{
+        const {loadIrelandCaves}=await import('./caves/ireland.mjs?v=cave-list1');
+        caves=await loadIrelandCaves();
+      }catch{
+        if(request===caveRequest)caveStatus.textContent='Could not load caves. Close and reopen the list to retry.';
+        return;
+      }
+    }
+    if(request===caveRequest)renderCaves();
+  };
+  dialog.addEventListener('close', () => {
+    if(!dialog.open){clearMaps();closeCaveList();}
+  });
+  return (latitude, longitude, name = 'Earth map', city = false) => {
+    useHybrid=!!key;
+    center(latitude,longitude,name,city);
+    closeCaveList();
+    caveButton.hidden=!(caveLayerEnabled() || (latitude>=51.35 && latitude<=55.5 && longitude>=-10.7 && longitude<=-5.4));
+    if(!dialog.open)dialog.showModal();
     select(false);
   };
 }

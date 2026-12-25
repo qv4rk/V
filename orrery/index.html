@@ -112,6 +112,15 @@
     #earth-map iframe {display:block;width:100%;flex:1;min-height:0;border:0;background:#242031}
     #earth-map [aria-pressed="true"] {border-color:#ceb3f6;color:#e8d6ff}
     #earth-map iframe[hidden] {display:none}
+    #map-cave-panel {border-block:1px solid #aa93bf48;background:#191625;padding:8px 12px;font:14px/1.4 system-ui}
+    #map-cave-filter {box-sizing:border-box;width:100%;padding:7px 9px;border:1px solid #aa93bf79;border-radius:5px;background:#100e19;color:inherit;font:inherit}
+    #map-cave-results {list-style:none;overflow:auto;overscroll-behavior:contain;max-height:min(27dvh,240px);margin:6px 0 0;padding:0}
+    #map-cave-results button {width:100%;min-height:38px;display:flex;align-items:center;gap:9px;padding:6px 8px;border:0;border-bottom:1px solid #aa93bf30;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+    #map-cave-results button:is(:hover,:focus-visible) {background:#302644}
+    #map-cave-results .cave-dot {width:7px;height:7px;border-radius:50%;flex:none;background:#d4a9ef}
+    #map-cave-results .cave-dot.photo {background:#f7c470}
+    #map-cave-status {display:block;margin-top:4px;color:#d8cde4}
+    @media(max-width:760px){#earth-map header{gap:5px;padding:7px 8px}#earth-map header button{padding-inline:6px}}
     #earth-map p {margin:0;padding:4px 12px;font:13px system-ui}
     @keyframes earth-map-reveal {from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
     @media(prefers-reduced-motion:reduce){#earth-map[open]{animation:none}}
@@ -192,10 +201,16 @@
       <h2 id="earth-map-title">Earth map</h2>
       <button type="button" class="ghost" data-satellite aria-pressed="true">Satellite</button>
       <button type="button" class="ghost" data-streets aria-pressed="false">Street map</button>
+      <button type="button" class="ghost" data-cave-list aria-expanded="false" aria-controls="map-cave-panel" hidden>Ireland caves</button>
       <button type="button" class="ghost" data-imagery-source hidden>Use Esri imagery</button>
       <a target="_blank" rel="noopener">Open full map</a>
       <form method="dialog"><button type="submit" class="ghost" autofocus>Back to globe</button></form>
     </header>
+    <section id="map-cave-panel" aria-label="Ireland cave locations" hidden>
+      <input type="search" id="map-cave-filter" aria-label="Find an Ireland cave" placeholder="Search caves">
+      <output id="map-cave-status" aria-live="polite"></output>
+      <ul id="map-cave-results" aria-label="Caves nearest this map"></ul>
+    </section>
     <p data-polar-limit hidden>The map stops at 85° latitude. Showing the nearest mapped latitude.</p>
     <p data-hybrid-credit hidden><a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">© MapTiler</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
     <iframe data-imagery referrerpolicy="no-referrer"></iframe>
@@ -453,7 +468,7 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
-    import { mountEarthMap } from './earth-map.mjs?v=controls2';
+    import { mountEarthMap } from './earth-map.mjs?v=cave-list1';
     import { mountShareView, readSharedView } from './share-view.mjs';
     import { bindCameraTouch } from './camera-touch.mjs?v=earth2';
     import { createSmallBodies } from './small-bodies.mjs';
@@ -887,7 +902,7 @@
 
       const panel = $('panel-orrery');
       const mapDialog = $('earth-map');
-      const showEarthMap = mountEarthMap(mapDialog,$('map-provider'),$('map-provider-button'),q.get('maptiler')==='setup');
+      const showEarthMap = mountEarthMap(mapDialog,$('map-provider'),$('map-provider-button'),q.get('maptiler')==='setup',()=>$('caves').checked);
       let experiment, active = false, saved;
       let birth, birthState, request=0;
       let earthLayers, layerModule;
@@ -939,7 +954,7 @@
         }
         status.textContent='Loading Ireland caves…';
         try {
-          if(!caves) cavesLoading??=import('./caves/ireland.mjs?v=controls2').then(({mountCaves})=>mountCaves({
+          if(!caves) cavesLoading??=import('./caves/ireland.mjs?v=cave-list1').then(({mountCaves})=>mountCaves({
             earth:orrery.bodies.earth.mesh, camera, canvas, select:$('cave-select'),
             card:$('cave-card'), frame:frameIreland, openMap:openEarthMap, pixelRatio:renderer.getPixelRatio()
           })).finally(()=>{cavesLoading=null;});

@@ -20,22 +20,39 @@ async function read(name) {
   return (await response.json()).features;
 }
 
-export async function mountCaves({earth, camera, canvas, select, card, frame, openMap, pixelRatio}) {
-  const [raw, enriched] = await Promise.all([
+let irelandData;
+export function loadIrelandCaves() {
+  irelandData ??= Promise.all([
     read('./ireland_caves_osm.geojson'), read('./ireland_caves_enriched.geojson')
-  ]);
-  const annotations = new Map(enriched.map(({properties}) => [properties.source_id, properties]));
-  const caves = [...new Map(raw.filter(row => !outsideIreland.has(row.properties.source_id))
-    .map(row => [row.properties.source_id, row])).values()].map(({geometry, properties}) => {
-    const [longitude, latitude] = geometry.coordinates;
-    const lon = T.MathUtils.degToRad(longitude), lat = T.MathUtils.degToRad(latitude);
-    const point = new T.Vector3(Math.cos(lat)*Math.cos(lon), Math.sin(lat), -Math.cos(lat)*Math.sin(lon));
-    return {...properties, ...annotations.get(properties.source_id), latitude, longitude, point};
-  });
+  ]).then(([raw,enriched])=>{
+    const annotations=new Map(enriched.map(({properties})=>[properties.source_id,properties]));
+    const rows=new Map(raw.filter(row=>!outsideIreland.has(row.properties.source_id))
+      .map(row=>[row.properties.source_id,row]));
+    const caves=[...rows.values()].map(({geometry,properties})=>{
+      const [longitude,latitude]=geometry.coordinates;
+      const lon=T.MathUtils.degToRad(longitude),lat=T.MathUtils.degToRad(latitude);
+      const point=new T.Vector3(Math.cos(lat)*Math.cos(lon),Math.sin(lat),-Math.cos(lat)*Math.sin(lon));
+      const cave={...properties,...annotations.get(properties.source_id),latitude,longitude,point};
+      return {...cave,hasPhoto:cave.images?.some(usablePhoto)??false};
+    });
+    const counts=new Map();
+    for(const cave of caves)if(cave.name)counts.set(cave.name,(counts.get(cave.name)??0)+1);
+    for(const cave of caves){
+      const name=cave.name||'Unnamed cave entrance';
+      const coordinates=`${cave.latitude.toFixed(4)}, ${cave.longitude.toFixed(4)}`;
+      cave.label=!cave.name||counts.get(cave.name)>1 ? `${name} (${coordinates})` : name;
+    }
+    return caves;
+  }).catch(error=>{irelandData=null;throw error;});
+  return irelandData;
+}
+
+export async function mountCaves({earth, camera, canvas, select, card, frame, openMap, pixelRatio}) {
+  const caves=await loadIrelandCaves();
 
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.Float32BufferAttribute(caves.flatMap(cave => cave.point.clone().multiplyScalar(1.001).toArray()), 3));
-  geometry.setAttribute('featured', new T.Float32BufferAttribute(caves.map(cave => Number(cave.images?.some(usablePhoto) || false)), 1));
+  geometry.setAttribute('featured', new T.Float32BufferAttribute(caves.map(cave => Number(cave.hasPhoto)), 1));
   const material = new T.ShaderMaterial({
     uniforms: {size: {value: 3.5 * pixelRatio}},
     vertexShader: `
@@ -71,12 +88,7 @@ export async function mountCaves({earth, camera, canvas, select, card, frame, op
 
   const named = caves.map((cave, index) => ({cave, index})).filter(({cave}) => cave.name)
     .sort((a,b) => a.cave.name.localeCompare(b.cave.name, 'en'));
-  const counts = new Map();
-  for (const {cave} of named) counts.set(cave.name, (counts.get(cave.name) ?? 0) + 1);
-  for (const {cave, index} of named) {
-    const label = counts.get(cave.name) > 1 ? `${cave.name} (${cave.latitude.toFixed(4)}, ${cave.longitude.toFixed(4)})` : cave.name;
-    select.add(new Option(label, String(index)));
-  }
+  for(const {cave,index} of named)select.add(new Option(cave.label,String(index)));
 
   const title = card.querySelector('h2');
   const summary = card.querySelector('p');
