@@ -37,7 +37,7 @@ export async function mountCaves({earth, camera, canvas, select, card, frame, op
   geometry.setAttribute('position', new T.Float32BufferAttribute(caves.flatMap(cave => cave.point.clone().multiplyScalar(1.001).toArray()), 3));
   geometry.setAttribute('featured', new T.Float32BufferAttribute(caves.map(cave => Number(cave.images?.some(usablePhoto) || false)), 1));
   const material = new T.ShaderMaterial({
-    uniforms: {size: {value: 6 * pixelRatio}},
+    uniforms: {size: {value: 3.5 * pixelRatio}},
     vertexShader: `
       uniform float size;
       attribute float featured;
@@ -46,7 +46,7 @@ export async function mountCaves({earth, camera, canvas, select, card, frame, op
       #include <logdepthbuf_pars_vertex>
       void main(){
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = size;
+        gl_PointSize = size * mix(1.0, 1.23, featured);
         photoDot = featured;
         #include <logdepthbuf_vertex>
       }`,
@@ -126,6 +126,7 @@ export async function mountCaves({earth, camera, canvas, select, card, frame, op
   const eye = new T.Vector3(), projected = new T.Vector3();
   return {
     get selection(){return card.hidden ? null : current?.source_id;},
+    clearSelection(){card.hidden=true;select.value='';},
     select(id, center=false){
       const index=caves.findIndex(cave=>cave.source_id===id);
       if(index<0)return false;

@@ -204,7 +204,7 @@
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
   </header>
-  <nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><a href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
+  <nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><button id="map-provider-button" type="button" hidden>Set up MapTiler</button><a href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
   <p id="boot-error" class="boot-error" hidden></p>
 
   <aside id="panel-orrery" class="panel panel-orrery">
@@ -265,7 +265,7 @@
         <output aria-live="polite" id="layer-status"></output>
       </details>
       <details id="camera-gestures"><summary>Camera gestures</summary>
-      <p>Drag to orbit. Pinch around a body to zoom toward it. Drag three fingers to pan or twist three to roll. Lift all fingers before changing gestures. Tap to identify a body. Double-tap to center it.</p>
+      <p>Drag to orbit. Pinch around a body to zoom toward it. Drag three fingers to pan or twist three to roll. Tap to identify a body. Double-tap to center it.</p>
       <button id="level-camera">Level camera</button></details>
       <div class="row">
         <button type="button" id="scale" class="primary">Show true scale</button>
@@ -453,9 +453,9 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
-    import { mountEarthMap } from './earth-map.mjs?v=hybrid1';
+    import { mountEarthMap } from './earth-map.mjs?v=controls2';
     import { mountShareView, readSharedView } from './share-view.mjs';
-    import { bindCameraTouch } from './camera-touch.mjs';
+    import { bindCameraTouch } from './camera-touch.mjs?v=earth2';
     import { createSmallBodies } from './small-bodies.mjs';
     import { createEarthShadow } from './earth-shadow.mjs?v=supermoon3';
     import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs?v=share1';
@@ -887,7 +887,7 @@
 
       const panel = $('panel-orrery');
       const mapDialog = $('earth-map');
-      const showEarthMap = mountEarthMap(mapDialog,$('map-provider'),q.get('maptiler')==='setup');
+      const showEarthMap = mountEarthMap(mapDialog,$('map-provider'),$('map-provider-button'),q.get('maptiler')==='setup');
       let experiment, active = false, saved;
       let birth, birthState, request=0;
       let earthLayers, layerModule;
@@ -916,14 +916,20 @@
         }
       }
       let caves, cavesLoading;
-      function frameIreland(lat=53.45, lon=-7.9) {
+      function frameIreland(lat=53.35, lon=-8.0) {
+        const center=bodyPosition('earth'), radius=bodyRadius('earth');
+        const ratio=camera.position.distanceTo(center)/radius;
+        const close=focus==='earth' && ratio>1 && ratio<1.5;
+        const distance=radius*(close ? ratio : innerWidth<=760 ? 1.22 : 1.16);
+        const fov=close ? camera.fov : 45;
+        recentZoom=null;
         travel('earth','orbit');
-        frameFocus();
-        const distance = bodyRadius('earth') * Math.max(3.3, 2.5 / camera.aspect);
-        camera.position.copy(bodyPosition('earth')).addScaledVector(earthShadow.direction(lat, lon), distance);
+        setFov(fov);
+        controls.target.copy(center);
+        camera.position.copy(center).addScaledVector(earthShadow.direction(lat,lon),distance);
         controls.update();
       }
-      $('frame-ireland').onclick=()=>frameIreland();
+      $('frame-ireland').onclick=()=>{caves?.clearSelection();frameIreland();};
       $('caves').onchange=async()=>{
         const input=$('caves'), status=$('layer-status'), tools=$('cave-tools');
         if(!input.checked){
@@ -933,7 +939,7 @@
         }
         status.textContent='Loading Ireland caves…';
         try {
-          if(!caves) cavesLoading??=import('./caves/ireland.mjs?v=map1').then(({mountCaves})=>mountCaves({
+          if(!caves) cavesLoading??=import('./caves/ireland.mjs?v=controls2').then(({mountCaves})=>mountCaves({
             earth:orrery.bodies.earth.mesh, camera, canvas, select:$('cave-select'),
             card:$('cave-card'), frame:frameIreland, openMap:openEarthMap, pixelRatio:renderer.getPixelRatio()
           })).finally(()=>{cavesLoading=null;});
@@ -968,15 +974,19 @@
       const identifier=$('body-ident');
       const raycaster=new THREE.Raycaster();
       const mapButton = $('map-spot'), mapHint = $('map-hint');
-      const mapDirection = new THREE.Vector3(), mapPointers = new Set();
+      const mapDirection = new THREE.Vector3();
+      const mapZoomDistance=1.043;
       let pickingMap = false, recentZoom = null, mapRearmAt = 0, mapHandoffPending = false;
-      function globeLocation(at) {
+      function globeHit(at) {
         if (at) raycaster.setFromCamera({
           x:2*at.x/innerWidth-1, y:1-2*at.y/innerHeight
         },camera);
         else raycaster.ray.set(camera.position,camera.getWorldDirection(mapDirection));
-        const hit = raycaster.intersectObject(orrery.bodies.earth.mesh,false)[0];
-        return hit?.uv ? [(hit.uv.y-.5)*180,(hit.uv.x-.5)*360] : null;
+        return raycaster.intersectObject(orrery.bodies.earth.mesh,false)[0];
+      }
+      function globeLocation(at) {
+        const uv=globeHit(at)?.uv;
+        return uv ? [(uv.y-.5)*180,(uv.x-.5)*360] : null;
       }
       function setMapPick(on) {
         pickingMap = on;
@@ -1010,21 +1020,26 @@
         }
         if(e.deltaY>0) recentZoom = null;
       },{passive:true,capture:true});
-      canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch') mapPointers.add(e.pointerId);});
-      canvas.addEventListener('pointermove',e=>{
-        if(mapPointers.size===2 && mapPointers.has(e.pointerId)) recentZoom={until:performance.now()+450};
-      });
-      for(const event of ['pointerup','pointercancel','lostpointercapture'])
-        canvas.addEventListener(event,e=>mapPointers.delete(e.pointerId));
+      function touchMapZoom(point,zoomingIn=true) {
+        if(!point){
+          if(recentZoom?.touch)recentZoom={...recentZoom,touch:false,until:performance.now()+500};
+          return;
+        }
+        if(!zoomingIn){recentZoom=null;return;}
+        camera.updateMatrixWorld();
+        const site=globeLocation(point)||globeLocation();
+        recentZoom=site ? {touch:true,at:point,site,until:Infinity} : null;
+      }
       function handOffMap(previous,current) {
-        const now = performance.now();
-        if (!recentZoom || now>recentZoom.until || now<mapRearmAt || mapDialog.open ||
-          mapHandoffPending || current>1.52 || current>=previous-.0001) return;
-        const site=current>1 ? ((recentZoom.at && globeLocation(recentZoom.at)) || globeLocation() || recentZoom.site) : recentZoom.site;
+        const now=performance.now();
+        if(!recentZoom||recentZoom.touch||now>recentZoom.until||now<mapRearmAt||mapDialog.open||
+          mapHandoffPending||current>mapZoomDistance||
+          (current>=previous-.0001&&!recentZoom.site))return;
+        const site=current>1 ? ((recentZoom.at&&globeLocation(recentZoom.at))||globeLocation()||recentZoom.site) : recentZoom.site;
         if(!site)return;
         if(current<=1){
           const center=bodyPosition('earth');
-          camera.position.copy(center).addScaledVector(earthShadow.direction(...site),bodyRadius('earth')*1.52);
+          camera.position.copy(center).addScaledVector(earthShadow.direction(...site),bodyRadius('earth')*mapZoomDistance);
           controls.target.copy(center);
           controls.update();
         }
@@ -1095,7 +1110,9 @@
             const dist=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
             const direct=picked && (picked.toLowerCase()===id || (id==='oumuamua'&&picked==='ʻOumuamua'));
             if(direct||dist<nearest){
-              hit={id,position,radius:bodyRadius(id)};nearest=dist;
+              hit={id,position,radius:bodyRadius(id)};
+              if(direct&&id==='earth')hit.surface=globeHit({x,y})?.point;
+              nearest=dist;
               if(direct)break;
             }
           }
@@ -1108,7 +1125,7 @@
         return hit;
       }
       bindCameraTouch(canvas,camera,controls,identify,zoomAnchor,
-        ()=>!active&&focus&&framing==='orbit'?bodyPosition(focus):null);
+        ()=>!active&&focus&&framing==='orbit'?bodyPosition(focus):null,touchMapZoom);
       function linkMode(name){
         const url=new URL(location.href);
         if(name) url.searchParams.set('tool',name);
@@ -1330,6 +1347,10 @@
           controls.target.add(delta);
           lastFocusPos.copy(p);
         }
+        const earthDistance=camera.position.distanceTo(bodyPosition('earth'))/bodyRadius('earth');
+        const nearEarth=focus==='earth' || earthDistance<2;
+        controls.rotateSpeed=nearEarth ? THREE.MathUtils.clamp((earthDistance-1)*1.8,.045,1) : 1;
+        controls.zoomSpeed=nearEarth ? THREE.MathUtils.clamp((earthDistance-1)*9,.45,1) : 1;
         controls.update();
         const small=innerWidth<=760,closed=panel.classList.contains('collapsed');
         const offsetX=!small&&!closed?-165:0,offsetY=small&&!closed?Math.round(innerHeight*.19):0;
@@ -1339,7 +1360,6 @@
         drawSky();
         earthLayers?.tick(dt,camera);
         renderer.render(scene, camera);
-        const earthDistance=camera.position.distanceTo(bodyPosition('earth'))/bodyRadius('earth');
         handOffMap(previousEarthDistance,earthDistance);
         previousEarthDistance=earthDistance;
       });

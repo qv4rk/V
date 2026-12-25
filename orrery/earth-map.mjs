@@ -37,7 +37,7 @@ export function hybridURL(key,latitude,longitude,city=false) {
   return url;
 }
 
-export function mountEarthMap(dialog, setup, showSetup=false) {
+export function mountEarthMap(dialog, setup, setupButton, allowSetup=false) {
   const title = dialog.querySelector('h2');
   const satellite = dialog.querySelector('[data-imagery]');
   const streets = dialog.querySelector('[data-map]');
@@ -70,7 +70,8 @@ export function mountEarthMap(dialog, setup, showSetup=false) {
     if(value)configure(value);
   };
   setup.querySelector('[data-use-esri]').onclick=()=>configure('');
-  if(showSetup)setup.showModal();
+  setupButton.hidden=!allowSetup;
+  setupButton.onclick=()=>setup.showModal();
   function select(useSatellite) {
     if (!links) return;
     satelliteButton.setAttribute('aria-pressed',useSatellite);
@@ -109,6 +110,6 @@ export function mountEarthMap(dialog, setup, showSetup=false) {
     note.hidden = !links.clipped;
     clearMaps();
     if (!dialog.open) dialog.showModal();
-    select(true);
+    select(false);
   };
 }
