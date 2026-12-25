@@ -41,6 +41,7 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
   const title = dialog.querySelector('h2');
   const satellite = dialog.querySelector('[data-imagery]');
   const streets = dialog.querySelector('[data-map]');
+  const streetCanvas=dialog.querySelector('#street-cave-map');
   const satelliteButton = dialog.querySelector('[data-satellite]');
   const streetButton = dialog.querySelector('[data-streets]');
   const sourceButton=dialog.querySelector('[data-imagery-source]');
@@ -55,7 +56,10 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
   const caveFilter=dialog.querySelector('#map-cave-filter');
   const caveStatus=dialog.querySelector('#map-cave-status');
   const caveResults=dialog.querySelector('#map-cave-results');
-  let links, view, useHybrid, satelliteSelected=false, caves, caveRequest=0;
+  let links,view,useHybrid,satelliteSelected=false,caves,caveRequest=0;
+  let streetMap,streetLoading,streetVersion=0,streetCentered=false;
+  let withCaves=false,locationName='',regional=false,caveId=null;
+  const nearIreland=(lat,lon)=>lat>=51.35&&lat<=55.5&&lon>=-10.7&&lon<=-5.4;
   function configure(value){
     key=value;
     try{
@@ -77,13 +81,38 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
   setup.querySelector('[data-use-esri]').onclick=()=>configure('');
   setupButton.hidden=!allowSetup;
   setupButton.onclick=()=>setup.showModal();
+  async function showCaveStreetMap() {
+    const version=++streetVersion;
+    streetCanvas.hidden=false;
+    streets.hidden=true;
+    try{
+      if(!streetMap){
+        streetLoading??=import('./caves/street-map.mjs?v=youghal1')
+          .then(({mountCaveStreetMap})=>mountCaveStreetMap(streetCanvas))
+          .finally(()=>{streetLoading=null;});
+        streetMap=await streetLoading;
+      }
+      if(version!==streetVersion||!dialog.open)return;
+      if(!streetCentered){
+        streetMap.center(view[0],view[1],{city:view[2],regional,caveId,label:locationName});
+        streetCentered=true;
+      }else streetMap.refresh();
+    }catch{
+      if(version!==streetVersion||!dialog.open)return;
+      streetCanvas.hidden=true;
+      streets.hidden=false;
+      streets.src=links.embed.href;
+    }
+  }
   function select(useSatellite) {
     if (!links) return;
     satelliteSelected=useSatellite;
+    streetVersion++;
+    streetCanvas.hidden=true;
     satelliteButton.setAttribute('aria-pressed',useSatellite);
     streetButton.setAttribute('aria-pressed',!useSatellite);
     satellite.hidden = !useSatellite;
-    streets.hidden = useSatellite;
+    streets.hidden = useSatellite||withCaves;
     const hybrid=useSatellite && useHybrid;
     const hybridMap=hybrid ? hybridURL(key,...view) : null;
     link.href = (useSatellite ? (hybridMap||links.satelliteFull) : links.full).href;
@@ -91,6 +120,10 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
     credit.hidden=!hybrid;
     sourceButton.hidden=!key || !useSatellite;
     sourceButton.textContent=hybrid?'Use Esri imagery':'Use Satellite Hybrid';
+    if(!useSatellite&&withCaves){
+      showCaveStreetMap();
+      return;
+    }
     const frame = useSatellite ? satellite : streets;
     if (!frame.hasAttribute('src')){
       frame.referrerPolicy=hybrid?'origin':'no-referrer';
@@ -105,9 +138,13 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
     select(true);
   };
   const clearMaps = () => { satellite.removeAttribute('src'); streets.removeAttribute('src'); };
-  function center(latitude,longitude,name,city) {
+  function center(latitude,longitude,name,city,area=false,id=null) {
     links=mapLinks(latitude,longitude,city);
     view=[latitude,longitude,city];
+    regional=area;
+    caveId=id;
+    locationName=name;
+    streetCentered=false;
     title.textContent=name;
     satellite.title=`Satellite imagery near ${name}`;
     streets.title=`OpenStreetMap near ${name}`;
@@ -138,7 +175,7 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
       if(cave.hasPhoto)button.setAttribute('aria-label',`${cave.label}, photo available`);
       button.append(dot,cave.label);
       button.onclick=()=>{
-        center(cave.latitude,cave.longitude,cave.label,false);
+        center(cave.latitude,cave.longitude,cave.label,false,false,cave.source_id);
         select(satelliteSelected);
         closeCaveList();
         caveButton.focus();
@@ -169,13 +206,19 @@ export function mountEarthMap(dialog, setup, setupButton, allowSetup=false, cave
     if(request===caveRequest)renderCaves();
   };
   dialog.addEventListener('close', () => {
-    if(!dialog.open){clearMaps();closeCaveList();}
+    if(!dialog.open){
+      streetVersion++;
+      clearMaps();
+      closeCaveList();
+      streetCanvas.hidden=true;
+    }
   });
-  return (latitude, longitude, name = 'Earth map', city = false) => {
+  return (latitude, longitude, name = 'Earth map', city = false, area = false) => {
     useHybrid=!!key;
-    center(latitude,longitude,name,city);
+    withCaves=caveLayerEnabled()||nearIreland(latitude,longitude);
+    center(latitude,longitude,name,city,area);
     closeCaveList();
-    caveButton.hidden=!(caveLayerEnabled() || (latitude>=51.35 && latitude<=55.5 && longitude>=-10.7 && longitude<=-5.4));
+    caveButton.hidden=!withCaves;
     if(!dialog.open)dialog.showModal();
     select(false);
   };

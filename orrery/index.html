@@ -111,7 +111,12 @@
     #earth-map a {color:#dcc7f7}
     #earth-map iframe {display:block;width:100%;flex:1;min-height:0;border:0;background:#242031}
     #earth-map [aria-pressed="true"] {border-color:#ceb3f6;color:#e8d6ff}
-    #earth-map iframe[hidden] {display:none}
+    #earth-map iframe[hidden],#street-cave-map[hidden] {display:none}
+    #street-cave-map {flex:1;min-height:0;width:100%;background:#242031}
+    #street-cave-map .leaflet-popup-content a,#street-cave-map .leaflet-control-attribution a {color:#275b7e}
+    #street-cave-map .leaflet-control-attribution {color:#20251e}
+    #street-cave-map .leaflet-bar a {color:#242031}
+    #street-cave-map.leaflet-container {font-family:system-ui}
     #map-cave-panel {border-block:1px solid #aa93bf48;background:#191625;padding:8px 12px;font:14px/1.4 system-ui}
     #map-cave-filter {box-sizing:border-box;width:100%;padding:7px 9px;border:1px solid #aa93bf79;border-radius:5px;background:#100e19;color:inherit;font:inherit}
     #map-cave-results {list-style:none;overflow:auto;overscroll-behavior:contain;max-height:min(27dvh,240px);margin:6px 0 0;padding:0}
@@ -214,6 +219,7 @@
     <p data-polar-limit hidden>The map stops at 85° latitude. Showing the nearest mapped latitude.</p>
     <p data-hybrid-credit hidden><a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">© MapTiler</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
     <iframe data-imagery referrerpolicy="no-referrer"></iframe>
+    <div id="street-cave-map" aria-label="Street map with Ireland cave pins" hidden></div>
     <iframe data-map referrerpolicy="no-referrer" hidden></iframe>
   </dialog>
   <header class="top-bar">
@@ -468,7 +474,7 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
-    import { mountEarthMap } from './earth-map.mjs?v=cave-list1';
+    import { mountEarthMap } from './earth-map.mjs?v=youghal1';
     import { mountShareView, readSharedView } from './share-view.mjs';
     import { bindCameraTouch } from './camera-touch.mjs?v=earth2';
     import { createSmallBodies } from './small-bodies.mjs';
@@ -1010,12 +1016,12 @@
         mapHint.textContent = on ? 'Tap the spot you want to open on the map.' : '';
         canvas.style.cursor = on ? 'crosshair' : '';
       }
-      function openEarthMap(lat,lon,name,city=false) {
+      function openEarthMap(lat,lon,name,city=false,regional=false) {
         setMapPick(false);
         mapHandoffPending = false;
         recentZoom = null;
         pauseReplay();
-        showEarthMap(lat,lon,name,city);
+        showEarthMap(lat,lon,name,city,regional);
       }
       mapButton.onclick = () => {
         setMapPick(!pickingMap);
@@ -1342,6 +1348,13 @@
       });
       else if (q.get('tool') === 'birth') $('birth-open').click();
       else if (q.get('tool') === 'sculpt') switchMode(true);
+      else if(q.get('map')==='youghal'){
+        $('earth-layers').open=true;
+        restoreCaves(null,false).then(()=>{
+          frameIreland(51.9495,-7.8432);
+          openEarthMap(51.9495,-7.8432,'Youghal, County Cork',true,true);
+        });
+      }
 
       document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReplay()});
       const clock = new THREE.Clock();
