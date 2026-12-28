@@ -47,9 +47,11 @@ export function createSmallBodies(scene) {
   dot.name='ʻOumuamua';group.add(dot);
   return {
     has: id => id === 'oumuamua',
+    setVisible(value) { group.visible=value; },
     update(jd) { dot.position.copy(scenePoint(hyperbolicPosition(new Date((jd-2440587.5)*86400000)))); },
     position: () => dot.position.clone(),
     radius: () => .15,
     description: 'ʻOumuamua · donor two-body orbit approximation; marker is enlarged.'
   };
 }
+

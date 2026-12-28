@@ -1,0 +1,37 @@
+import * as T from 'three';
+import {epoch,legs,bands,durations} from './trajectory.mjs';
+const $=id=>document.getElementById(id);
+export function missionLayer({earth,go,frameGeo,camera,controls,bodyPosition,bodyRadius}){
+ const belts=new T.Group(),flight=new T.Group();earth.add(belts,flight);belts.visible=flight.visible=false;
+ for(const [i,[low,high]] of bands.entries()){
+  const tube=(high-low)/12756.274;
+  const ring=new T.Mesh(new T.TorusGeometry(1+low/6378.137+tube,tube,32,128),new T.MeshBasicMaterial({color:i?0x5cbdea:0xf5b860,transparent:true,opacity:.16,depthWrite:false}));
+  ring.rotation.x=Math.PI/2;ring.raycast=()=>{};belts.add(ring)
+ }
+ const lines=legs.map(rows=>{const line=new T.Line(new T.BufferGeometry().setFromPoints(rows.map(r=>new T.Vector3(...r.xyz))),new T.LineBasicMaterial({color:0xffedb7}));flight.add(line);return line});
+ const dot=new T.Mesh(new T.SphereGeometry(.14,16,12),new T.MeshBasicMaterial({color:0xff804c}));flight.add(dot);
+ function wide(lat,lon){
+  frameGeo(lat,lon);const center=bodyPosition('earth');
+  camera.position.sub(center).setLength(bodyRadius('earth')*Math.max(30,29/camera.aspect)).add(center);controls.update();
+ }
+ function jump(i){
+  const rows=legs[i],t=rows[0].t;
+  $('apollo').checked=$('belts').checked=true;go(epoch+t/86400);
+  const p=rows[Math.floor(rows.length/2)].xyz;
+  wide(Math.atan2(p[1],Math.hypot(p[0],p[2]))*180/Math.PI,Math.atan2(-p[2],p[0])*180/Math.PI);
+  $('speed').value='0.020833333333333332';
+ }
+ for(const [label,action] of [['Launch site',()=>{go(epoch);frameGeo(28.6084,-80.6043)}],['Outbound',()=>jump(0)],['Return',()=>jump(1)],['View belts',()=>{$('belts').checked=true;wide(32,-65)}]]){
+  const b=document.createElement('button');b.textContent=label;b.onclick=action;$('legs').append(b)
+ }
+ $('duration').textContent='Approx. minutes in altitude bands (inner / outer) · Outbound '+durations[0].join(' / ')+' · Return '+durations[1].join(' / ')+'.';
+ return {tick(jd,active){
+  belts.visible=$('belts').checked&&!active;
+  const t=(jd-epoch)*86400,i=legs.findIndex(rows=>t>=rows[0].t-.01&&t<=rows.at(-1).t+.01);
+  flight.visible=$('apollo').checked&&i>=0&&!active;
+  if(flight.visible){
+   lines.forEach((l,j)=>l.visible=j===i);const rows=legs[i],r=rows[Math.round((t-rows[0].t)/4)];dot.position.fromArray(r.xyz);
+   $('mission-info').textContent=(i?'Return':'Outbound')+' · '+Math.round(r.h).toLocaleString()+' km altitude · '+(bands.some(([a,b])=>r.h>=a&&r.h<=b)?'inside altitude band':'outside altitude bands');
+  }else if($('mission-info').textContent!=='Choose a leg, then press Play.')$('mission-info').textContent='Choose a leg, then press Play.';
+ }}
+}

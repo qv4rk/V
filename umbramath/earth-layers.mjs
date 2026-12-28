@@ -65,16 +65,23 @@ export function replay(s,source,clock){
   const geometry=new T.BufferGeometry(),buffer=new T.BufferAttribute(new Float32Array(records.length*3),3);
   geometry.setAttribute('position',buffer);
   const dots=new T.Points(geometry,new T.PointsMaterial({color:0xffdf9a,size:1.8,sizeAttenuation:false,transparent:true,opacity:.87,depthWrite:false}));
-  dots.frustumCulled=false;
-  let elapsed=0,wait=1;
-  dots.userData.step=dt=>{
-    elapsed=(elapsed+60*dt)%21600;
-    wait+=dt;
-    if(wait<.16)return;
-    wait=0;
-    const date=new Date(Date.UTC(2022,1,22,18)+1000*elapsed),gst=s.gstime(date);
+  dots.frustumCulled=false;geometry.setDrawRange(0,0);
+  const picker=document.getElementById('sat-pick');
+  picker?.replaceChildren(new Option('All tracked objects',''),...records.map(r=>new Option('NORAD '+r.satnum,r.satnum)));
+  let last='';
+  dots.userData.step=(dt,jd)=>{
+    const date=new Date(Math.round((jd-2440587.5)*86400000)),id=picker?.value||'';
+    const key=Math.floor(+date/1000)+id;
+    if(last===key)return;
+    last=key;
+    if(date.toISOString().slice(0,10)!=='2022-02-22'){
+      geometry.setDrawRange(0,0);
+      clock.textContent=+date<Date.parse('1957-10-04T19:28:34Z')?'0 artificial satellites · before Sputnik 1':'No orbital records for this date. Loaded coverage is 22 Feb 2022 UTC.';
+      return;
+    }
+    const gst=s.gstime(date);
     let count=0;
-    for(const r of records){
+    for(const r of records){if(id&&r.satnum!==id)continue;
       try{
         const p=s.propagate(r,date)?.position;
         if(!p||!Number.isFinite(p.x+p.y+p.z))continue;
@@ -119,10 +126,11 @@ export function mount(earth,uniforms,clock){
       if(objects[name])objects[name].visible=input.checked;
       if(name==='satellites')clock.hidden=!input.checked;
     },
-    tick(dt,camera){
+    tick(dt,camera,jd){
       const near=earth.getWorldPosition(new T.Vector3()).distanceTo(camera.position)<earth.scale.x*120;
       for(const obj of Object.values(objects))if(obj)obj.layers.mask=near?1:0;
-      if(near&&objects.satellites?.visible)objects.satellites.userData.step(dt);
+      if(near&&objects.satellites?.visible)objects.satellites.userData.step(dt,jd);
     }
   };
 }
+

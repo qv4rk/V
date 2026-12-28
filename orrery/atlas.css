@@ -1,0 +1,47 @@
+body.atlas #umbra-tools{width:min(390px,calc(100vw - 20px));padding:10px;max-height:calc(100dvh - 20px);background:#101a26fa;--accent:#f2cd8f}
+body.atlas #umbra-tools[data-skin=Bronze]{background:#271d16fa;--accent:#ffd589}
+body.atlas #umbra-tools[data-skin="High contrast"]{background:#000;--accent:#ffef64;border-color:white}
+body.atlas #umbra-tools[data-skin=Bronze] button{background:#4b3427}
+body.atlas #umbra-tools[data-skin="High contrast"] button{background:black;border-color:white;color:white}
+body.atlas #umbra-tools #gear{width:65px;height:65px;padding:0;border:0;background:none;overflow:hidden}
+#mechanism{width:130px;height:130px;position:relative;transform:scale(.5);transform-origin:top left}
+#mechanism .rotating-ring{animation:none}
+#common-clock{display:flex;gap:8px;align-items:center;margin:7px 0}
+#fields{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;min-width:0}
+body.atlas #fields>*{min-width:0;width:100%;font:14px system-ui;min-height:34px;padding:3px 4px;background:#172331;color:#fff;border:1px solid #496174;border-radius:6px;color-scheme:dark}
+#fields #when{grid-column:span 2}
+#main-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+body.atlas #main-actions button{font:500 14px/1.18 system-ui;min-height:41px;padding:4px 2px;letter-spacing:0;text-transform:none}
+body.atlas #main-actions button:nth-child(-n+3){color:var(--accent);border-color:#907955}
+body.atlas #main-actions button[aria-expanded=true]{background:var(--accent);color:#101822}
+#drawer-head{display:flex;align-items:center;justify-content:space-between;padding:7px 0;color:var(--accent)}
+#contents{overflow:auto;max-height:calc(100dvh - 405px);min-height:90px;overscroll-behavior:contain}
+#contents a{color:#b8e5ff}
+#contents :is(button,select,input){max-width:100%}
+#contents label{display:flex;align-items:center;gap:8px;min-height:36px}
+#contents input[type=checkbox]{width:19px;height:19px;accent-color:#9edafa;flex:none}
+#body-list{display:grid;grid-template-columns:1fr 1fr}
+#contents :is(p,output){font:14px/1.45 system-ui;display:block;margin:6px 0}
+#contents #panel-orrery .panel-head,#contents #panel-orrery:not([data-tool=observe]) #navigation,#contents #panel-orrery[data-tool=events-mode] #observations>:not(#events-panel),#contents #panel-orrery[data-tool=birth-open] #observations{display:none!important}
+#contents #panel-orrery .panel-body{display:block!important;max-height:none}
+#contents .umbra-bucket{display:grid;gap:4px}
+#legs{display:flex;gap:6px;flex-wrap:wrap}
+#street-direct{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px) and (min-height:501px){
+ body.atlas #umbra-tools{max-height:56dvh;width:calc(100vw - 16px);padding:7px}
+ body.atlas #main-actions button{font-size:13px;min-height:36px}
+ #contents{max-height:32dvh}
+ #umbra-tools:has(#drawer:not([hidden])) #main-actions{display:none}
+ #fields #when{font-size:13px}
+}
+@media(max-height:500px){body.atlas #umbra-tools{width:min(360px,47vw)}#contents{max-height:47dvh}#umbra-tools:has(#drawer:not([hidden])) #main-actions{display:none}}
+body.atlas #umbra-tools .panel-body label,body.atlas #contents label{line-height:1.35;white-space:normal}
+body.atlas #contents .umbra-bucket{display:grid;grid-template-columns:20px 11px minmax(80px,auto) minmax(35px,1fr) 34px;font-size:12px}
+body.atlas #umbra-tools #contents select{min-width:0}
+#contents #sat-pick{width:100%;margin:6px 0}
+#contents #desktop-shortcuts{display:block}
+#contents #earth-layers>summary,#contents #history-details>summary,#contents #umbra-details>summary{display:none}
+#contents #history-details,#contents #umbra-details{display:block}
+#contents #earth-layers>p:first-of-type{display:none}
+#contents #navigation{display:block}
+#umbra-tools #umbra-restore{font-size:13px}

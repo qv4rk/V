@@ -168,8 +168,218 @@
     }
   }
   </script>
-</head>
-<body>
+
+  <style>
+  .top-bar{display:none}
+  #umbra-tools{position:fixed;z-index:22;top:max(8px,env(safe-area-inset-top));left:12px;width:min(390px,calc(100vw - 24px));max-height:43dvh;overflow:auto;background:#101722f5;color:#ecf3f9;border:1px solid #40556a;border-radius:12px;padding:10px;box-sizing:border-box;font:14px/1.35 system-ui;box-shadow:0 5px 18px #0008}
+  #umbra-tools *{box-sizing:border-box}
+  #umbra-tools h1{font:600 17px system-ui;margin:0 0 7px}
+  #umbra-tools button,#umbra-tools select,#umbra-query{font:14px system-ui;color:#e8f2fa;background:#233142;border:1px solid #52677c;border-radius:6px;min-height:36px;padding:5px 8px}
+  #umbra-tools button{cursor:pointer}
+  #umbra-tools form{display:flex;gap:6px;margin:0 0 6px}
+  #umbra-query{min-width:0;flex:1}
+  #umbra-tools summary{cursor:pointer;padding:8px 2px;font-weight:600}
+  #umbra-status,#umbra-search-status{font:12px system-ui;margin:5px 0;color:#c6d6e5}
+  #umbra-places button{width:100%;text-align:left;margin:2px 0}
+  #umbra-tools .umbra-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  #umbra-block,#umbra-event{flex:1;min-width:0;max-width:100%}
+  .umbra-group{border-top:1px solid #33465b;padding:4px 0}
+  .umbra-group>button{font-size:12px!important;min-height:27px!important;width:100%;text-align:left;background:#182332!important}
+  .umbra-bucket{display:grid;grid-template-columns:20px 12px minmax(95px,auto) minmax(50px,1fr) 34px;gap:5px;align-items:center;color:#e8f2fa;font-size:12px;min-height:34px}
+  .umbra-bucket input[type=range]{width:100%;min-width:0;margin:0}
+  .umbra-bucket input[type=checkbox]{width:16px;height:16px;margin:0}
+  .umbra-swatch{width:10px;height:10px;border-radius:50%}
+  .umbra-bucket output{text-align:right;font-variant-numeric:tabular-nums}
+  #umbra-tools .stage-tag{position:static;gap:5px;flex-wrap:wrap;margin-top:7px;letter-spacing:0;text-transform:none}
+  #umbra-tools .stage-tag a,#umbra-tools .stage-tag button{font:12px system-ui;min-height:28px}
+  #timeline{top:120px!important}
+  @media(min-width:761px){#timeline{top:12px!important;left:calc(50% + 186px)!important;width:min(350px,calc(100vw - 420px))!important}}
+  @media(max-height:500px){#umbra-tools{max-height:48dvh;width:min(340px,47vw)}}
+  </style>
+<style>
+#umbra-tools{background:#111a26ee;border-color:#3c4e63;scrollbar-color:#50627a transparent}
+#umbra-tools h1{font-size:18px;letter-spacing:.015em;color:#f3f7fa}
+.umbra-width-row{display:grid;grid-template-columns:auto minmax(65px,1fr) 36px;gap:8px;align-items:center;margin:4px 0 9px;font-size:13px}
+.umbra-width-row input{width:100%;accent-color:#82c7ed}
+.umbra-width-row output{text-align:right;font-variant-numeric:tabular-nums}
+.umbra-toggles{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.umbra-toggles label{display:flex;align-items:center;gap:5px;min-height:28px;font:13px system-ui;color:#edf5fc;letter-spacing:0;text-transform:none}
+.umbra-toggles input{width:17px;height:17px;accent-color:#8bc8ed}
+#umbra-peak{font:12px/1.4 system-ui;color:#d4e2ef;margin:7px 0;font-variant-numeric:tabular-nums}
+#umbra-restore{width:100%;margin:4px 0;border-color:#a3c9e9!important}
+#umbra-cycle-info{padding:8px 0;border-top:1px solid #33465b;margin-top:9px}
+.umbra-cycle-legend{display:flex;justify-content:space-between;gap:5px;font-size:12px}
+#umbra-family{display:grid;gap:4px;margin:6px 0}
+#umbra-family button{width:100%;text-align:left;font-size:12px;min-height:32px}
+#umbra-recenter-cycle{width:100%;font-size:12px}
+#umbra-tools #umbra-block{min-width:135px}
+#umbra-tools #umbra-replay{background:#406178;border-color:#83b5d2}
+#panel-orrery{overflow-x:hidden}
+@media(min-width:761px){#panel-orrery{width:390px;max-width:calc(100vw - 24px)}}
+#panel-orrery .panel-head button{font:600 13px system-ui;padding:8px 10px;min-height:40px}
+#panel-orrery .panel-head button[aria-pressed=true]{background:#eac584}
+@media(max-width:760px){
+  #umbra-tools{left:8px;width:calc(100vw - 16px);max-height:49dvh;padding:9px;}
+  #panel-orrery{left:8px!important;right:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;max-height:42dvh!important;}
+  #panel-orrery .panel-head{display:flex;gap:4px;padding:5px;justify-content:space-between}
+  #panel-orrery .panel-head button:not(#collapse){flex:1;min-width:0;padding:7px 3px;white-space:nowrap;font-size:12px}
+  #panel-orrery .panel-head #collapse{flex:0 0 31px;margin-left:0}
+  #timeline{top:165px!important}
+}
+</style>
+<style>
+#umbra-tools{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:14px;background:#111923f7;border:1px solid #405264;color:#f0f5fa}
+#umbra-tools :is(.note, label, p, summary){font-family:system-ui;letter-spacing:0;text-transform:none;color:#dce7f0}
+#umbra-tools label{font-size:14px}
+#umbra-tools .note{font-size:12px;color:#aabccc}
+#umbra-tools summary{font-size:15px;padding:10px 4px;color:#f2f7fc}
+#atlas-menu>summary{border-top:1px solid #394a5a;margin-top:7px}
+.atlas-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:45px;border-top:1px solid #293a4a;padding:4px 0}
+.atlas-row label{display:flex;align-items:center;gap:9px;min-width:0}
+.atlas-row input[type=checkbox]{appearance:auto;width:20px;height:20px;accent-color:#82c7ed;margin:0;flex:none}
+#atlas-menu>details{padding:0 5px 7px;margin-bottom:3px;border-left:2px solid #354a5d}
+#atlas-menu>details:not([open]){display:none}
+#atlas-menu>#astro-tools:not([open]),#atlas-menu>#desktop-shortcuts:not([open]){display:block}
+.shortcut-list{display:grid;grid-template-columns:1fr;gap:3px;margin:2px 0 10px;font:13px system-ui}.shortcut-list dt{color:#edf5fc;font-weight:600;margin-top:5px}.shortcut-list dd{margin:0;color:#c1d1e0}.shortcut-list kbd{background:#2b3b4c;border:1px solid #53677c;padding:1px 4px;border-radius:3px;color:#fff}
+#atlas-menu>#astro-tools{border-left:0;border-top:1px solid #293a4a}
+#history-details select{width:100%;margin:4px 0}
+#history-info h3{font:600 16px system-ui;margin:12px 0 4px;color:#f7fafc}
+#history-info p{font-size:13px;margin:6px 0}
+#history-info a{color:#aad6fa;display:inline-block;margin-bottom:8px}
+#history-results{max-height:180px;overflow:auto;margin:8px 0}
+#history-results button{display:block;width:100%;text-align:left;margin:3px 0}
+#history-markers{position:fixed;inset:0;pointer-events:none;z-index:15}
+.history-pin{position:absolute;width:9px;height:9px;min-width:0;min-height:0;padding:0;border-radius:50%;background:var(--pin);border:1px solid #08111e;box-shadow:0 0 0 1px #ffffff79;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
+.history-pin:after{content:'';position:absolute;inset:-8px}
+.history-pin.selected{width:14px;height:14px;box-shadow:0 0 0 2px #fff}
+#umbra-tools #panel-orrery{position:static!important;inset:auto!important;width:100%!important;max-width:none!important;max-height:none!important;background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
+#umbra-tools #panel-orrery .panel-head{position:static;display:grid;grid-template-columns:1fr 1fr;gap:5px;background:none;padding:0;margin:6px 0 10px}
+#umbra-tools #panel-orrery .panel-head button{white-space:normal!important;font-size:13px!important;color:#e8f2fa;padding:8px!important;min-height:40px}
+#umbra-tools #panel-orrery .panel-head button[aria-pressed=true]{background:#a9d6ec;color:#152232}
+#umbra-tools #panel-orrery #collapse{display:none}
+#umbra-tools #panel-orrery .panel-body{padding:0;overflow:visible}
+#umbra-tools #panel-orrery .row{flex-wrap:wrap}
+#umbra-tools #panel-orrery .row>*{min-width:0}
+#umbra-tools #panel-orrery input:not([type=checkbox]):not([type=range]),#umbra-tools #panel-orrery select{min-height:36px;font-size:14px}
+#timeline{top:auto!important;bottom:12px!important}
+@media(max-width:760px){#umbra-tools{width:calc(100vw - 16px);left:8px;max-height:43dvh;padding:10px}#timeline{left:50%!important;width:calc(100vw - 24px)!important;bottom:12px!important}}
+[hidden]{display:none!important}
+</style><link rel="stylesheet" href="./atlas.css?v=4"><style>.device {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #b8a28c, #5e4e3e 70%, #2f261e);
+            box-shadow: inset 0 0 10px #2f1e12, 0 4px 8px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #9e8b76;
+            border-top-color: #d6c4ae;
+            border-left-color: #cbb69c;
+            position: relative;
+        }
+        /* central gear / plate – bronzed */
+        .main-plate {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #c9ad7a, #8a6e4c 60%, #4a3929);
+            box-shadow: inset 0 0 8px #2e1f14, 0 2px 6px #00000055;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dbbc8b;
+            position: relative;
+        }
+
+        /* outer ring with gear teeth / markings (SVG) */
+        .teeth-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+
+        /* central dial / pointer */
+        .pointer {
+            width: 2px;
+            height: 28px;
+            background: #c9b48b;
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+            box-shadow: 0 0 4px #e6d8b5;
+        }
+        .pointer::after {
+            content: "";
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #e3cfaa;
+            border-radius: 50%;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 6px #ffecb0;
+        }
+
+        /* small subsidiary dials – inner details */
+        .small-dial {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #b49b7a, #6d5741);
+            border: 1px solid #ebd5b0;
+            box-shadow: inset 0 0 4px #1f150e, 0 1px 2px black;
+        }
+        .dial1 { top: 8px; left: 14px; }
+        .dial2 { bottom: 10px; right: 15px; width: 10px; height: 10px; }
+        .dial3 { top: 18px; right: 12px; width: 8px; height: 8px; }
+        .dial4 { bottom: 20px; left: 12px; width: 12px; height: 12px; }
+
+        /* tiny central gear details */
+        .gear-tooth {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #b8a27b;
+            border-radius: 1px;
+            opacity: 0.9;
+        }
+
+        /* small ornamental bolts around the rim */
+        .bolt {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: radial-gradient(circle at 40% 40%, #e2cfb0, #7c6a54);
+            border-radius: 50%;
+            box-shadow: 0 0 3px #3a2e22;
+        }
+        .bolt1 { top: 10px; left: 10px; }
+        .bolt2 { top: 10px; right: 10px; }
+        .bolt3 { bottom: 10px; left: 10px; }
+        .bolt4 { bottom: 10px; right: 10px; }
+        .bolt5 { top: 52px; left: 6px; }
+        .bolt6 { top: 52px; right: 6px; }
+        .bolt7 { bottom: 52px; left: 6px; }
+        .bolt8 { bottom: 52px; right: 6px; }.rotating-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rotateRing 360s linear infinite reverse;
+        }
+        </style></head>
+<body class="atlas">
   <canvas id="sky" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#050810"></canvas>
   <canvas id="globe-canvas" aria-label="Orrery canvas"></canvas>
   <output id="body-ident" hidden aria-live="polite"></output>
@@ -235,15 +445,131 @@
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
   </header>
-  <nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><button id="map-provider-button" type="button" hidden>Set up MapTiler</button><a data-orrery-about href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
-  <p id="boot-error" class="boot-error" hidden></p>
+  <section id="umbra-tools" aria-label="Orrery controls">
+
+<form id="umbra-search" role="search"><input id="umbra-query" type="search" required minlength="2" placeholder="Search city, address or place" aria-label="Search for a place"><button type="submit">Search</button></form>
+<div id="umbra-search-status" role="status"></div><div id="umbra-places"></div>
+<button id="street-direct" hidden>Street map</button>
+<div id="common-clock"><button id="gear" title="Antikythera clock · set date and time" aria-label="Set date and time"><div id="mechanism"><div class="device">
+            <!-- Main bronze plate -->
+            <div class="main-plate">
+                <!-- Outer ring with teeth-like segments drawn via svg -->
+                <svg class="teeth-ring" viewBox="0 0 100 100" width="100%" height="100%">
+                    <!-- Circular background ring with subtle gradient -->
+                    <defs>
+                        <radialGradient id="ringGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="60%" stop-color="#a58d70" stop-opacity="0.2" />
+                            <stop offset="95%" stop-color="#7a6248" stop-opacity="0.6" />
+                            <stop offset="100%" stop-color="#4d3d2c" stop-opacity="0.9" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="47" fill="none" stroke="#b39b7a" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.9" />
+                    <circle cx="50" cy="50" r="43" fill="none" stroke="#876e52" stroke-width="0.8" stroke-dasharray="1.5 2.5" opacity="0.7" />
+                    <!-- gear teeth simulated by small lines -->
+                    <g stroke="#b8a07e" stroke-width="2" stroke-linecap="round">
+                        <!-- 12 teeth around the rim -->
+                        <line x1="50" y1="3" x2="50" y2="10" />
+                        <line x1="73.5" y1="9.5" x2="69" y2="15.5" />
+                        <line x1="90.5" y1="26.5" x2="84.5" y2="31" />
+                        <line x1="97" y1="50" x2="90" y2="50" />
+                        <line x1="90.5" y1="73.5" x2="84.5" y2="69" />
+                        <line x1="73.5" y1="90.5" x2="69" y2="84.5" />
+                        <line x1="50" y1="97" x2="50" y2="90" />
+                        <line x1="26.5" y1="90.5" x2="31" y2="84.5" />
+                        <line x1="9.5" y1="73.5" x2="15.5" y2="69" />
+                        <line x1="3" y1="50" x2="10" y2="50" />
+                        <line x1="9.5" y1="26.5" x2="15.5" y2="31" />
+                        <line x1="26.5" y1="9.5" x2="31" y2="15.5" />
+                    </g>
+                    <!-- inner ring -->
+                    <circle cx="50" cy="50" r="29" fill="none" stroke="#b29b78" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.8" />
+                </svg>
+
+                <!-- small dials / details -->
+                <div class="small-dial dial1"></div>
+                <div class="small-dial dial2"></div>
+                <div class="small-dial dial3"></div>
+                <div class="small-dial dial4"></div>
+
+                <!-- pointer with animation -->
+                <div class="pointer"></div>
+
+                <!-- some tiny gear teeth around inner plate -->
+                <div class="gear-tooth" style="top: 18px; left: 30px;"></div>
+                <div class="gear-tooth" style="top: 28px; left: 18px;"></div>
+                <div class="gear-tooth" style="bottom: 22px; right: 28px;"></div>
+                <div class="gear-tooth" style="bottom: 30px; right: 16px;"></div>
+                <div class="gear-tooth" style="top: 32px; right: 20px;"></div>
+                <div class="gear-tooth" style="bottom: 34px; left: 22px;"></div>
+
+                <!-- rotating ring overlay (subtle) -->
+                <div class="rotating-ring">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <circle cx="50" cy="50" r="46" fill="none" stroke="#cbb087" stroke-width="0.8" stroke-dasharray="4 8" opacity="0.4" />
+                        <circle cx="50" cy="50" r="34" fill="none" stroke="#d6bc93" stroke-width="0.6" stroke-dasharray="2 6" opacity="0.4" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- bolts around the outer device (simulating rivets) -->
+            <div class="bolt bolt1"></div>
+            <div class="bolt bolt2"></div>
+            <div class="bolt bolt3"></div>
+            <div class="bolt bolt4"></div>
+            <div class="bolt bolt5"></div>
+            <div class="bolt bolt6"></div>
+            <div class="bolt bolt7"></div>
+            <div class="bolt bolt8"></div>
+        </div></button><div id="fields"></div></div>
+<output id="ancient" hidden></output><div id="main-actions"></div>
+<div id="drawer" hidden><div id="drawer-head"><strong id="drawer-name"></strong><button id="close-tool">Done</button></div><div id="contents"></div></div>
+<button id="umbra-restore" type="button" hidden>Show selected historical paths again</button>
+<details id="atlas-menu" open><summary>Layers &amp; tools</summary>
+<div class="atlas-row"><label><input type="checkbox" id="paths-visible" checked> Historical eclipse paths</label><button type="button" id="paths-settings" aria-label="Eclipse path settings">Settings</button></div>
+<details id="umbra-details"><summary>Path periods, thickness &amp; replay</summary>
+<div class="umbra-width-row"><label for="umbra-width">Path thickness</label><input id="umbra-width" type="range" min="10" max="100" value="30" step="5" aria-label="Historical path thickness as percent of modeled width" title="100% displays the modeled footprint width"><output id="umbra-width-value">30%</output></div>
+<div class="umbra-toggles"><label><input id="umbra-peaks" type="checkbox"> Peak centers</label><label><input id="umbra-cycle" type="checkbox"> Saros / Exeligmos</label><label><input id="umbra-solo" type="checkbox"> Selected eclipse only</label></div>
+<div class="umbra-actions"><select id="umbra-event" aria-label="Eclipse to replay"><option value="">Choose eclipse…</option></select></div>
+<p id="umbra-peak" aria-live="polite">Choose an eclipse to see its greatest-eclipse time and position.</p>
+<div class="umbra-actions"><button id="umbra-at-peak" type="button" disabled>At peak</button><button id="umbra-replay" type="button" disabled>Replay eclipse</button></div>
+<section id="umbra-cycle-info" hidden>
+<div class="umbra-cycle-legend"><span style="color:#42c5ff">0h · phase I</span><span style="color:#f6c265">+8h · phase II</span><span style="color:#c295ff">+16h · phase III</span></div>
+<p class="note">223 lunar months ≈ 18 years 11 days 8 hours. Three Saros cycles (669 months) return to nearly the same longitude after ≈54 years 34 days. Select a family member to locate its peak.</p>
+<div id="umbra-family"></div><button id="umbra-recenter-cycle" type="button">Center cycle on selected eclipse</button>
+</section>
+<p id="umbra-status" role="status">Loading eclipse catalog…</p>
+<div id="umbra-periods">
+<div class="umbra-actions"><select id="umbra-block" aria-label="500-year period"></select><button id="umbra-all" type="button">Toggle 500 years</button><button id="umbra-clear" type="button">Clear</button></div>
+
+<div id="umbra-buckets"></div></div>
+<p class="note">Computed solar totality swaths. Ancient Earth rotation is uncertain. Search uses <a href="https://photon.komoot.io/">Photon</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+
+</details>
+<div class="atlas-row"><label><input type="checkbox" id="history-visible"> Historical sites</label><button id="history-settings" type="button">Browse</button></div>
+<details id="history-details"><summary>Site catalog &amp; alignments</summary>
+<select id="history-filter" aria-label="Historical site category"><option value="">All categories</option></select>
+<select id="history-select" aria-label="Historical site"></select>
+<div id="history-info" hidden>
+<h3 id="history-name"></h3><p id="history-date"></p><p id="history-description"></p><p id="history-coords" class="note"></p>
+<a id="history-source" target="_blank" rel="noopener">Historical source</a>
+<div class="umbra-actions"><button id="history-center">Center globe</button><button id="history-scan">Find total eclipses</button></div>
+<div id="history-results" role="status"></div>
+<label for="history-compare">Connect to another site</label><select id="history-compare"><option value="">No alignment</option></select><p id="history-distance"></p>
+</div></details>
+<div class="atlas-row"><label><input type="checkbox" id="visitor-visible"> ʻOumuamua</label><label><input type="checkbox" id="orbit-visible"> Planet orbits</label></div>
+<div class="atlas-row"><label><input type="checkbox" id="bright-map" checked> Bright map</label></div>
+<div class="atlas-row"><label><input type="checkbox" id="constellations-visible"> Constellation lines</label><label><input type="checkbox" id="star-labels-visible"> Star names</label></div>
+<details id="desktop-shortcuts"><summary>Keyboard &amp; mouse shortcuts</summary>
+<dl class="shortcut-list"><dt>Orbit camera</dt><dd><kbd>Shift</kbd> + arrow keys / drag</dd><dt>Pan camera</dt><dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + arrow keys / right-drag</dd><dt>Roll camera</dt><dd><kbd>Shift</kbd> + <kbd>Q</kbd> / <kbd>E</kbd> or Shift + wheel</dd><dt>Zoom</dt><dd><kbd>+</kbd> / <kbd>−</kbd> or mouse wheel</dd><dt>Level horizon</dt><dd><kbd>Shift</kbd> + <kbd>L</kbd></dd></dl>
+</details>
+<details id="astro-tools"><summary>Camera, clock &amp; other tools</summary>
 
   <aside id="panel-orrery" class="panel panel-orrery">
     <div class="panel-head">
-      <button id="observe" aria-pressed="true">Orrery</button>
-      <button id="events-mode" aria-pressed="false">Eclipses</button>
+      <button id="observe" aria-pressed="true">Camera &amp; clock</button>
+      <button id="events-mode" aria-pressed="false">Eclipse catalog</button>
       <button id="birth-open" aria-pressed="false">Birth chart</button>
-      <button id="sculpt" aria-pressed="false" aria-label="Orbit Sculptor">Sculpt</button>
+      <button id="sculpt" aria-pressed="false" aria-label="Orbit Sculptor">Orbit lab</button>
       <button type="button" class="icon-btn" id="collapse" aria-label="Collapse panel">▾</button>
     </div>
     <div class="panel-body">
@@ -276,10 +602,10 @@
         <p>Choose Earth under Camera for a close view. Drag to see the night side.</p>
         <label><input type="checkbox" id="night">City lights at night</label>
         <label><input type="checkbox" id="clouds">Cloud cover · illustration</label>
-        <label><input type="checkbox" id="satellites">Orbiting objects · 22 Feb 2022</label>
+        <label><input type="checkbox" id="satellites">Satellites</label>
         <output id="sat-clock"></output>
         <label><input type="checkbox" id="wind">Wind arrows · 20 Nov 2016</label>
-        <p class="note">Satellite replay at 60× and wind snapshot use their own dates. City lights show modern geography.</p>
+        <p class="note">Satellite records cover 22 Feb 2022 UTC. Wind is a dated snapshot. City lights show modern geography.</p>
         <label><input type="checkbox" id="caves">Ireland caves</label>
         <div id="cave-tools" hidden>
           <div class="row">
@@ -297,7 +623,7 @@
         <output aria-live="polite" id="layer-status"></output>
       </details>
       <details id="camera-gestures"><summary>Camera gestures</summary>
-      <p>Drag to orbit. Pinch around a body to zoom toward it. Drag three fingers to pan or twist three to roll. Tap to identify a body. Double-tap to center it.</p>
+      <p>Drag to orbit. On desktop, Shift + arrow keys orbit, Ctrl + Shift + arrow keys pan, Shift + Q/E rolls, +/− zooms. Pinch around a body to zoom toward it. Drag three fingers to pan or twist three to roll. Tap to identify a body. Double-tap to center it.</p>
       <button id="level-camera">Level camera</button></details>
       <div class="row">
         <button type="button" id="scale" class="primary">Show true scale</button>
@@ -306,13 +632,13 @@
       <div class="row">
         <select id="figures" aria-label="Constellation tradition">
           <option value="">Stars only</option>
-          <option value="west" selected>Western</option>
+          <option value="west">Western</option>
           <option value="stellarium-chinese">Chinese</option>
           <option value="indian">Indian</option>
           <option value="arabic">Arabic</option>
           <option value="maori">Māori</option>
         </select>
-        <label><input type="checkbox" id="names" style="width:auto" checked> Names</label>
+        <label><input type="checkbox" id="names" style="width:auto"> Names</label>
       </div>
       <section id="birth" hidden>
         <form id="birth-form" autocomplete="off">
@@ -476,7 +802,8 @@
       <p class="note">Tap a body to identify it. Drag to orbit. Keep zooming toward Earth to open the local map. The 1882 Venus transit preset centers the Sun as seen from Earth.</p>
       </section>
     </div>
-  </aside>
+  </aside></details><nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><button id="map-provider-button" type="button" hidden>Set up MapTiler</button><a data-orrery-about href="/orrery/about/">About &amp; sources</a><a href="/">FeistTech</a></nav></details></section>
+  <p id="boot-error" class="boot-error" hidden></p>
 
   <div id="timeline" hidden style="position:fixed;z-index:24;top:12%;left:50%;transform:translateX(-50%);width:min(86vw,350px);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:12px;text-align:center;font:13px var(--font-mono)">
     <button id="toggle-replay" class="ghost" type="button">Play</button>
@@ -485,11 +812,15 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
+    import { mountUmbra } from './umbra-ui.mjs?v=4';
+    import {mountDesk} from './desk.mjs?v=4';
+    import { mountHistory } from './history-sites.mjs?v=1';
     import { mountEarthMap } from './earth-map.mjs?v=layer2';
     import { mountShareView, readSharedView } from './share-view.mjs';
     import { bindCameraTouch } from './camera-touch.mjs?v=earth2';
-    import { createSmallBodies } from './small-bodies.mjs';
-    import { createEarthShadow } from './earth-shadow.mjs?v=ireland-detail1';
+    import { bindCameraKeys } from './camera-keys.mjs?v=1';
+    import { createSmallBodies } from './small-bodies.mjs?v=2';
+    import { createEarthShadow } from './earth-shadow.mjs?v=atlas-light1';
     import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs?v=share1';
     import { Astronomy, observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
     import { mountPlaceSearch } from './place-search.mjs?modes=1';
@@ -525,8 +856,21 @@
 
       const orrery = new ScaleOrrery();
       scene.add(orrery.group);
+      const setOrbitVisibility=()=>{for(const b of Object.values(orrery.bodies))if(b.orbit)b.orbit.visible=$('orbit-visible').checked;};
+      $('orbit-visible').onchange=setOrbitVisibility;setOrbitVisibility();
       const earthShadow = createEarthShadow(orrery,Math.min(8,renderer.capabilities.getMaxAnisotropy()));
+      let umbraOverlay=null;
+      $('bright-map').onchange=()=>{earthShadow.uniforms.uAtlasLight.value=$('bright-map').checked?1:0;};
+      $('bright-map').onchange();
       const smallBodies = createSmallBodies(scene);
+      smallBodies.setVisible(false);
+      const visitorOption=$('focus').querySelector('[value="oumuamua"]');
+      visitorOption.hidden=true;
+      $('visitor-visible').onchange=()=>{smallBodies.setVisible($('visitor-visible').checked);visitorOption.hidden=!$('visitor-visible').checked;if(!$('visitor-visible').checked&&focus==='oumuamua')travel('earth','orbit');};
+      $('constellations-visible').onchange=()=>{$('figures').value=$('constellations-visible').checked?'west':'';$('figures').dispatchEvent(new Event('change'));};
+      $('star-labels-visible').onchange=()=>{$('names').checked=$('star-labels-visible').checked;$('names').dispatchEvent(new Event('change'));};
+      $('figures').addEventListener('change',()=>{$('constellations-visible').checked=!!$('figures').value;});
+      $('names').addEventListener('change',()=>{$('star-labels-visible').checked=$('names').checked;});
       const bodyPosition = id => smallBodies.has(id) ? smallBodies.position(id) : orrery.bodyPosition(id);
       const bodyRadius = id => smallBodies.has(id) ? smallBodies.radius(id) : orrery.bodyRadius(id);
 
@@ -640,7 +984,7 @@
         const offset = local ? localOffset.formatToParts(at).find(p=>p.type==='timeZoneName')?.value : '';
         const fallback = `${1-c.year} BCE-${pad(c.month)}-${pad(c.day)} ${pad(c.hour)}:${pad(c.minute)}`;
         $('date-label').textContent = `${value.replace('T',' ') || fallback} ${local ? [localZone,offset].filter(Boolean).join(' · ') : 'UTC'} · JD ${jd.toFixed(2)}`;
-        if(document.activeElement !== timeField) timeField.value=value;
+        if(document.activeElement !== timeField) timeField.value=value; $('ancient').hidden=!!value;$('ancient').textContent=value?'':fallback+' UTC';
         const ok = inValidRange(jd);
         $('range-label').textContent = ok
           ? 'Elements valid 1800–2050 (JPL Table 1).'
@@ -656,6 +1000,7 @@
 
       function updateShadow() {
         const state = earthShadow.update(jd);
+        umbraOverlay?.update(state);
         const local = selectedPlace ? atPoint(state, observer(state, selectedPlace.lat, selectedPlace.lon)) : null;
         earthShadow.uniforms.uSupermoon.value = supermoonEvent && Math.abs(jd - supermoonEvent.jd) <= 1.00001 ? 1 : 0;
         if (supermoonEvent) supermoon.update(state);
@@ -720,7 +1065,7 @@
         timeField.setCustomValidity('');
         replayEnd = null;
         setJd(next);
-        if(framing==='pair')pair();else if(focus&&!irelandTracking)frameFocus();
+        if(framing==='pair')pair();
       }
       timeField.addEventListener('change', () => {
         const value = timeField.value;
@@ -847,7 +1192,7 @@
         clearSupermoon();
         eventsMode(true);
         lunarEvent = body ? body === 'L' : eclipseGeometry(next).lunarSep < 3;
-        if (innerWidth < 760) $('panel-orrery').classList.add('collapsed');
+        if (innerWidth < 760) $('close-tool').click();
         eclipsePeak = next; replayEnd = null;
         $('replay-eclipse').disabled = false;
         $('speed').value = '0.0006944444444444445';
@@ -915,6 +1260,7 @@
       }
       if (q.get('jd')) setJd(Number(q.get('jd')));
       if (q.get('mode') === 'true') $('scale').click();
+      if(q.get('focus')==='oumuamua'){$('visitor-visible').checked=true;$('visitor-visible').onchange();}
       if (orrery.bodies[q.get('focus')]||smallBodies.has(q.get('focus'))) { $('focus').value = q.get('focus'); focus = q.get('focus'); frameFocus(); }
       if (q.get('view') === 'pair') pair();
       if (q.get('view') === 'inner') inner();
@@ -939,7 +1285,7 @@
         const input=$(name), status=$('layer-status');
         status.textContent='Loading…';
         try {
-          layerModule??=import('./earth-layers.mjs');
+          layerModule??=import('./earth-layers.mjs?v=4');
           const mod=await layerModule;
           earthLayers??=mod.mount(orrery.bodies.earth.mesh,earthShadow.uniforms,$('sat-clock'));
           await earthLayers.change(name,input,file);
@@ -1069,6 +1415,7 @@
       };
       mapDialog.addEventListener('close',()=>{mapRearmAt=performance.now()+500;recentZoom=null;});
       canvas.addEventListener('wheel',e=>{
+        if(e.shiftKey)return;
         if(e.deltaY<0){
           const at={x:e.clientX,y:e.clientY};
           const distance=camera.position.distanceTo(bodyPosition('earth'))/bodyRadius('earth');
@@ -1106,12 +1453,12 @@
       function pickBody(x,y) {
         const w=innerWidth,h=innerHeight;
         raycaster.setFromCamera({x:2*x/w-1,y:1-2*y/h},camera);
-        const bodies=Object.values(orrery.bodies);
+        const bodies=Object.values(orrery.bodies).filter(b=>b.holder.visible);
         const hit=raycaster.intersectObjects(bodies.map(b=>b.mesh),false)[0];
         const title=k=>k==='oumuamua'?'ʻOumuamua':k.charAt(0).toUpperCase()+k.slice(1);
         if(hit)return title(hit.object.name);
         let best=17,name;
-        for(const k of [...Object.keys(orrery.bodies),'oumuamua']){
+        for(const k of [...Object.keys(orrery.bodies).filter(k=>orrery.bodies[k].holder.visible),...($('visitor-visible').checked?['oumuamua']:[])]){
           const v=bodyPosition(k).clone().project(camera);
           if(v.z< -1||v.z>1)continue;
           const d=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
@@ -1161,7 +1508,7 @@
         if(x!==null){
           const w=innerWidth,h=innerHeight;
           const picked=pickBody(x,y);
-          for(const id of [...Object.keys(orrery.bodies),'oumuamua']){
+          for(const id of [...Object.keys(orrery.bodies).filter(k=>orrery.bodies[k].holder.visible),...($('visitor-visible').checked?['oumuamua']:[])]){
             const position=bodyPosition(id),v=position.clone().project(camera);
             if(v.z< -1||v.z>1)continue;
             const dist=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
@@ -1184,6 +1531,12 @@
       }
       bindCameraTouch(canvas,camera,controls,identify,zoomAnchor,
         ()=>!active&&focus&&framing==='orbit'?bodyPosition(focus):null,touchMapZoom);
+      bindCameraKeys({canvas,camera,controls,
+        pivot:()=>!active&&focus&&framing==='orbit'?bodyPosition(focus):null,
+        minimumDistance:()=>!active&&focus&&framing==='orbit'?bodyRadius(focus)*1.035:0,
+        canUse:()=>!document.querySelector('dialog[open]'),
+        beginPan:()=>{if(!active){focus='';irelandTracking=false;framing='orbit';$('focus').value='';recentZoom=null;syncTimeline();}}});
+
       function linkMode(name){
         const url=new URL(location.href);
         if(name) url.searchParams.set('tool',name);
@@ -1397,13 +1750,31 @@
         });
       }
 
+      const frameGeo=(lat,lon)=>{orrery.bodies.earth.holder.visible=true;if(active)switchMode(false);frameIreland(lat,lon);camera.position.copy(bodyPosition('earth')).addScaledVector(earthShadow.direction(lat,lon),bodyRadius('earth')*Math.max(3.05,2.95/camera.aspect,innerWidth>760?2.8*innerHeight/Math.max(300,innerWidth-375):0));controls.update();};
+      umbraOverlay = mountUmbra({earth:orrery.bodies.earth.mesh,frame:(lat,lon,name)=>{frameGeo(lat,lon);$('street-direct').hidden=false;$('street-direct').textContent='Street map · '+name;$('street-direct').onclick=()=>openEarthMap(lat,lon,name);},
+        chooseEclipse:(next,replay,peak)=>{if(active)switchMode(false);selectedPlace=null;chooseEclipse(next,'S');if(peak)frameGeo(peak.lat,peak.lon);$('close-tool').click();if(replay){seek(-210);runReplay();}}
+      });
+      const historyAtlas=mountHistory({earth:orrery.bodies.earth.mesh,frame:frameGeo,direction:(lat,lon)=>earthShadow.direction(lat,lon),
+        showEclipse:(next,site)=>{selectedPlace=site;chooseEclipse(next,'S');frameGeo(site.lat,site.lon);$('close-tool').click();}});
+      $('paths-visible').onchange=()=>{umbraOverlay.mesh.visible=$('paths-visible').checked;};
+      $('paths-settings').onclick=()=>{$('umbra-details').open=!$('umbra-details').open;};
+      $('history-settings').onclick=()=>{$('history-visible').checked=true;$('history-details').open=!$('history-details').open;};
+      $('history-visible').addEventListener('change',()=>{$('history-details').open=true;});
+
+      $('astro-tools').addEventListener('toggle',()=>{if($('astro-tools').open)panel.classList.remove('collapsed');});
+      if(!sharedView&&!['focus','tool','view','map','eclipse'].some(k=>q.has(k))){
+        panel.classList.add('collapsed');frameGeo(22,-35);
+      }else if(q.get('tool')){$('atlas-menu').open=true;$('astro-tools').open=true;}
+      for(const id of ['observe','events-mode','birth-open','sculpt'])$(id).addEventListener('click',()=>panel.classList.remove('collapsed'));
       document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReplay()});
+      const desk=mountDesk({orrery,camera,controls,frameGeo,bodyPosition,bodyRadius,read:()=>jd,
+        go:next=>{pauseReplay();moveClock(next)},home:()=>{if(active)switchMode(false);closeBirth();frameGeo(22,-35)},q,sharedView});
       const clock = new THREE.Clock();
       let previousEarthDistance = Infinity;
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
         if(document.hidden||aboutDialog.open)return;
-        if (active) return experiment.tick(dt);
+        desk.tick(jd,active);if (active) {historyAtlas.tick(camera,true);return experiment.tick(dt);}
         if(focus!=='earth')irelandTracking=false;
         if (playing) {
           setJd(Math.min(replayEnd ?? Infinity, jd + dt * Number($('speed').value)));
@@ -1430,15 +1801,16 @@
         controls.rotateSpeed=nearEarth ? THREE.MathUtils.clamp((earthDistance-1)*1.8,.045,1) : 1;
         controls.zoomSpeed=nearEarth ? THREE.MathUtils.clamp((earthDistance-1)*9,.45,1) : 1;
         controls.update();
-        const small=innerWidth<=760,closed=panel.classList.contains('collapsed');
-        const offsetX=!small&&!closed?-165:0,offsetY=small&&!closed?Math.round(innerHeight*.19):0;
+        const small=innerWidth<=760&&innerHeight>500,menuHeight=$('umbra-tools').getBoundingClientRect().height;
+        const offsetX=!small?-Math.min(195,innerWidth*.21):0,offsetY=small?-Math.round(menuHeight*.48):0;
         if(!camera.view?.enabled||camera.view.offsetX!==offsetX||camera.view.offsetY!==offsetY||camera.view.fullWidth!==innerWidth||camera.view.fullHeight!==innerHeight)
           camera.setViewOffset(innerWidth,innerHeight,offsetX,offsetY,innerWidth,innerHeight);
         if(birthState) birth.draw();
         drawSky();
-        earthLayers?.tick(dt,camera);
+        earthLayers?.tick(dt,camera,jd);
         earthShadow.updateDetail(camera);
         renderer.render(scene, camera);
+        historyAtlas.tick(camera,false);
         handOffMap(previousEarthDistance,earthDistance);
         previousEarthDistance=earthDistance;
       });
@@ -1451,3 +1823,5 @@
   </script>
 </body>
 </html>
+
+

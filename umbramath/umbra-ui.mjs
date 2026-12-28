@@ -100,7 +100,7 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   for(let y=-2500;y<=3000;y+=500){block.add(new Option(rangeLabel(y,Math.min(y+499,3000)),String(y)));}
   block.value=String(anchor);
   const entry=b=>{
-    if(!entries.has(b))entries.set(b,{bucket:b,mask:null,ctx:null,level:b===2000?55:0,done:false,events:[],paths:[],progress:0});
+    if(!entries.has(b))entries.set(b,{bucket:b,mask:null,ctx:null,level:b===2000&&!location.pathname.startsWith('/orrery/')?55:0,done:false,events:[],paths:[],progress:0});
     return entries.get(b);
   };
   function composite(){
@@ -208,7 +208,7 @@ export function mountUmbra({earth,frame,chooseEclipse}){
       for(const f of data.features??[]){
         const [lon,lat]=f.geometry?.coordinates??[];if(!Number.isFinite(lon)||!Number.isFinite(lat))continue;
         const p=f.properties??{},name=[...new Set([p.name,p.city,p.state,p.country].filter(Boolean))].join(', ');if(!name)continue;
-        const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{frame(lat,lon);$('umbra-query').value=name;results.replaceChildren();searchStatus.textContent='';$('umbra-details').open=false;};results.append(b);
+        const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{frame(lat,lon,name);$('umbra-query').value=name;results.replaceChildren();searchStatus.textContent='';$('umbra-details').open=false;};results.append(b);
       }
       searchStatus.textContent=results.children.length?'Choose a place':'No matches found.';
     }catch(error){if(error.name!=='AbortError'&&current===controller)searchStatus.textContent=error.message;}
@@ -220,3 +220,4 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   }).catch(error=>status.textContent='Catalog unavailable: '+error.message);
   return {mesh,update(state){liveState=state;if(preview!==null&&(!Number.isFinite(lastLiveJd)||Math.abs(state.jd-lastLiveJd)>=1/1440)){lastLiveJd=state.jd;composite();}}};
 }
+
