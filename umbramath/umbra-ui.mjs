@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {bucketFor,yearOf,sweepPolygons,sarosFamily} from './umbra-math.mjs?v=2';
+import {bucketFor,yearOf,sweepPolygons,sarosFamily,footprint} from './umbra-math.mjs?v=2';
 const palette=['#42c5ff','#00d9b5','#a2dd43','#fbd34d','#ffa13a','#ff686c','#f78dd1','#c295ff','#8799ff','#d5e0eb'];
 const W=2048,H=1024;
 const canvas=()=>Object.assign(document.createElement('canvas'),{width:W,height:H});
@@ -30,7 +30,7 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   const entries=new Map();
   const cycles=['#42c5ff','#f6c265','#c295ff'];
   const isTotal=e=>['total','hybrid'].includes(e.kind);
-  let width=.30, cycle=false, family=[], cycleEntry=null, preview=null, solarCatalog=[], widthTimer, previewMask;
+  let width=.30, cycle=false, family=[], cycleEntry=null, preview=null, solarCatalog=[], widthTimer, previewMask, liveState=null, lastLiveJd=NaN;
   const visibleEntries=()=>cycle?(cycleEntry?[cycleEntry]:[]):[...entries.values()];
   const visibleEvents=()=>cycle?family:catalog.filter(e=>entries.get(bucketFor(e.year))?.level>0);
   const findEvent=()=>visibleEvents().find(e=>e.jd===Number(select.value));
@@ -110,6 +110,10 @@ export function mountUmbra({earth,frame,chooseEclipse}){
       if(preview!==null){
         const path=visibleEntries().flatMap(v=>v.paths??[]).find(p=>p.event.jd===preview);
         if(path){previewMask??=canvas();const pctx=previewMask.getContext('2d');pctx.clearRect(0,0,W,H);pctx.fillStyle='#a4dfff';for(const poly of sweepPolygons(path.samples,width))drawPolygon(pctx,poly);ctx.globalAlpha=.18;ctx.drawImage(previewMask,0,0);}
+        // Render a physically sized dark umbra above the faint historical trace.
+        // The original Earth shader still supplies the continuous penumbra.
+        const live=liveState?footprint(liveState):null;
+        if(live){ctx.globalAlpha=.94;ctx.fillStyle='#02040a';drawPolygon(ctx,live.polygon);}
       }else{
         for(const v of visibleEntries())if(v.level>0&&v.mask){ctx.globalAlpha=v.level/100;ctx.drawImage(v.mask,0,0);}
         ctx.globalAlpha=1;
@@ -209,5 +213,5 @@ export function mountUmbra({earth,frame,chooseEclipse}){
     solarCatalog=rows.filter(r=>r[0]==='S').map(r=>({kind:r[1],iso:r[2],year:yearOf(r[2]),jd:Date.parse(r[2])/86400000+2440587.5,peak:Number.isFinite(r[3])&&Number.isFinite(r[4])?{lat:r[3],lon:r[4]}:null}));
     catalog=solarCatalog.filter(isTotal);ready=true;eventsList();schedule();
   }).catch(error=>status.textContent='Catalog unavailable: '+error.message);
-  return {mesh};
+  return {mesh,update(state){liveState=state;if(preview!==null&&(!Number.isFinite(lastLiveJd)||Math.abs(state.jd-lastLiveJd)>=1/1440)){lastLiveJd=state.jd;composite();}}};
 }
