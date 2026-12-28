@@ -33,7 +33,7 @@ vec3 irelandDetailUV() {
   vec2 edge=min(tuv,1.0-tuv);
   return vec3(clamp(tuv,0.0,1.0),smoothstep(0.0,0.075,min(edge.x,edge.y)));
 }
-uniform float uCityLights, uSupermoon;
+uniform float uCityLights, uSupermoon, uAtlasLight;
 uniform vec3 uSupermoonSite;
 vec4 moonVisibility;
 float moonSite;
@@ -91,7 +91,7 @@ vec3 lunarLight() {
 export function createEarthShadow(orrery,anisotropy=1) {
   const earth=orrery.bodies.earth.mesh;
   const textureLoader=new THREE.TextureLoader();
-  const uniforms={uIrelandDayMap:{value:null},uIrelandNightMap:{value:null},uIrelandDay:{value:0},uIrelandNight:{value:0},uNightMap:{value:null},uCityLights:{value:0},uSupermoon:{value:0},uSupermoonSite:{value:new THREE.Vector3()},uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()},uEarthGAST:{value:0}};
+  const uniforms={uAtlasLight:{value:1},uIrelandDayMap:{value:null},uIrelandNightMap:{value:null},uIrelandDay:{value:0},uIrelandNight:{value:0},uNightMap:{value:null},uCityLights:{value:0},uSupermoon:{value:0},uSupermoonSite:{value:new THREE.Vector3()},uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()},uEarthGAST:{value:0}};
   earth.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
     shader.vertexShader='varying vec2 vEclipseUV;\n'+shader.vertexShader;
@@ -117,11 +117,12 @@ export function createEarthShadow(orrery,anisotropy=1) {
     // Composite the visibility tint over the finished globe shader. The shadow,
     // surface texture and city lights remain in the base color.
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    outgoingLight=mix(outgoingLight,diffuseColor.rgb,0.68*uAtlasLight);
     outgoingLight=mix(outgoingLight,moonVisibility.rgb,moonVisibility.a);
     outgoingLight=mix(outgoingLight,vec3(0.88,0.78,0.62),0.85*moonSite);
     #include <opaque_fragment>`);
   };
-  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-v6';
+  earth.material.customProgramCacheKey=()=> 'physical-earth-eclipse-atlas-v7';
   earth.material.needsUpdate=true;
   const lunar=orrery.bodies.moon.mesh.material;
   const lunarUniforms={uEclipseSun:{value:new THREE.Vector3()},uEclipseMoon:{value:new THREE.Vector3()}};
@@ -201,3 +202,4 @@ export function createEarthShadow(orrery,anisotropy=1) {
   }
   return {update,updateDetail,direction,partialDirection,center:()=>shadowCenter(state),get state(){return state;},uniforms};
 }
+

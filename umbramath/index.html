@@ -239,7 +239,8 @@
 .atlas-row input[type=checkbox]{appearance:auto;width:20px;height:20px;accent-color:#82c7ed;margin:0;flex:none}
 #atlas-menu>details{padding:0 5px 7px;margin-bottom:3px;border-left:2px solid #354a5d}
 #atlas-menu>details:not([open]){display:none}
-#atlas-menu>#astro-tools:not([open]){display:block}
+#atlas-menu>#astro-tools:not([open]),#atlas-menu>#desktop-shortcuts:not([open]){display:block}
+.shortcut-list{display:grid;grid-template-columns:1fr;gap:3px;margin:2px 0 10px;font:13px system-ui}.shortcut-list dt{color:#edf5fc;font-weight:600;margin-top:5px}.shortcut-list dd{margin:0;color:#c1d1e0}.shortcut-list kbd{background:#2b3b4c;border:1px solid #53677c;padding:1px 4px;border-radius:3px;color:#fff}
 #atlas-menu>#astro-tools{border-left:0;border-top:1px solid #293a4a}
 #history-details select{width:100%;margin:4px 0}
 #history-info h3{font:600 16px system-ui;margin:12px 0 4px;color:#f7fafc}
@@ -367,8 +368,12 @@
 <div id="history-results" role="status"></div>
 <label for="history-compare">Connect to another site</label><select id="history-compare"><option value="">No alignment</option></select><p id="history-distance"></p>
 </div></details>
-<div class="atlas-row"><label><input type="checkbox" id="visitor-visible"> ʻOumuamua</label></div>
+<div class="atlas-row"><label><input type="checkbox" id="visitor-visible"> ʻOumuamua</label><label><input type="checkbox" id="orbit-visible"> Planet orbits</label></div>
+<div class="atlas-row"><label><input type="checkbox" id="bright-map" checked> Bright map</label></div>
 <div class="atlas-row"><label><input type="checkbox" id="constellations-visible"> Constellation lines</label><label><input type="checkbox" id="star-labels-visible"> Star names</label></div>
+<details id="desktop-shortcuts"><summary>Keyboard &amp; mouse shortcuts</summary>
+<dl class="shortcut-list"><dt>Orbit camera</dt><dd><kbd>Shift</kbd> + arrow keys / drag</dd><dt>Pan camera</dt><dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + arrow keys / right-drag</dd><dt>Roll camera</dt><dd><kbd>Shift</kbd> + <kbd>Q</kbd> / <kbd>E</kbd> or Shift + wheel</dd><dt>Zoom</dt><dd><kbd>+</kbd> / <kbd>−</kbd> or mouse wheel</dd><dt>Level horizon</dt><dd><kbd>Shift</kbd> + <kbd>L</kbd></dd></dl>
+</details>
 <details id="astro-tools"><summary>Camera, clock &amp; other tools</summary>
 
   <aside id="panel-orrery" class="panel panel-orrery">
@@ -430,7 +435,7 @@
         <output aria-live="polite" id="layer-status"></output>
       </details>
       <details id="camera-gestures"><summary>Camera gestures</summary>
-      <p>Drag to orbit. Pinch around a body to zoom toward it. Drag three fingers to pan or twist three to roll. Tap to identify a body. Double-tap to center it.</p>
+      <p>Drag to orbit. On desktop, Shift + arrow keys orbit, Ctrl + Shift + arrow keys pan, Shift + Q/E rolls, +/− zooms. Pinch around a body to zoom toward it. Drag three fingers to pan or twist three to roll. Tap to identify a body. Double-tap to center it.</p>
       <button id="level-camera">Level camera</button></details>
       <div class="row">
         <button type="button" id="scale" class="primary">Show true scale</button>
@@ -624,8 +629,9 @@
     import { mountEarthMap } from './earth-map.mjs?v=layer2';
     import { mountShareView, readSharedView } from './share-view.mjs';
     import { bindCameraTouch } from './camera-touch.mjs?v=earth2';
+    import { bindCameraKeys } from './camera-keys.mjs?v=1';
     import { createSmallBodies } from './small-bodies.mjs?v=2';
-    import { createEarthShadow } from './earth-shadow.mjs?v=ireland-detail1';
+    import { createEarthShadow } from './earth-shadow.mjs?v=atlas-light1';
     import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs?v=share1';
     import { Astronomy, observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
     import { mountPlaceSearch } from './place-search.mjs?modes=1';
@@ -661,8 +667,12 @@
 
       const orrery = new ScaleOrrery();
       scene.add(orrery.group);
+      const setOrbitVisibility=()=>{for(const b of Object.values(orrery.bodies))if(b.orbit)b.orbit.visible=$('orbit-visible').checked;};
+      $('orbit-visible').onchange=setOrbitVisibility;setOrbitVisibility();
       const earthShadow = createEarthShadow(orrery,Math.min(8,renderer.capabilities.getMaxAnisotropy()));
       let umbraOverlay=null;
+      $('bright-map').onchange=()=>{earthShadow.uniforms.uAtlasLight.value=$('bright-map').checked?1:0;};
+      $('bright-map').onchange();
       const smallBodies = createSmallBodies(scene);
       smallBodies.setVisible(false);
       const visitorOption=$('focus').querySelector('[value="oumuamua"]');
@@ -1216,6 +1226,7 @@
       };
       mapDialog.addEventListener('close',()=>{mapRearmAt=performance.now()+500;recentZoom=null;});
       canvas.addEventListener('wheel',e=>{
+        if(e.shiftKey)return;
         if(e.deltaY<0){
           const at={x:e.clientX,y:e.clientY};
           const distance=camera.position.distanceTo(bodyPosition('earth'))/bodyRadius('earth');
@@ -1258,7 +1269,7 @@
         const title=k=>k==='oumuamua'?'ʻOumuamua':k.charAt(0).toUpperCase()+k.slice(1);
         if(hit)return title(hit.object.name);
         let best=17,name;
-        for(const k of [...Object.keys(orrery.bodies),'oumuamua']){
+        for(const k of [...Object.keys(orrery.bodies),...($('visitor-visible').checked?['oumuamua']:[])]){
           const v=bodyPosition(k).clone().project(camera);
           if(v.z< -1||v.z>1)continue;
           const d=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
@@ -1308,7 +1319,7 @@
         if(x!==null){
           const w=innerWidth,h=innerHeight;
           const picked=pickBody(x,y);
-          for(const id of [...Object.keys(orrery.bodies),'oumuamua']){
+          for(const id of [...Object.keys(orrery.bodies),...($('visitor-visible').checked?['oumuamua']:[])]){
             const position=bodyPosition(id),v=position.clone().project(camera);
             if(v.z< -1||v.z>1)continue;
             const dist=Math.hypot((v.x+1)*w/2-x,(1-v.y)*h/2-y);
@@ -1331,6 +1342,12 @@
       }
       bindCameraTouch(canvas,camera,controls,identify,zoomAnchor,
         ()=>!active&&focus&&framing==='orbit'?bodyPosition(focus):null,touchMapZoom);
+      bindCameraKeys({canvas,camera,controls,
+        pivot:()=>!active&&focus&&framing==='orbit'?bodyPosition(focus):null,
+        minimumDistance:()=>!active&&focus&&framing==='orbit'?bodyRadius(focus)*1.035:0,
+        canUse:()=>!document.querySelector('dialog[open]'),
+        beginPan:()=>{if(!active){focus='';irelandTracking=false;framing='orbit';$('focus').value='';recentZoom=null;syncTimeline();}}});
+
       function linkMode(name){
         const url=new URL(location.href);
         if(name) url.searchParams.set('tool',name);
@@ -1554,7 +1571,7 @@
       $('paths-settings').onclick=()=>{$('umbra-details').open=!$('umbra-details').open;};
       $('history-settings').onclick=()=>{$('history-visible').checked=true;$('history-details').open=!$('history-details').open;};
       $('history-visible').addEventListener('change',()=>{if(!$('history-visible').checked)$('history-details').open=false;});
-      for(const id of ['umbra-details','history-details','astro-tools'])$(id).addEventListener('toggle',()=>{if($(id).open)for(const other of ['umbra-details','history-details','astro-tools'])if(other!==id)$(other).open=false;});
+      for(const id of ['umbra-details','history-details','desktop-shortcuts','astro-tools'])$(id).addEventListener('toggle',()=>{if($(id).open)for(const other of ['umbra-details','history-details','desktop-shortcuts','astro-tools'])if(other!==id)$(other).open=false;});
       $('astro-tools').addEventListener('toggle',()=>{if($('astro-tools').open)panel.classList.remove('collapsed');});
       if(!sharedView&&!location.search){
         panel.classList.add('collapsed');frameGeo(22,-35);
