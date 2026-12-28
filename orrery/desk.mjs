@@ -1,4 +1,4 @@
-import {missionLayer} from './flight.mjs?v=5';
+
 const $=id=>document.getElementById(id);
 export function mountDesk({orrery,camera,controls,frameGeo,bodyPosition,bodyRadius,read,go,home,q,sharedView}){
  const drawer=$('drawer'),contents=$('contents'),root=$('umbra-tools'),panel=$('panel-orrery'),actions=$('main-actions');
@@ -11,7 +11,8 @@ export function mountDesk({orrery,camera,controls,frameGeo,bodyPosition,bodyRadi
  sats.prepend($('satellites').parentElement);$('sat-clock').hidden=!$('satellites').checked;sats.append($('sat-clock'));
  $('sat-date').onclick=()=>{go(2459633.25);if(!$('satellites').checked)$('satellites').click()};
  const flights=pane('flight-box','<label><input type="checkbox" id="belts"> Van Allen belts</label><label><input type="checkbox" id="apollo"> Apollo 11 reconstruction</label><div id="legs"></div><output id="mission-info"></output><p id="duration"></p><p>Near-Earth coast reconstructed from NASA flight states. Launch, powered flight and descent are illustrative. Wide views use true scale. Bands show illustrative equatorial altitude ranges. Time in these ranges is not a measured radiation dose. The Moon leg is omitted.</p><a href="https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf#page=117" target="_blank" rel="noopener">NASA mission report · Table 7-II</a>');
- const flight=missionLayer({earth:orrery.bodies.earth.mesh,go,frameGeo,camera,controls,bodyPosition,bodyRadius});
+ let flight;
+ import('./flight.mjs?v=6').then(({missionLayer})=>{flight=missionLayer({earth:orrery.bodies.earth.mesh,go,frameGeo,camera,controls,bodyPosition,bodyRadius})}).catch(()=>{$('mission-info').textContent='Flight layer unavailable. Reload to retry.'});
  $('clock-zone').options[0].textContent='Local';const opts=pane('options-box','<label>Theme <select id="skin"><option>Midnight</option><option>Bronze</option><option>High contrast</option></select></label>');
  $('skin').onchange=()=>root.dataset.skin=$('skin').value;
  for(const el of [...root.querySelectorAll('.atlas-row')])opts.append(el);
@@ -64,6 +65,6 @@ export function mountDesk({orrery,camera,controls,frameGeo,bodyPosition,bodyRadi
    hand.style.transform='rotate('+hours*15+'deg)';ring.style.transform='rotate('+((jd-2451550.26)/29.530588853%1*360)+'deg)';
    $('gear').title='Antikythera · 24-hour hand · mean lunar cycle ring · '+t.toISOString();
   }
-  flight.tick(jd,active);
+  flight?.tick(jd,active);
  }};
 }

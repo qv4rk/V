@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {epoch,legs,bands,durations,launch,descent} from './trajectory.mjs';
+import {epoch,legs,bands,durations,launch,descent} from './trajectory.mjs?v=6';
 const $=id=>document.getElementById(id);
 export function missionLayer({earth,go,frameGeo,camera,controls,bodyPosition,bodyRadius}){
  const belts=new T.Group(),flight=new T.Group();earth.add(belts,flight);belts.visible=flight.visible=false;
