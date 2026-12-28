@@ -1,4 +1,4 @@
-import {ephemeris, cone, rayEllipsoid, geographical, add, sub, mul, dot, unit, cross, EARTH_A, EARTH_B, MOON_RADIUS}
+import {ephemeris, cone, rayEllipsoid, geographical, shadowCenter, add, sub, mul, dot, unit, cross, EARTH_A, EARTH_B, MOON_RADIUS}
   from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
 
 export const bucketFor = year => Math.floor(year/50)*50;
@@ -42,19 +42,56 @@ export function footprint(state,segments=32){
   const polygon=hull(points.map(p=>[unwrap(p.lon,around),p.lat]));
   return polygon.length>=3?{around,polygon}:null;
 }
-export function sweptPath(iso,{stepSeconds=90,windowHours=4}={}){
+// Retain the actual instantaneous footprints so display width can be adjusted
+// without recalculating astronomical ephemerides.
+export function footprintSamples(iso,{stepSeconds=90,windowHours=4}={}){
   const peak=Date.parse(iso);
   if(!Number.isFinite(peak))throw Error('Invalid eclipse date');
-  const polygons=[];let previous=null;
+  const samples=[];
   for(let t=peak-windowHours*3600000;t<=peak+windowHours*3600000;t+=stepSeconds*1000){
     const current=footprint(ephemeris(new Date(t)));
-    if(!current){previous=null;continue;}
-    let poly=current.polygon;
-    if(previous){
-      const delta=Math.abs(unwrap(previous.around,current.around)-current.around);
-      if(delta<12)poly=hull(poly.concat(previous.polygon.map(([lon,lat])=>[unwrap(lon,current.around),lat])));
+    if(current)samples.push({...current,t});
+  }
+  return samples;
+}
+export function sweepPolygons(samples,width=1){
+  const polygons=[];let previous=null;
+  for(let i=0;i<samples.length;i++){
+    const s=samples[i];
+    // Narrow each instantaneous footprint about its geographic centroid, then
+    // connect adjacent slices. Scaling complete sweeps would introduce gaps.
+    const center=s.polygon.reduce((a,p)=>[a[0]+p[0]/s.polygon.length,a[1]+p[1]/s.polygon.length],[0,0]);
+    const cap=width<1?Math.min(1,(i+1)/3,(samples.length-i)/3):1;
+    const polygon=s.polygon.map(p=>[center[0]+(p[0]-center[0])*width*cap,center[1]+(p[1]-center[1])*width*cap]);
+    let poly=polygon;
+    if(previous&&s.t-previous.t<=180000){
+      const delta=Math.abs(unwrap(previous.around,s.around)-s.around);
+      if(delta<12)poly=hull(poly.concat(previous.polygon.map(([lon,lat])=>[unwrap(lon,s.around),lat])));
     }
-    polygons.push(poly);previous=current;
+    polygons.push(poly);previous={...s,polygon};
   }
   return polygons;
+}
+export function sweptPath(iso,options={}){
+  return sweepPolygons(footprintSamples(iso,options),options.width??1);
+}
+export function eclipsePeak(iso){
+  const center=shadowCenter(ephemeris(new Date(iso)));
+  return center?{lat:center.lat,lon:center.lon}:null;
+}
+export const SAROS_DAYS=6585.3223;
+export function sarosFamily(catalog,anchor,steps=6){
+  if(!anchor)return [];
+  const chain=[{...anchor,step:0}];
+  for(const dir of [-1,1]){
+    let current=anchor;
+    for(let i=1;i<=steps;i++){
+      const target=current.jd+dir*SAROS_DAYS;
+      let nearest=null,dist=1.5;
+      for(const e of catalog){const d=Math.abs(e.jd-target);if(d<dist){nearest=e;dist=d;}}
+      if(!nearest)break;
+      chain.push({...nearest,step:i*dir});current=nearest;
+    }
+  }
+  return chain.sort((a,b)=>a.jd-b.jd);
 }

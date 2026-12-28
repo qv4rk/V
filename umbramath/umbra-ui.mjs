@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {bucketFor,yearOf} from './umbra-math.mjs';
+import {bucketFor,yearOf,sweepPolygons,sarosFamily} from './umbra-math.mjs?v=2';
 const palette=['#42c5ff','#00d9b5','#a2dd43','#fbd34d','#ffa13a','#ff686c','#f78dd1','#c295ff','#8799ff','#d5e0eb'];
 const W=2048,H=1024;
 const canvas=()=>Object.assign(document.createElement('canvas'),{width:W,height:H});
@@ -28,10 +28,78 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   const bucketList=$('umbra-buckets'),block=$('umbra-block'),select=$('umbra-event');
   let anchor=2000, catalog=[],worker=null,busy=null,ready=false,updatePending=false;
   const entries=new Map();
+  const cycles=['#42c5ff','#f6c265','#c295ff'];
+  const isTotal=e=>['total','hybrid'].includes(e.kind);
+  let width=.30, cycle=false, family=[], cycleEntry=null, preview=null, solarCatalog=[], widthTimer;
+  const visibleEntries=()=>cycle?(cycleEntry?[cycleEntry]:[]):[...entries.values()];
+  const visibleEvents=()=>cycle?family:catalog.filter(e=>entries.get(bucketFor(e.year))?.level>0);
+  const findEvent=()=>visibleEvents().find(e=>e.jd===Number(select.value));
+  const phase=e=>((e.step??0)%3+3)%3;
+  const pathColor=(v,e)=>v.bucket==='saros'?cycles[phase(e)]:colorFor(v.bucket);
+  function colorPath(v,e,samples){
+    v.ctx.fillStyle=pathColor(v,e);
+    for(const poly of sweepPolygons(samples,width))drawPolygon(v.ctx,poly);
+  }
+  function redraw(v){
+    if(!v.ctx)return;
+    v.ctx.clearRect(0,0,W,H);
+    for(const path of v.paths??[])colorPath(v,path.event,path.samples);
+  }
+  function peakFor(e){
+    if(!e)return null;
+    for(const v of visibleEntries()){
+      const computed=v.paths?.find(p=>p.event.jd===e.jd)?.event.peak;
+      if(computed)return computed;
+    }
+    return e.peak;
+  }
+  function dot(peak,color,r=3){
+    if(!peak||!Number.isFinite(peak.lat)||!Number.isFinite(peak.lon))return;
+    const x=(peak.lon+180)*W/360,y=(90-peak.lat)*H/180;
+    ctx.fillStyle=color;ctx.strokeStyle='#172331';ctx.lineWidth=1.1;
+    for(const dx of [-W,0,W]){ctx.beginPath();ctx.arc(x+dx,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();}
+  }
+  function details(){
+    const e=findEvent(),p=peakFor(e);
+    $('umbra-peak').textContent=e?(e.iso.replace('T',' ').replace('Z',' UTC')+(p?(' · '+Math.abs(p.lat).toFixed(2)+'° '+(p.lat<0?'S':'N')+' / '+Math.abs(p.lon).toFixed(2)+'° '+(p.lon<0?'W':'E')):' · Shadow axis has no central Earth intersection')):'Choose an eclipse to see its greatest-eclipse time and position.';
+    $('umbra-replay').disabled=!e;$('umbra-at-peak').disabled=!e;
+  }
+  function cancelWorker(){worker?.terminate();worker=null;busy=null;}
+  function enableCycle(){
+    const e=findEvent()??solarCatalog.find(x=>x.iso.startsWith('2024-04-08'));
+    if(!e){$('umbra-cycle').checked=false;return;}
+    cancelWorker();cycle=true;preview=null;family=sarosFamily(solarCatalog,e,3);
+    cycleEntry={bucket:'saros',mask:null,ctx:null,level:55,done:false,events:[],paths:[]};
+    $('umbra-periods').hidden=true;$('umbra-cycle-info').hidden=false;$('umbra-restore').hidden=true;
+    $('umbra-family').replaceChildren();
+    for(const member of family){
+      const item=document.createElement('button');item.type='button';item.className='umbra-family-member';
+      item.style.borderLeft='4px solid '+cycles[phase(member)];
+      item.textContent=(member.step===0?'Selected':(member.step>0?'+':'')+member.step+' Saros')+' · '+member.iso.split('T')[0]+' · '+member.kind;
+      item.onclick=()=>{select.value=String(member.jd);details();composite();};
+      $('umbra-family').append(item);
+    }
+    eventsList();select.value=String(e.jd);details();composite();schedule();
+  }
+  function disableCycle(){
+    cancelWorker();cycle=false;cycleEntry=null;preview=null;family=[];
+    $('umbra-periods').hidden=false;$('umbra-cycle-info').hidden=true;$('umbra-restore').hidden=true;
+    for(const v of visibleEntries())redraw(v);eventsList();composite();schedule();
+  }
+  $('umbra-recenter-cycle').onclick=enableCycle;
+  $('umbra-cycle').onchange=()=>{$('umbra-cycle').checked?enableCycle():disableCycle();};
+  $('umbra-width').oninput=()=>{
+    width=Number($('umbra-width').value)/100;
+    $('umbra-width-value').textContent=$('umbra-width').value+'%';
+    clearTimeout(widthTimer);widthTimer=setTimeout(()=>{for(const v of visibleEntries())redraw(v);composite();},100);
+  };
+  $('umbra-peaks').onchange=composite;
+  $('umbra-restore').onclick=()=>{preview=null;$('umbra-restore').hidden=true;composite();};
+
   for(let y=-2500;y<=3000;y+=500){block.add(new Option(rangeLabel(y,Math.min(y+499,3000)),String(y)));}
   block.value=String(anchor);
   const entry=b=>{
-    if(!entries.has(b))entries.set(b,{bucket:b,mask:null,ctx:null,level:b===2000?55:0,done:false,events:[],progress:0});
+    if(!entries.has(b))entries.set(b,{bucket:b,mask:null,ctx:null,level:b===2000?55:0,done:false,events:[],paths:[],progress:0});
     return entries.get(b);
   };
   function composite(){
@@ -39,36 +107,43 @@ export function mountUmbra({earth,frame,chooseEclipse}){
     updatePending=true;
     requestAnimationFrame(()=>{
       updatePending=false;ctx.clearRect(0,0,W,H);
-      for(const v of entries.values())if(v.level>0&&v.mask){ctx.globalAlpha=v.level/100;ctx.drawImage(v.mask,0,0);}
+      if(preview!==null){
+        const path=visibleEntries().flatMap(v=>v.paths??[]).find(p=>p.event.jd===preview);
+        if(path){ctx.globalAlpha=.18;ctx.fillStyle='#a4dfff';for(const poly of sweepPolygons(path.samples,width))drawPolygon(ctx,poly);}
+      }else{
+        for(const v of visibleEntries())if(v.level>0&&v.mask){ctx.globalAlpha=v.level/100;ctx.drawImage(v.mask,0,0);}
+        ctx.globalAlpha=1;
+        if($('umbra-peaks').checked)for(const e of visibleEvents())if(isTotal(e))dot(peakFor(e),cycle?cycles[phase(e)]:'#f3d39a',2.4);
+        const selected=findEvent();if(selected)dot(peakFor(selected),'#fff1bb',4);
+      }
       ctx.globalAlpha=1;texture.needsUpdate=true;
     });
   }
   function eventsList(){
     const old=select.value;select.replaceChildren(new Option('Select an eclipse to replay…',''));
-    const events=[...entries.values()].filter(e=>e.level>0).flatMap(e=>e.events).sort((a,b)=>a.jd-b.jd);
+    const events=visibleEvents().slice().sort((a,b)=>a.jd-b.jd);
     for(const e of events)select.add(new Option(e.iso.slice(0,e.iso.indexOf('T'))+' · '+e.kind,e.jd));
     if([...select.options].some(o=>o.value===old))select.value=old;
-    $('umbra-replay').disabled=!select.value;
+    details();
   }
   function schedule(){
     if(!ready||busy!==null)return;
-    const v=[...entries.values()].find(e=>e.level>0&&!e.done);
-    if(!v){status.textContent=[...entries.values()].some(e=>e.level>0)?'Selected paths ready. Historical positions are approximate.':'Choose a period to display.';return;}
-    const events=catalog.filter(e=>bucketFor(e.year)===v.bucket);
+    const v=visibleEntries().find(e=>e.level>0&&!e.done);
+    if(!v){status.textContent=visibleEntries().some(e=>e.level>0)?'Selected paths ready. Historical positions are approximate.':'Choose a period to display.';return;}
+    const events=v.bucket==='saros'?family.filter(isTotal):catalog.filter(e=>bucketFor(e.year)===v.bucket);
     if(!events.length){v.done=true;schedule();return;}
-    busy=v.bucket;if(!v.mask){v.mask=canvas();v.ctx=v.mask.getContext('2d');}v.ctx.clearRect(0,0,W,H);v.events=[];
-    status.textContent='Calculating '+rangeLabel(v.bucket,v.bucket+49)+'…';
-    worker??=new Worker(new URL('./umbra-worker.mjs',import.meta.url),{type:'module'});
+    busy=v.bucket;if(!v.mask){v.mask=canvas();v.ctx=v.mask.getContext('2d');}v.ctx.clearRect(0,0,W,H);v.events=[];v.paths=[];
+    status.textContent='Calculating '+(v.bucket==='saros'?'Saros family':rangeLabel(v.bucket,v.bucket+49))+'…';
+    worker??=new Worker(new URL('./umbra-worker.mjs?v=2',import.meta.url),{type:'module'});
     worker.onerror=event=>{status.textContent='Path worker failed: '+event.message;worker.terminate();worker=null;busy=null;};
     worker.onmessage=({data})=>{
-      const item=entries.get(data.bucket);if(!item)return;
+      const item=data.bucket==='saros'?cycleEntry:entries.get(data.bucket);if(!item)return;
       if(data.error){status.textContent=data.error;busy=null;return;}
       if(data.done){item.done=true;busy=null;composite();eventsList();schedule();return;}
-      item.ctx.fillStyle=colorFor(item.bucket);
-      for(const poly of data.polygons)drawPolygon(item.ctx,poly);
-      if(data.polygons.length)item.events.push(data.event);
+      if(data.samples.length){item.events.push(data.event);item.paths.push({event:data.event,samples:data.samples});colorPath(item,data.event,data.samples);}
       item.progress=data.completed;
-      status.textContent=rangeLabel(item.bucket,item.bucket+49)+' · '+data.completed+'/'+data.total+' eclipses';
+      status.textContent=(item.bucket==='saros'?'Saros family':rangeLabel(item.bucket,item.bucket+49))+' · '+data.completed+'/'+data.total+' eclipses';
+      details();
       composite();
     };
     worker.postMessage({bucket:v.bucket,events});
@@ -99,12 +174,18 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   }
   block.onchange=()=>{
     anchor=Number(block.value);worker?.terminate();worker=null;busy=null;
-    entries.clear();renderBuckets();setLevel(anchor,55);renderBuckets();
+    entries.clear();preview=null;$('umbra-restore').hidden=true;renderBuckets();setLevel(anchor,55);renderBuckets();
   };
   $('umbra-all').onclick=()=>{const active=[...entries.values()].some(e=>e.level===0);for(const e of entries.values())setLevel(e.bucket,active?55:0);renderBuckets();};
-  $('umbra-clear').onclick=()=>{for(const e of entries.values())e.level=0;worker?.terminate();worker=null;busy=null;for(const e of entries.values())if(!e.done){e.ctx?.clearRect(0,0,W,H);e.events=[];}renderBuckets();composite();eventsList();status.textContent='Choose a period to display.';};
-  select.onchange=()=>{$('umbra-replay').disabled=!select.value;};
-  $('umbra-replay').onclick=()=>{if(select.value){$('umbra-details').open=false;chooseEclipse(Number(select.value));}};
+  $('umbra-clear').onclick=()=>{for(const e of entries.values())e.level=0;worker?.terminate();worker=null;busy=null;for(const e of entries.values())if(!e.done){e.ctx?.clearRect(0,0,W,H);e.events=[];e.paths=[];}preview=null;$('umbra-restore').hidden=true;renderBuckets();composite();eventsList();status.textContent='Choose a period to display.';};
+  select.onchange=()=>{preview=null;$('umbra-restore').hidden=true;details();composite();};
+  function openEclipse(replay){
+    const e=findEvent();if(!e)return;
+    preview=e.jd;$('umbra-restore').hidden=false;$('umbra-details').open=false;composite();
+    chooseEclipse(e.jd,replay);
+  }
+  $('umbra-at-peak').onclick=()=>openEclipse(false);
+  $('umbra-replay').onclick=()=>openEclipse(true);
   // Search sends only explicit submitted queries. Selecting a result pans the existing Earth.
   const form=$('umbra-search'),results=$('umbra-places'),searchStatus=$('umbra-search-status');
   let controller;
@@ -125,8 +206,8 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   };
   renderBuckets();
   fetch('../data/eclipses.json').then(r=>{if(!r.ok)throw Error('Catalog HTTP '+r.status);return r.json();}).then(rows=>{
-    catalog=rows.filter(r=>r[0]==='S'&&['total','hybrid'].includes(r[1])).map(r=>({kind:r[1],iso:r[2],year:yearOf(r[2]),jd:Date.parse(r[2])/86400000+2440587.5}));
-    ready=true;schedule();
+    solarCatalog=rows.filter(r=>r[0]==='S').map(r=>({kind:r[1],iso:r[2],year:yearOf(r[2]),jd:Date.parse(r[2])/86400000+2440587.5,peak:Number.isFinite(r[3])&&Number.isFinite(r[4])?{lat:r[3],lon:r[4]}:null}));
+    catalog=solarCatalog.filter(isTotal);ready=true;eventsList();schedule();
   }).catch(error=>status.textContent='Catalog unavailable: '+error.message);
   return {mesh};
 }

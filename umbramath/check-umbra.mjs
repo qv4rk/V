@@ -30,3 +30,16 @@ assert(e2017.some(p=>contains(p,44.9429,-123.0351)), 'Salem OR should be in 2017
 const e1999=sweptPath('1999-08-11T11:03:00Z');
 assert(e1999.some(p=>contains(p,48.1374,11.5755)), 'Munich should be in 1999 totality');
 console.log('PASS: Dallas, NYC, Salem and Munich geographic checks');
+const {footprintSamples,sweepPolygons,eclipsePeak,sarosFamily}=await import('./umbra-math.mjs');
+const samples=footprintSamples('2024-04-08T18:17:00Z');
+const narrow=sweepPolygons(samples,.3),full=sweepPolygons(samples,1);
+function area(p){return Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-a[1]*b[0];},0))/2}
+assert(narrow.reduce((s,p)=>s+area(p),0)<full.reduce((s,p)=>s+area(p),0)*.65);
+const centerPeak=eclipsePeak('2024-04-08T18:17:00Z');
+assert(centerPeak&&Math.abs(centerPeak.lat-25)<3&&Math.abs(centerPeak.lon+104)<4);
+assert.equal(atPoint(state,observer(state,centerPeak.lat,centerPeak.lon)).kind,'Total');
+const events=['1970-03-07','1988-03-18','2006-03-29','2024-04-08','2042-04-20','2060-04-30','2078-05-11'].map(d=>({iso:d+'T18:00:00Z',jd:Date.parse(d+'T18:00:00Z')/86400000+2440587.5}));
+// Dates alone can be more than 1.5 days off over three periods; compare consecutive matches.
+const family=sarosFamily(events,events[3],3);
+assert.equal(family.length,7);assert.deepEqual(family.map(e=>e.step),[-3,-2,-1,0,1,2,3]);
+console.log('PASS: adjustable footprint width, greatest-eclipse position and triple Saros pairing',centerPeak);
