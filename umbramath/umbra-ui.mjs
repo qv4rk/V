@@ -94,6 +94,7 @@ export function mountUmbra({earth,frame,chooseEclipse}){
     clearTimeout(widthTimer);widthTimer=setTimeout(()=>{for(const v of visibleEntries())redraw(v);composite();},100);
   };
   $('umbra-peaks').onchange=composite;
+  $('umbra-solo').onchange=composite;
   $('umbra-restore').onclick=()=>{preview=null;$('umbra-restore').hidden=true;composite();};
 
   for(let y=-2500;y<=3000;y+=500){block.add(new Option(rangeLabel(y,Math.min(y+499,3000)),String(y)));}
@@ -115,10 +116,14 @@ export function mountUmbra({earth,frame,chooseEclipse}){
         const live=liveState?footprint(liveState):null;
         if(live){ctx.globalAlpha=.94;ctx.fillStyle='#02040a';drawPolygon(ctx,live.polygon);}
       }else{
-        for(const v of visibleEntries())if(v.level>0&&v.mask){ctx.globalAlpha=v.level/100;ctx.drawImage(v.mask,0,0);}
+        const selected=findEvent();
+        if($('umbra-solo').checked&&selected){
+          const path=visibleEntries().flatMap(v=>v.paths??[]).find(p=>p.event.jd===selected.jd);
+          if(path){ctx.globalAlpha=.8;ctx.fillStyle='#a4dfff';for(const poly of sweepPolygons(path.samples,width))drawPolygon(ctx,poly);}
+        }else for(const v of visibleEntries())if(v.level>0&&v.mask){ctx.globalAlpha=v.level/100;ctx.drawImage(v.mask,0,0);}
         ctx.globalAlpha=1;
-        if($('umbra-peaks').checked)for(const e of visibleEvents())if(isTotal(e))dot(peakFor(e),cycle?cycles[phase(e)]:'#f3d39a',2.4);
-        const selected=findEvent();if(selected)dot(peakFor(selected),'#fff1bb',4);
+        if($('umbra-peaks').checked&&!$('umbra-solo').checked)for(const e of visibleEvents())if(isTotal(e))dot(peakFor(e),cycle?cycles[phase(e)]:'#f3d39a',2.4);
+        if(selected)dot(peakFor(selected),'#fff1bb',4);
       }
       ctx.globalAlpha=1;texture.needsUpdate=true;
     });
@@ -185,8 +190,8 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   select.onchange=()=>{preview=null;$('umbra-restore').hidden=true;details();composite();};
   function openEclipse(replay){
     const e=findEvent();if(!e)return;
-    preview=e.jd;$('umbra-restore').hidden=false;$('umbra-details').open=false;composite();
-    chooseEclipse(e.jd,replay);
+    $('paths-visible').checked=true;mesh.visible=true;preview=e.jd;$('umbra-restore').hidden=false;$('umbra-details').open=false;composite();
+    chooseEclipse(e.jd,replay,peakFor(e));
   }
   $('umbra-at-peak').onclick=()=>openEclipse(false);
   $('umbra-replay').onclick=()=>openEclipse(true);

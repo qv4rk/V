@@ -226,6 +226,43 @@
   #panel-orrery .panel-head #collapse{flex:0 0 31px;margin-left:0}
   #timeline{top:165px!important}
 }
+</style>
+<style>
+#umbra-tools{width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:14px;background:#111923f7;border:1px solid #405264;color:#f0f5fa}
+#umbra-tools :is(.note, label, p, summary){font-family:system-ui;letter-spacing:0;text-transform:none;color:#dce7f0}
+#umbra-tools label{font-size:14px}
+#umbra-tools .note{font-size:12px;color:#aabccc}
+#umbra-tools summary{font-size:15px;padding:10px 4px;color:#f2f7fc}
+#atlas-menu>summary{border-top:1px solid #394a5a;margin-top:7px}
+.atlas-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:45px;border-top:1px solid #293a4a;padding:4px 0}
+.atlas-row label{display:flex;align-items:center;gap:9px;min-width:0}
+.atlas-row input[type=checkbox]{appearance:auto;width:20px;height:20px;accent-color:#82c7ed;margin:0;flex:none}
+#atlas-menu>details{padding:0 5px 7px;margin-bottom:3px;border-left:2px solid #354a5d}
+#atlas-menu>details:not([open]){display:none}
+#atlas-menu>#astro-tools:not([open]){display:block}
+#atlas-menu>#astro-tools{border-left:0;border-top:1px solid #293a4a}
+#history-details select{width:100%;margin:4px 0}
+#history-info h3{font:600 16px system-ui;margin:12px 0 4px;color:#f7fafc}
+#history-info p{font-size:13px;margin:6px 0}
+#history-info a{color:#aad6fa;display:inline-block;margin-bottom:8px}
+#history-results{max-height:180px;overflow:auto;margin:8px 0}
+#history-results button{display:block;width:100%;text-align:left;margin:3px 0}
+#history-markers{position:fixed;inset:0;pointer-events:none;z-index:15}
+.history-pin{position:absolute;width:9px;height:9px;min-width:0;min-height:0;padding:0;border-radius:50%;background:var(--pin);border:1px solid #08111e;box-shadow:0 0 0 1px #ffffff79;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
+.history-pin:after{content:'';position:absolute;inset:-8px}
+.history-pin.selected{width:14px;height:14px;box-shadow:0 0 0 2px #fff}
+#umbra-tools #panel-orrery{position:static!important;inset:auto!important;width:100%!important;max-width:none!important;max-height:none!important;background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}
+#umbra-tools #panel-orrery .panel-head{position:static;display:grid;grid-template-columns:1fr 1fr;gap:5px;background:none;padding:0;margin:6px 0 10px}
+#umbra-tools #panel-orrery .panel-head button{white-space:normal!important;font-size:13px!important;color:#e8f2fa;padding:8px!important;min-height:40px}
+#umbra-tools #panel-orrery .panel-head button[aria-pressed=true]{background:#a9d6ec;color:#152232}
+#umbra-tools #panel-orrery #collapse{display:none}
+#umbra-tools #panel-orrery .panel-body{padding:0;overflow:visible}
+#umbra-tools #panel-orrery .row{flex-wrap:wrap}
+#umbra-tools #panel-orrery .row>*{min-width:0}
+#umbra-tools #panel-orrery input:not([type=checkbox]):not([type=range]),#umbra-tools #panel-orrery select{min-height:36px;font-size:14px}
+#timeline{top:auto!important;bottom:12px!important}
+@media(max-width:760px){#umbra-tools{width:calc(100vw - 16px);left:8px;max-height:43dvh;padding:10px}#timeline{left:50%!important;width:calc(100vw - 24px)!important;bottom:12px!important}}
+[hidden]{display:none!important}
 </style></head>
 <body>
   <canvas id="sky" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:#050810"></canvas>
@@ -293,14 +330,16 @@
   <header class="top-bar">
     <h1 class="title">The Scale Orrery</h1>
   </header>
-  <section id="umbra-tools" aria-label="Historical eclipse paths">
+  <section id="umbra-tools" aria-label="UmbraMath controls">
 <h1>UmbraMath</h1>
 <form id="umbra-search" role="search"><input id="umbra-query" type="search" required minlength="2" placeholder="Search for a place" aria-label="Search for a place"><button type="submit">Search</button></form>
 <div id="umbra-search-status" role="status"></div><div id="umbra-places"></div>
 <button id="umbra-restore" type="button" hidden>Show selected historical paths again</button>
-<details id="umbra-details" open><summary>Historical totality paths</summary>
+<details id="atlas-menu" open><summary>Layers &amp; tools</summary>
+<div class="atlas-row"><label><input type="checkbox" id="paths-visible" checked> Historical eclipse paths</label><button type="button" id="paths-settings" aria-label="Eclipse path settings">Settings</button></div>
+<details id="umbra-details"><summary>Path periods, thickness &amp; replay</summary>
 <div class="umbra-width-row"><label for="umbra-width">Path thickness</label><input id="umbra-width" type="range" min="10" max="100" value="30" step="5" aria-label="Historical path thickness as percent of modeled width" title="100% displays the modeled footprint width"><output id="umbra-width-value">30%</output></div>
-<div class="umbra-toggles"><label><input id="umbra-peaks" type="checkbox"> Peak centers</label><label><input id="umbra-cycle" type="checkbox"> Saros / Exeligmos</label></div>
+<div class="umbra-toggles"><label><input id="umbra-peaks" type="checkbox"> Peak centers</label><label><input id="umbra-cycle" type="checkbox"> Saros / Exeligmos</label><label><input id="umbra-solo" type="checkbox"> Selected eclipse only</label></div>
 <div class="umbra-actions"><select id="umbra-event" aria-label="Eclipse to replay"><option value="">Choose eclipse…</option></select></div>
 <p id="umbra-peak" aria-live="polite">Choose an eclipse to see its greatest-eclipse time and position.</p>
 <div class="umbra-actions"><button id="umbra-at-peak" type="button" disabled>At peak</button><button id="umbra-replay" type="button" disabled>Replay eclipse</button></div>
@@ -315,14 +354,27 @@
 
 <div id="umbra-buckets"></div></div>
 <p class="note">Computed solar totality swaths. Ancient Earth rotation is uncertain. Search uses <a href="https://photon.komoot.io/">Photon</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
-<nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><button id="map-provider-button" type="button" hidden>Set up MapTiler</button><a data-orrery-about href="/umbramath/about/">About &amp; sources</a><a href="/">FeistTech</a></nav>
-</details></section>
-  <p id="boot-error" class="boot-error" hidden></p>
+
+</details>
+<div class="atlas-row"><label><input type="checkbox" id="history-visible"> Historical sites</label><button id="history-settings" type="button">Browse</button></div>
+<details id="history-details"><summary>Site catalog &amp; alignments</summary>
+<select id="history-filter" aria-label="Historical site category"><option value="">All categories</option></select>
+<select id="history-select" aria-label="Historical site"></select>
+<div id="history-info" hidden>
+<h3 id="history-name"></h3><p id="history-date"></p><p id="history-description"></p><p id="history-coords" class="note"></p>
+<a id="history-source" target="_blank" rel="noopener">Historical source</a>
+<div class="umbra-actions"><button id="history-center">Center globe</button><button id="history-scan">Find total eclipses</button></div>
+<div id="history-results" role="status"></div>
+<label for="history-compare">Connect to another site</label><select id="history-compare"><option value="">No alignment</option></select><p id="history-distance"></p>
+</div></details>
+<div class="atlas-row"><label><input type="checkbox" id="visitor-visible"> ʻOumuamua</label></div>
+<div class="atlas-row"><label><input type="checkbox" id="constellations-visible"> Constellation lines</label><label><input type="checkbox" id="star-labels-visible"> Star names</label></div>
+<details id="astro-tools"><summary>Camera, clock &amp; other tools</summary>
 
   <aside id="panel-orrery" class="panel panel-orrery">
     <div class="panel-head">
-      <button id="observe" aria-pressed="true">Explore</button>
-      <button id="events-mode" aria-pressed="false">Eclipses</button>
+      <button id="observe" aria-pressed="true">Camera &amp; clock</button>
+      <button id="events-mode" aria-pressed="false">Eclipse catalog</button>
       <button id="birth-open" aria-pressed="false">Birth chart</button>
       <button id="sculpt" aria-pressed="false" aria-label="Orbit Sculptor">Orbit lab</button>
       <button type="button" class="icon-btn" id="collapse" aria-label="Collapse panel">▾</button>
@@ -387,13 +439,13 @@
       <div class="row">
         <select id="figures" aria-label="Constellation tradition">
           <option value="">Stars only</option>
-          <option value="west" selected>Western</option>
+          <option value="west">Western</option>
           <option value="stellarium-chinese">Chinese</option>
           <option value="indian">Indian</option>
           <option value="arabic">Arabic</option>
           <option value="maori">Māori</option>
         </select>
-        <label><input type="checkbox" id="names" style="width:auto" checked> Names</label>
+        <label><input type="checkbox" id="names" style="width:auto"> Names</label>
       </div>
       <section id="birth" hidden>
         <form id="birth-form" autocomplete="off">
@@ -557,7 +609,8 @@
       <p class="note">Tap a body to identify it. Drag to orbit. Keep zooming toward Earth to open the local map. The 1882 Venus transit preset centers the Sun as seen from Earth.</p>
       </section>
     </div>
-  </aside>
+  </aside></details><nav class="stage-tag" aria-label="Orrery links"><button id="share-view" type="button">Share view</button><button id="map-provider-button" type="button" hidden>Set up MapTiler</button><a data-orrery-about href="/umbramath/about/">About &amp; sources</a><a href="/">FeistTech</a></nav></details></section>
+  <p id="boot-error" class="boot-error" hidden></p>
 
   <div id="timeline" hidden style="position:fixed;z-index:24;top:12%;left:50%;transform:translateX(-50%);width:min(86vw,350px);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:12px;text-align:center;font:13px var(--font-mono)">
     <button id="toggle-replay" class="ghost" type="button">Play</button>
@@ -566,11 +619,12 @@
     <input id="scrub" aria-label="Minutes from eclipse maximum" type="range" min="-210" max="210" step="0.1" style="width:100%;height:28px;accent-color:#edc582">
   </div>
   <script type="module">
-    import { mountUmbra } from './umbra-ui.mjs?v=2.2';
+    import { mountUmbra } from './umbra-ui.mjs?v=3';
+    import { mountHistory } from './history-sites.mjs?v=1';
     import { mountEarthMap } from './earth-map.mjs?v=layer2';
     import { mountShareView, readSharedView } from './share-view.mjs';
     import { bindCameraTouch } from './camera-touch.mjs?v=earth2';
-    import { createSmallBodies } from './small-bodies.mjs';
+    import { createSmallBodies } from './small-bodies.mjs?v=2';
     import { createEarthShadow } from './earth-shadow.mjs?v=ireland-detail1';
     import { mountSupermoon, submoon, WINDOW_MINUTES } from './supermoon.mjs?v=share1';
     import { Astronomy, observer, atPoint } from '../orrery-lab/src/atlas-cosmogram/previews/orrery-sky-eclipse/physics.mjs';
@@ -610,6 +664,14 @@
       const earthShadow = createEarthShadow(orrery,Math.min(8,renderer.capabilities.getMaxAnisotropy()));
       let umbraOverlay=null;
       const smallBodies = createSmallBodies(scene);
+      smallBodies.setVisible(false);
+      const visitorOption=$('focus').querySelector('[value="oumuamua"]');
+      visitorOption.hidden=true;
+      $('visitor-visible').onchange=()=>{smallBodies.setVisible($('visitor-visible').checked);visitorOption.hidden=!$('visitor-visible').checked;if(!$('visitor-visible').checked&&focus==='oumuamua')travel('earth','orbit');};
+      $('constellations-visible').onchange=()=>{$('figures').value=$('constellations-visible').checked?'west':'';$('figures').dispatchEvent(new Event('change'));};
+      $('star-labels-visible').onchange=()=>{$('names').checked=$('star-labels-visible').checked;$('names').dispatchEvent(new Event('change'));};
+      $('figures').addEventListener('change',()=>{$('constellations-visible').checked=!!$('figures').value;});
+      $('names').addEventListener('change',()=>{$('star-labels-visible').checked=$('names').checked;});
       const bodyPosition = id => smallBodies.has(id) ? smallBodies.position(id) : orrery.bodyPosition(id);
       const bodyRadius = id => smallBodies.has(id) ? smallBodies.radius(id) : orrery.bodyRadius(id);
 
@@ -999,6 +1061,7 @@
       }
       if (q.get('jd')) setJd(Number(q.get('jd')));
       if (q.get('mode') === 'true') $('scale').click();
+      if(q.get('focus')==='oumuamua'){$('visitor-visible').checked=true;$('visitor-visible').onchange();}
       if (orrery.bodies[q.get('focus')]||smallBodies.has(q.get('focus'))) { $('focus').value = q.get('focus'); focus = q.get('focus'); frameFocus(); }
       if (q.get('view') === 'pair') pair();
       if (q.get('view') === 'inner') inner();
@@ -1481,23 +1544,29 @@
         });
       }
 
-      umbraOverlay = mountUmbra({earth:orrery.bodies.earth.mesh,
-        frame:(lat,lon)=>{if(active)switchMode(false);frameIreland(lat,lon);camera.position.copy(bodyPosition('earth')).addScaledVector(earthShadow.direction(lat,lon),bodyRadius('earth')*Math.max(3.2,2.8/camera.aspect));controls.update();},
-        chooseEclipse:(next,replay)=>{if(active)switchMode(false);selectedPlace=null;chooseEclipse(next,'S');if(replay){seek(-210);runReplay();}}
+      const frameGeo=(lat,lon)=>{if(active)switchMode(false);frameIreland(lat,lon);camera.position.copy(bodyPosition('earth')).addScaledVector(earthShadow.direction(lat,lon),bodyRadius('earth')*Math.max(3.2,3.2/camera.aspect));controls.update();};
+      umbraOverlay = mountUmbra({earth:orrery.bodies.earth.mesh,frame:frameGeo,
+        chooseEclipse:(next,replay,peak)=>{if(active)switchMode(false);selectedPlace=null;chooseEclipse(next,'S');if(peak)frameGeo(peak.lat,peak.lon);$('atlas-menu').open=false;if(replay){seek(-210);runReplay();}}
       });
+      const historyAtlas=mountHistory({earth:orrery.bodies.earth.mesh,frame:frameGeo,direction:(lat,lon)=>earthShadow.direction(lat,lon),
+        showEclipse:(next,site)=>{selectedPlace=site;chooseEclipse(next,'S');frameGeo(site.lat,site.lon);$('atlas-menu').open=false;}});
+      $('paths-visible').onchange=()=>{umbraOverlay.mesh.visible=$('paths-visible').checked;};
+      $('paths-settings').onclick=()=>{$('umbra-details').open=!$('umbra-details').open;};
+      $('history-settings').onclick=()=>{$('history-visible').checked=true;$('history-details').open=!$('history-details').open;};
+      $('history-visible').addEventListener('change',()=>{if(!$('history-visible').checked)$('history-details').open=false;});
+      for(const id of ['umbra-details','history-details','astro-tools'])$(id).addEventListener('toggle',()=>{if($(id).open)for(const other of ['umbra-details','history-details','astro-tools'])if(other!==id)$(other).open=false;});
+      $('astro-tools').addEventListener('toggle',()=>{if($('astro-tools').open)panel.classList.remove('collapsed');});
       if(!sharedView&&!location.search){
-        panel.classList.add('collapsed');travel('earth','orbit');frameFocus();controls.update();
-      }
-      $('collapse').addEventListener('click',()=>{if(!panel.classList.contains('collapsed'))$('umbra-details').open=false;});
-      for(const id of ['observe','events-mode','birth-open','sculpt'])$(id).addEventListener('click',()=>{panel.classList.remove('collapsed');$('umbra-details').open=false;});
-      $('umbra-details').addEventListener('toggle',()=>{if($('umbra-details').open)panel.classList.add('collapsed');});
+        panel.classList.add('collapsed');frameGeo(22,-35);
+      }else if(q.get('tool')){$('atlas-menu').open=true;$('astro-tools').open=true;}
+      for(const id of ['observe','events-mode','birth-open','sculpt'])$(id).addEventListener('click',()=>panel.classList.remove('collapsed'));
       document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReplay()});
       const clock = new THREE.Clock();
       let previousEarthDistance = Infinity;
       renderer.setAnimationLoop(() => {
         const dt = Math.min(clock.getDelta(), 0.1);
         if(document.hidden||aboutDialog.open)return;
-        if (active) return experiment.tick(dt);
+        if (active) {historyAtlas.tick(camera,true);return experiment.tick(dt);}
         if(focus!=='earth')irelandTracking=false;
         if (playing) {
           setJd(Math.min(replayEnd ?? Infinity, jd + dt * Number($('speed').value)));
@@ -1524,8 +1593,8 @@
         controls.rotateSpeed=nearEarth ? THREE.MathUtils.clamp((earthDistance-1)*1.8,.045,1) : 1;
         controls.zoomSpeed=nearEarth ? THREE.MathUtils.clamp((earthDistance-1)*9,.45,1) : 1;
         controls.update();
-        const small=innerWidth<=760,closed=panel.classList.contains('collapsed');
-        const offsetX=!small&&!closed?-165:0,offsetY=small&&!closed?Math.round(innerHeight*.19):0;
+        const small=innerWidth<=760,menuHeight=$('umbra-tools').getBoundingClientRect().height;
+        const offsetX=!small?-Math.min(180,innerWidth*.16):0,offsetY=small?-Math.round(menuHeight*.48):0;
         if(!camera.view?.enabled||camera.view.offsetX!==offsetX||camera.view.offsetY!==offsetY||camera.view.fullWidth!==innerWidth||camera.view.fullHeight!==innerHeight)
           camera.setViewOffset(innerWidth,innerHeight,offsetX,offsetY,innerWidth,innerHeight);
         if(birthState) birth.draw();
@@ -1533,6 +1602,7 @@
         earthLayers?.tick(dt,camera);
         earthShadow.updateDetail(camera);
         renderer.render(scene, camera);
+        historyAtlas.tick(camera,false);
         handOffMap(previousEarthDistance,earthDistance);
         previousEarthDistance=earthDistance;
       });

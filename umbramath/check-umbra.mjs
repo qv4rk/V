@@ -43,3 +43,16 @@ const events=['1970-03-07','1988-03-18','2006-03-29','2024-04-08','2042-04-20','
 const family=sarosFamily(events,events[3],3);
 assert.equal(family.length,7);assert.deepEqual(family.map(e=>e.step),[-3,-2,-1,0,1,2,3]);
 console.log('PASS: adjustable footprint width, greatest-eclipse position and triple Saros pairing',centerPeak);
+for (const [iso,lat,lon] of [
+ ['2017-08-21T18:26:00Z',36.9,-87.5],
+ ['1999-08-11T11:03:00Z',45.1,24.3],
+ ['2021-12-04T07:33:00Z',-76.5,-45.8],
+ ['-002000-06-04T19:06:10Z',-49.1,-89.4],
+ ['-001999-05-25T12:19:15Z',7.8,-3.4],
+ ['-001998-05-15T03:19:32Z',47.2,111.6]
+]) {
+ const peak=eclipsePeak(iso);
+ assert(peak&&Math.abs(peak.lat-lat)<1&&Math.abs(peak.lon-lon)<1,iso+' peak');
+ assert(sweptPath(iso).length>10,iso+' path');
+}
+console.log('PASS: northern, equatorial, southern and BCE eclipse coordinates');
