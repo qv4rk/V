@@ -30,7 +30,7 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   const entries=new Map();
   const cycles=['#42c5ff','#f6c265','#c295ff'];
   const isTotal=e=>['total','hybrid'].includes(e.kind);
-  let width=.30, cycle=false, family=[], cycleEntry=null, preview=null, solarCatalog=[], widthTimer;
+  let width=.30, cycle=false, family=[], cycleEntry=null, preview=null, solarCatalog=[], widthTimer, previewMask;
   const visibleEntries=()=>cycle?(cycleEntry?[cycleEntry]:[]):[...entries.values()];
   const visibleEvents=()=>cycle?family:catalog.filter(e=>entries.get(bucketFor(e.year))?.level>0);
   const findEvent=()=>visibleEvents().find(e=>e.jd===Number(select.value));
@@ -109,7 +109,7 @@ export function mountUmbra({earth,frame,chooseEclipse}){
       updatePending=false;ctx.clearRect(0,0,W,H);
       if(preview!==null){
         const path=visibleEntries().flatMap(v=>v.paths??[]).find(p=>p.event.jd===preview);
-        if(path){ctx.globalAlpha=.18;ctx.fillStyle='#a4dfff';for(const poly of sweepPolygons(path.samples,width))drawPolygon(ctx,poly);}
+        if(path){previewMask??=canvas();const pctx=previewMask.getContext('2d');pctx.clearRect(0,0,W,H);pctx.fillStyle='#a4dfff';for(const poly of sweepPolygons(path.samples,width))drawPolygon(pctx,poly);ctx.globalAlpha=.18;ctx.drawImage(previewMask,0,0);}
       }else{
         for(const v of visibleEntries())if(v.level>0&&v.mask){ctx.globalAlpha=v.level/100;ctx.drawImage(v.mask,0,0);}
         ctx.globalAlpha=1;
