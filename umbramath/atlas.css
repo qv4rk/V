@@ -45,3 +45,4 @@ body.atlas #umbra-tools #contents select{min-width:0}
 #contents #earth-layers>p:first-of-type{display:none}
 #contents #navigation{display:block}
 #umbra-tools #umbra-restore{font-size:13px}
+@media(max-width:410px){body.atlas #fields #when{font-size:12px}body.atlas #fields{grid-template-columns:1fr 1fr .85fr}body.atlas #fields>*{font-size:12px}body.atlas #main-actions button{font-size:12px}}

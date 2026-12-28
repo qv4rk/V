@@ -201,6 +201,16 @@ export function mountUmbra({earth,frame,chooseEclipse}){
   form.onsubmit=async event=>{
     event.preventDefault();controller?.abort();controller=new AbortController();const current=controller;
     results.replaceChildren();searchStatus.textContent='Finding places…';
+    const query=$('umbra-query').value.trim();
+    function offer(name,lat,lon){
+      const b=document.createElement('button');b.type='button';b.textContent=name;
+      b.onclick=()=>{controller?.abort();frame(lat,lon,name);$('umbra-query').value=name;results.replaceChildren();searchStatus.textContent='';$('umbra-details').open=false;};results.append(b);
+    }
+    const coords=query.split(',').map(s=>s.trim());
+    if(coords.length===2&&coords.every(v=>v&&Number.isFinite(+v))&&Math.abs(+coords[0])<=90&&Math.abs(+coords[1])<=180){offer(query,+coords[0],+coords[1]);searchStatus.textContent='Latitude, longitude';return;}
+    for(const [name,lat,lon] of [['Youghal, County Cork, Ireland',51.9495,-7.8432],['Cork, Ireland',51.8985,-8.4756],['Philadelphia, Pennsylvania',39.9526,-75.1652],['Bronx, New York',40.8448,-73.8648],['New York City, New York',40.7128,-74.006]])if(name.toLowerCase().includes(query.toLowerCase()))offer(name,lat,lon);
+    if(results.children.length)searchStatus.textContent='Choose a place';
+
     try{
       const url=new URL('https://photon.komoot.io/api/');url.searchParams.set('q',$('umbra-query').value.trim());url.searchParams.set('limit','6');
       const response=await fetch(url,{signal:current.signal});if(!response.ok)throw Error('Search service unavailable');
@@ -211,7 +221,7 @@ export function mountUmbra({earth,frame,chooseEclipse}){
         const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=()=>{frame(lat,lon,name);$('umbra-query').value=name;results.replaceChildren();searchStatus.textContent='';$('umbra-details').open=false;};results.append(b);
       }
       searchStatus.textContent=results.children.length?'Choose a place':'No matches found.';
-    }catch(error){if(error.name!=='AbortError'&&current===controller)searchStatus.textContent=error.message;}
+    }catch(error){if(error.name!=='AbortError'&&current===controller&&!results.children.length)searchStatus.textContent='Online search unavailable. Enter latitude, longitude.';}
   };
   renderBuckets();
   fetch('../data/eclipses.json').then(r=>{if(!r.ok)throw Error('Catalog HTTP '+r.status);return r.json();}).then(rows=>{

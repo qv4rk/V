@@ -21,3 +21,17 @@ function coast([start,la,lo,h,s,g,az],sign){
 }
 export const legs=[coast([10213.2,9.98,-164.84,180.6,35546,7.37,60.07],1),coast([702185.7,-3.19,171.96,65.8,36194.4,-6.48,50.18],-1)];
 export const durations=legs.map(rows=>bands.map(([a,b])=>Math.round(rows.filter(r=>r.h>=a&&r.h<=b).length*4/60)));
+// Back-propagate from S-IVB ignition to approximate parking orbit.
+// Simple interpolation on powered ascent and atmospheric descent is illustrative.
+const park=coast([9856.2,-5.03,172.55,105.8,25562,.02,57.78],-1).filter(r=>r.t>=700);
+function ground(t,lat,lon){return {t,h:0,xyz:[Math.cos(lat*deg)*Math.cos(lon*deg),Math.sin(lat*deg),-Math.cos(lat*deg)*Math.sin(lon*deg)]}}
+function link(a,b){
+ const n=Math.ceil((b.t-a.t)/4);
+ return Array.from({length:n},(_,i)=>{
+  const u=i/n,h=a.h+u*(b.h-a.h),v=a.xyz.map((x,j)=>x+u*(b.xyz[j]-x)),r=Math.hypot(...v);
+  return {t:a.t+u*(b.t-a.t),h,xyz:v.map(x=>x*(1+h/R)/r)};
+ })
+}
+const landing=ground(195*3600+18*60+35,13.3,-169.15);
+export const launch=[...link(ground(0,28.6084,-80.6043),park[0]),...park.slice(0,-1),...link(park.at(-1),legs[0][0])];
+export const descent=[...link(legs[1].at(-1),landing),landing];
