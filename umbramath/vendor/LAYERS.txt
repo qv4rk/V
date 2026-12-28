@@ -1,0 +1,23 @@
+City lights — https://github.com/vasturiano/three-globe/blob/master/example/img/earth-night.jpg
+Clouds — https://github.com/vasturiano/globe.gl/blob/master/example/clouds/clouds.png (turban/webgl-earth)
+Space-Track LEO catalog — https://github.com/vasturiano/globe.gl/blob/master/example/datasets/space-track-leo.txt
+See the Globe.gl and Three-Globe notices. Positions from satellite.js v5, 22 February 2022 replay.
+
+Wind vectors — NOAA GFS 10 m wind, 20 November 2016 00 UTC via https://github.com/mapbox/webgl-wind/tree/master/demo/wind
+Sampled every six degrees. Values are latitude, longitude, east and north velocity in tenths of a meter per second.
+
+ISC License
+
+Copyright (c) 2016, Mapbox
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.

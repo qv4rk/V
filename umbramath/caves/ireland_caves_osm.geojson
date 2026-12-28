@@ -1,0 +1,4343 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.903136,
+          55.1893776
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/28588243",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.3353016,
+          51.8772193
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/283359560",
+        "name": "Ogof Pen-clawdd",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.2465609,
+          52.7338455
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/291195242",
+        "name": "Dunmore Caves",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.4443544,
+          52.2471229
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/475710521",
+        "name": "Crag Cave",
+        "county": null,
+        "details": null,
+        "access": "customers"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.2479772,
+          55.2115928
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/662944378",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.7865279,
+          54.6642264
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/665495809",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.9639418,
+          54.1560472
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/794423537",
+        "name": "Percey Bysshe",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1596078,
+          53.0386967
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/898944865",
+        "name": "Cave of the Wild Horses",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.1085682,
+          52.3039301
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/925858394",
+        "name": "Mitchelstown Cave",
+        "county": "Tipperary",
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.2710587,
+          52.137058
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/925950916",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.2716379,
+          52.1371231
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/925950922",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.2706801,
+          52.1386559
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/925950925",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.2714468,
+          52.1373214
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/925950942",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.2704957,
+          52.1377054
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/925950943",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.4503723,
+          54.0582251
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1082402875",
+        "name": "Caves of Kesh",
+        "county": null,
+        "details": null,
+        "access": "permissive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.306963,
+          53.5422054
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1186334133",
+        "name": "Pigeon Hole",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2932659,
+          53.5384078
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1186380941",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": "no"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3037358,
+          53.541603
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1225688105",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3032316,
+          53.5418453
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1225688109",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3038753,
+          53.5417082
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1225688112",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.5136252,
+          52.020469
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1333238878",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3451767,
+          53.0410292
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1333960114",
+        "name": "Doolin Cave",
+        "county": null,
+        "details": null,
+        "access": "customers"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2793724,
+          53.5445669
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1367180144",
+        "name": "Kelly's Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5714828,
+          51.929242
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1424025218",
+        "name": "Badgers Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1955093,
+          53.3609465
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1722979798",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.4244429,
+          54.3720564
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1880691435",
+        "name": "Dermot & Grania's Bed",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2473532,
+          53.0653863
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1973668681",
+        "name": "Poll Elva",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2513564,
+          53.0771586
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/1973668682",
+        "name": "Poulnagollum",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.5327759,
+          54.3168131
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/2020456679",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.7866313,
+          54.6645354
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/2094200451",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.3424681,
+          51.9246693
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/2258183663",
+        "name": "The Grotto",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.196098,
+          52.5666543
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/2283200015",
+        "name": "Gilligan's Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.392034,
+          54.0543279
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/2563067107",
+        "name": "Treanscrabbagh cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.7568119,
+          52.2127881
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/2622597732",
+        "name": "Bridges Chamber",
+        "county": null,
+        "details": "A passage through the cliff to the other side, accessible only at low tide. Walkable but slippery.",
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.3831545,
+          54.2801151
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/2727946220",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5317865,
+          54.7657709
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3078058891",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.9256884,
+          55.1835637
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3137543662",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.9076921,
+          55.1889593
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3139308501",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.9029101,
+          55.1890019
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3139308506",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.9267521,
+          55.1829454
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3139329691",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.9266487,
+          55.1829894
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3139329693",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.92628,
+          55.1831958
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3139329718",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.914548,
+          55.1896567
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3139329724",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.9140938,
+          55.1899063
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3139329725",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.9120143,
+          55.1899455
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3139329727",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6100506,
+          55.2346095
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3214137964",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.4322444,
+          54.0680335
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3215812455",
+        "name": "School Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5377468,
+          54.7654016
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3457165145",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6181893,
+          55.2556534
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3778018036",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6177181,
+          55.2558468
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3778018048",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1437078,
+          53.0889983
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/3810097207",
+        "name": "Aillwee Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.9621004,
+          53.1210842
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/4052076221",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3509122,
+          53.0237509
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/4843266886",
+        "name": "Doolin Road Sink",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3791811,
+          53.0145634
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/4860261982",
+        "name": "Fisherstreet Pot",
+        "county": null,
+        "details": null,
+        "access": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.3252627,
+          55.4878762
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/5030843421",
+        "name": "Preaching Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2605189,
+          54.1368079
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/5760078621",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": "permissive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8062853,
+          55.2381083
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/5899327185",
+        "name": "The Murder Hole",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.9017921,
+          51.7535048
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/5971877691",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.9021032,
+          51.7529556
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/5971877837",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.222163,
+          53.0663913
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6041581992",
+        "name": "Cullaun 1 - Skylight",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2220029,
+          53.0668196
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6041598901",
+        "name": "Cullaun 1",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2810095,
+          53.0847114
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6147235457",
+        "name": "Faunarooska",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3481747,
+          53.027805
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6147430546",
+        "name": "St. Catherine's One",
+        "county": null,
+        "details": null,
+        "access": "permissive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3642607,
+          53.0266952
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6147765770",
+        "name": "Aran View Swallet",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.6075979,
+          52.2746385
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6183343280",
+        "name": "Pouldermot",
+        "county": null,
+        "details": null,
+        "access": "private"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3004049,
+          53.059666
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6462929496",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3072505,
+          53.0531724
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6462929497",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3113817,
+          53.0509612
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6462929498",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": "private"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3187022,
+          53.0494218
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6462929499",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3222588,
+          53.0459383
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6462929500",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.5791788,
+          55.2111478
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6591531141",
+        "name": "Mermaid Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.370318,
+          55.2433598
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6658528124",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.3697373,
+          55.2432786
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/6658528132",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8192398,
+          54.254111
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7110483569",
+        "name": "Mastodon",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8182963,
+          54.2550582
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7110483570",
+        "name": "Pollasillagh",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8187151,
+          54.2556874
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7110483571",
+        "name": "John Thomas",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.3566724,
+          52.9041806
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7396016700",
+        "name": "Coppermines",
+        "county": null,
+        "details": null,
+        "access": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.370536,
+          54.4057872
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7551754881",
+        "name": "Cormac Reagh's Hole",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.3992671,
+          52.9837264
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7674083185",
+        "name": "Rebel's Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1141156,
+          52.9763151
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7710581718",
+        "name": "Fergus River Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2148228,
+          53.0523844
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7710593042",
+        "name": "Cullaun 5 (C5b)",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2200187,
+          53.0617364
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7710702919",
+        "name": "Cullaun 2",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3003913,
+          53.0749493
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7713184813",
+        "name": "Poll na fhia",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2994752,
+          53.0738582
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7713184814",
+        "name": "Poll na gC\u00e9im",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2827563,
+          53.0830014
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7713185327",
+        "name": "Pollbailiny",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2148654,
+          53.0547441
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7713998747",
+        "name": "Cullaun 5 (C5)",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.31041,
+          53.0756284
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7714024733",
+        "name": "Pollnagree",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3052406,
+          53.0563606
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7714097998",
+        "name": "Polldonough (B7)",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3052505,
+          53.0566099
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7714097999",
+        "name": "( Polldonough ?)",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.319182,
+          53.0662337
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7714105585",
+        "name": "(Poulomega ?)",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3190207,
+          53.0656656
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7714105586",
+        "name": "( Poulomega ? )",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.318909,
+          53.066288
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7714105587",
+        "name": "( Poulomega ?)",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.0370581,
+          52.8325238
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7714164816",
+        "name": "Poul na gollor",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.0342645,
+          52.8321949
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7714164836",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3474194,
+          54.3232885
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721647163",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3468681,
+          54.3253081
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721647164",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3467817,
+          54.3255619
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721647165",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.3467622,
+          54.3266871
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721647166",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.4324998,
+          54.3109017
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721647167",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.4323214,
+          54.3099101
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721647168",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.533008,
+          54.3164341
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721664903",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.5333378,
+          54.3147328
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721664905",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.5341104,
+          54.3145644
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7721664914",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2533817,
+          53.0577304
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7887579781",
+        "name": "Poll Cragreagh",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.6092809,
+          52.27268
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7905616224",
+        "name": "Poulnagroun",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.6100875,
+          52.2713904
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7905616225",
+        "name": "Poulclashcannon (blocked)",
+        "county": null,
+        "details": null,
+        "access": "no"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.6153842,
+          52.2658285
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7905616252",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.6151488,
+          52.2659465
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/7905616253",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.856393,
+          54.2405087
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8516338618",
+        "name": "Polltullyard",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.7600653,
+          54.2232194
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8516363605",
+        "name": "Pigeon Pot",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.270421,
+          52.6373874
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8653460421",
+        "name": null,
+        "county": null,
+        "details": "Allegedly, there is a tunnel from here to Kilkenny Castle.",
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.877554,
+          54.7114542
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8691203685",
+        "name": "O'Haughan's Cave",
+        "county": null,
+        "details": "Cave attributed to Naoise O'Haughan, 18th Century highwayman (approximate location). Access currently very difficult.",
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.1277559,
+          52.9553152
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8750523113",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2700658,
+          51.4852973
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8835286261",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5396513,
+          51.632039
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8835521157",
+        "name": "Coosnaclasha",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5454002,
+          51.6484267
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8835521158",
+        "name": "Coosboy",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5338567,
+          51.6054863
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8835521159",
+        "name": "Coosgorm",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5856328,
+          54.2604783
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8954833659",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1842828,
+          51.5147581
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/8968603143",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1838266,
+          51.5062041
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9014354122",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1829379,
+          51.5064853
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9014354123",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.4442856,
+          54.2549574
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9021020131",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.1763843,
+          53.0564016
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9025355593",
+        "name": "Poulnalhove Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8117095,
+          54.2636915
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9026373613",
+        "name": "Cascades Rising",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1989198,
+          51.5091377
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9028113076",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2102774,
+          51.4881309
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9031269984",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1994628,
+          51.509253
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9031792345",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1853244,
+          51.5214676
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9046242065",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1824041,
+          51.523026
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9046242070",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1842918,
+          51.5152086
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9047952991",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": "permissive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2411385,
+          51.4835796
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9066292396",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.5130961,
+          52.0204773
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9105688530",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5367058,
+          54.7647339
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9122666697",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.0381703,
+          55.1246942
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9124511950",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.037537,
+          55.1238103
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9124558358",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.0381031,
+          55.1245766
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9124562370",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.0377762,
+          55.1241901
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9124564026",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.1769271,
+          54.041192
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9126790726",
+        "name": "Leprechauns cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8166612,
+          54.255589
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9153339630",
+        "name": "Upper Cradle Hole",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8161328,
+          54.2559439
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9153339631",
+        "name": "Lower Cradle Hole",
+        "county": null,
+        "details": null,
+        "access": "private"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1324656,
+          51.5366282
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9225954510",
+        "name": "Seomra\u00ed Faoi Thalamh",
+        "county": null,
+        "details": "Souterrain - can be interpreted as the rooms underground",
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1230935,
+          51.5312147
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9227152819",
+        "name": "Poll\u00edn na bhFranncach",
+        "county": null,
+        "details": "Poll\u00edn - Small Hole\nna - (of) the\nbhFranncach - French \nProbably relates to smuggling to and from the island from France.",
+        "access": "permissive"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.3451676,
+          51.791949
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9494685695",
+        "name": "Dall\u00f3g na R\u00f3nta/Hidden Cove of the Seals.",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.2872864,
+          51.8046824
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9497511470",
+        "name": "Poll na T\u00f3irn\u00ed",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.298525,
+          51.8027174
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9497562368",
+        "name": "Cuas na L\u00e9ime",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.3316551,
+          51.7871902
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9497625702",
+        "name": "Poll Pippin/Pippin.s Cave.",
+        "county": null,
+        "details": "Secluded Cave where Pippin the Highway Man hid from the Authorities.",
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.336542,
+          51.8092706
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9497721629",
+        "name": "Cuas Faoi Thalamh",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.1573086,
+          51.5195056
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9502895098",
+        "name": "Tunnel",
+        "county": null,
+        "details": null,
+        "access": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8515822,
+          52.3128111
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9525018842",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.1117618,
+          52.3035061
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9581777924",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.3208525,
+          51.7915514
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9652026916",
+        "name": "Cuas an tSeaga/Commorant Cove.",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.3222025,
+          51.7912929
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9652065943",
+        "name": "Cuas na gCol\u00far/Cove of the Pigeons.",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.3382764,
+          51.8457463
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9652339433",
+        "name": "Cuas a' Ph\u00faca ",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.1926055,
+          54.7494543
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9659380879",
+        "name": "Dermot & Grania's Bed",
+        "county": null,
+        "details": "Duchas quote is \"They were resting on the slopes of Carn na Mhaoin when Dermot heard that Fionn was in Inver.\"",
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.0193584,
+          53.9968391
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9659565098",
+        "name": "Leabaidh Dermot",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.2579985,
+          53.6046767
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9659568070",
+        "name": "Labbadermot",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.9461489,
+          54.6498267
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9664867872",
+        "name": "Cave Hill Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5454884,
+          54.6247328
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/9668878993",
+        "name": "Muinner",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.7541739,
+          52.4567161
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10064239530",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.7128047,
+          52.4789901
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10064246395",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.7123836,
+          52.4793021
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10064259128",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.7223988,
+          52.4756513
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10064259165",
+        "name": "Clashmealcon Caves",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.7570277,
+          52.4553101
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10064275065",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.7616733,
+          52.4534733
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10064275069",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.7079755,
+          52.4812643
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10064285878",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.710014,
+          52.4810885
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10064285879",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.9018286,
+          51.7529621
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10245720887",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.8436039,
+          53.1880185
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10621721791",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5269892,
+          52.5241854
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10658455840",
+        "name": "Red Cellar Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.447274,
+          53.8936595
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10681792037",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.246347,
+          53.9770596
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10747009308",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.5151209,
+          52.1487037
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/10989271384",
+        "name": "Killavullen Caves",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8874834,
+          54.2646536
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/11198798670",
+        "name": "Dolines/Sinkholes",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8826279,
+          54.2684248
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/11198798711",
+        "name": "Legnaveagh Sinkhole",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.0248742,
+          53.2926072
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/11333325260",
+        "name": "Cooper's Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.76161,
+          54.2275906
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/11945398263",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.978916,
+          53.8965163
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/11986488508",
+        "name": "Thorn Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.274718,
+          53.5463846
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12089597905",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.4650142,
+          52.7156274
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12175710503",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.9187783,
+          54.2347743
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12256472269",
+        "name": "Legnashinna Cavern",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6600258,
+          54.1632282
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12273133885",
+        "name": "Tory Hole",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.7421101,
+          54.1857876
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12273179398",
+        "name": "Pollnagollum",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.649543,
+          54.1649121
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12273187597",
+        "name": "Pollnagollum",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8511849,
+          54.2611702
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12276904863",
+        "name": "Swallow Hole",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.174892,
+          55.2917402
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12276936212",
+        "name": "Brackens Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.2398288,
+          55.2941787
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12276936215",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.2443529,
+          55.2933527
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12276936216",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8895724,
+          54.2385477
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12282855635",
+        "name": "Cavern",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8810425,
+          54.2420499
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12319783036",
+        "name": "Caverns",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.5783161,
+          53.9362015
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12381055238",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.4223939,
+          52.7191271
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12398203929",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.4227372,
+          52.7189711
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12398203930",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.2454532,
+          53.6284254
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12420960394",
+        "name": "Pollnatulla",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.2454532,
+          53.6294139
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12420960395",
+        "name": "Pollatlooa",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.2232409,
+          53.6311355
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12421008062",
+        "name": "Pollnalecka",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.6598603,
+          54.1493913
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12509101513",
+        "name": "Polldoo",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.5901926,
+          54.1380659
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12509101679",
+        "name": "Swallow Hole",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8754522,
+          54.2703214
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12596303573",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.9089532,
+          53.5374582
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12869317958",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.3754701,
+          52.1343679
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12970223956",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.3757951,
+          52.1343534
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/12970223957",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.8391227,
+          54.2710099
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13029168960",
+        "name": "souterrain",
+        "county": null,
+        "details": null,
+        "access": "private"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.6942687,
+          54.8122854
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13052188228",
+        "name": "Pigeon Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.6933147,
+          54.8117552
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13052188229",
+        "name": "Trump Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.6931433,
+          54.81127
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13052188230",
+        "name": "Caves",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.6917355,
+          54.8089558
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13052188232",
+        "name": "Seven Caves",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.6910293,
+          54.8069994
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13052188234",
+        "name": "Otter Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.0538662,
+          52.2557317
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13317087198",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.0097251,
+          52.2524363
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13317141022",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.0565591,
+          52.1812444
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13319715496",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.0047496,
+          52.1839472
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13321820008",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8760687,
+          54.2009845
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13338730602",
+        "name": "Foxes Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.5593849,
+          52.5046404
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13392782614",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.9439479,
+          53.1191172
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13446242429",
+        "name": "Pollaloughabo",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.269455,
+          52.222462
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521443",
+        "name": "Flag",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2637535,
+          52.2211702
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521444",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2543859,
+          52.206736
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521445",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2605755,
+          52.2322494
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521446",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2462175,
+          52.2367891
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521447",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2039774,
+          52.2133484
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521448",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2095763,
+          52.2186396
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521449",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2080151,
+          52.2138869
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521450",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2192195,
+          52.2109176
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521451",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2211059,
+          52.2111866
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521452",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2314636,
+          52.2122658
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521453",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.2425787,
+          52.212016
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13452521454",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.7063538,
+          52.3712303
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13589440057",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.7435452,
+          52.1016071
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13596804624",
+        "name": "Kilgreany Cave",
+        "county": null,
+        "details": null,
+        "access": "private"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.4125551,
+          53.1995953
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13696354262",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.61146,
+          52.2690815
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13824125998",
+        "name": "Poulatouirt",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.7821826,
+          52.6136266
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/13946437614",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.3108519,
+          51.886776
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/14076949234",
+        "name": "Ogof Cwm",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.6768321,
+          52.5145405
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/14162296575",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.2664983,
+          53.6049664
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/14277334405",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.2663253,
+          53.6049584
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/14278311172",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.3105435,
+          53.7972615
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/14402677512",
+        "name": "Oweynagat",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.7612753,
+          52.1151817
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/14455460372",
+        "name": "Ballynamintra Cave",
+        "county": null,
+        "details": null,
+        "access": "private"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.7607391,
+          52.1131722
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/14455460373",
+        "name": "Bridgequarter Cave",
+        "county": null,
+        "details": null,
+        "access": "private"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -10.0914379,
+          53.7045659
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "node/14506368001",
+        "name": "Curraun Beach",
+        "county": null,
+        "details": null,
+        "access": "yes"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8128982,
+          54.3366865
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "way/190908035",
+        "name": "Pollnagollum Cave",
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -8.9520951,
+          51.5355217
+        ]
+      },
+      "properties": {
+        "source": "OSM",
+        "source_id": "way/1461422009",
+        "name": null,
+        "county": null,
+        "details": null,
+        "access": null
+      }
+    }
+  ]
+}

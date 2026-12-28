@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Orbit Sculptor · Scale Orrery</title>
+<script>
+const url = new URL('../',location.href);
+url.search = location.search;
+url.searchParams.set('tool','sculpt');
+url.hash = location.hash;
+location.replace(url);
+</script>
+<a href="../?tool=sculpt">Open Orbit Sculptor in the Orrery</a></html>
